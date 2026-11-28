@@ -1,0 +1,29 @@
+name: Phil identity sprint
+on:
+  push:
+    branches: [research/phil-identity-sprint-1]
+    paths: ['research/identity-sprint/**', '.github/workflows/identity-sprint.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: research/identity-sprint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - name: Select Homebrew OpenSSL
+        run: echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Released V1 bytecode with offline fixtures
+        run: npm test
+      - name: Pinned Ethereum archive fork
+        env:
+          PHIL_ARCHIVE_RPC: https://ethereum-rpc.publicnode.com
+          PHIL_FORK_BLOCK: '26100000'
+        run: npm test
