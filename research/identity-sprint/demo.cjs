@@ -15,7 +15,7 @@ async function main() {
   assert.equal(hardhat.network.name, 'hardhat');
   const provider = new e.BrowserProvider(hardhat.network.provider, undefined, {cacheTimeout:-1});
   const runner = await provider.getSigner();
-  const wallet = e.Wallet.createRandom(), recovery = e.Wallet.createRandom().address;
+  const wallet = e.Wallet.createRandom(), recoveryV1 = e.Wallet.createRandom(), recovery = recoveryV1.address;
   const compile = JSON.parse(solc.compile(JSON.stringify({language:'Solidity',
     sources:{'Sprint.sol':{content:fs.readFileSync(require.resolve('./Sprint.sol'),'utf8')}},
     settings:{outputSelection:{'*':{'*':['abi','evm.bytecode.object']}}}})));
@@ -33,6 +33,10 @@ async function main() {
     }
     console.log('Pinned fork', process.env.PHIL_FORK_BLOCK,
       (await provider.getBlock(Number(process.env.PHIL_FORK_BLOCK))).hash);
+    if (Number(process.env.PHIL_FORK_BLOCK) === 26100000) {
+      assert.equal((await provider.getBlock(26100000)).hash,
+        '0xe7f9bf3e98a74120aa4f4bea7cfebb81f0328536ae2e95ca8a226ebe70be6de2');
+    }
     epAddress = config.entryPoint; nftAddress = config.genesis;
     const factory = new e.Contract(config.factory,[
       'function getAddress(address,address,bytes32,uint8) view returns(address)',
@@ -88,11 +92,15 @@ async function main() {
     operation.signature = await wallet.signMessage(e.getBytes(await ep.getUserOpHash(operation)));
     await (await ep.handleOps([operation],await runner.getAddress(),{gasLimit:6500000})).wait();
   }
-  const key = keyPair(), next = keyPair();
-  const receiver = await deploy('SprintReceiver',nftAddress,keyHash(key.publicKey));
-  const account = await receiver.getAddress(), token = await nft.totalMinted();
+  const token = await nft.totalMinted();
   await perform('mintPhil',[choice]);
   assert.equal(await nft.ownerOf(token),v1Address);
+  if (process.env.PHIL_CUSTODY === '1') {
+    return require('./custody/exercise.cjs').exercise({runner,nft,v1Address,token,perform,ownerV1:wallet,recoveryV1});
+  }
+  const key = keyPair(), next = keyPair();
+  const receiver = await deploy('SprintReceiver',nftAddress,keyHash(key.publicKey));
+  const account = await receiver.getAddress();
   const metadata = await nft.tokenURI(token), art = fork && await nft.render(token);
   const balances = async () => ({wallet:String(await provider.getBalance(v1Address)),
     entryPointDeposit:String(await ep.balanceOf(v1Address))});

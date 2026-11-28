@@ -9,11 +9,19 @@ jobs:
   verify:
     runs-on: macos-15
     timeout-minutes: 12
+    env:
+      PHIL_VERIFIER_SRC: ${{ github.workspace }}/_research-deps/mldsa
     defaults:
       run:
         working-directory: research/identity-sprint
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: fireblocks-labs/evm-ml-dsa-verifier
+          ref: cca262b537a5ac2ee55efb427e5c61de0308e566
+          path: _research-deps/mldsa
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
@@ -22,6 +30,8 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Released V1 bytecode with offline fixtures
         run: npm test
+      - name: Local custody assurance
+        run: PHIL_CUSTODY=1 npm test
       - name: Pinned Ethereum archive fork
         env:
           PHIL_FORK_BLOCK: '26100000'
@@ -30,3 +40,4 @@ jobs:
           export PHIL_ARCHIVE_RPC
           echo "Using $PHIL_ARCHIVE_RPC at block $PHIL_FORK_BLOCK"
           npm test
+          PHIL_CUSTODY=1 npm test

@@ -13,7 +13,14 @@ async function probe(url) {
   if (keccak256(data.result)!==config.genesisCodeHash) throw new Error('Genesis runtime mismatch');
   return url;
 }
-const candidates=['https://ethereum-rpc.publicnode.com','https://eth.drpc.org','https://eth.llamarpc.com'];
-Promise.any(candidates.map(url => probe(url).catch(error => {
-  console.error(new URL(url).host+': '+error.message); throw error;
-}))).then(url=>console.log(url)).catch(()=>{console.error('No public endpoint supplied the pinned Genesis runtime.');process.exitCode=1;});
+async function selectArchive() {
+  // This archive completed the pinned release rehearsal. Other public providers
+  // are fallbacks when the historical state is unavailable.
+  const candidates=['https://eth.drpc.org','https://ethereum-rpc.publicnode.com','https://eth.llamarpc.com'];
+  for(const url of candidates) {
+    try { console.log(await probe(url)); return; }
+    catch(error) { console.error(new URL(url).host+': '+error.message); }
+  }
+  throw Error('No public endpoint supplied the pinned Genesis runtime.');
+}
+selectArchive().catch(error=>{console.error(error.message);process.exitCode=1;});

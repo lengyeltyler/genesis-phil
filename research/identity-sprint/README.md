@@ -1,5 +1,7 @@
 # Sign in with Phil · Sprint 1
 
+[Sprint 2 custody rehearsal](custody/README.md) adds contract-enforced transfers, rotation and recovery on a separate prototype account.
+
 This disposable demonstration transfers a simulated Genesis NFT through a signed V1 UserOperation, enrolls an ML-DSA-44 public key by its SHA-256 SPKI commitment in a receiver, and exercises holder sign-in and two-key rotation through an independent relying-party handler. The receiver checks the NFT collection. Each sign-in reads ownership. The website stores the latest authorized key in memory. Rotation takes signatures from both the current and proposed keys on the same challenge. Signing keys stay in the local demo process and short-lived restricted temporary files.
 
 ## Run
