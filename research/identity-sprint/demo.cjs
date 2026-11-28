@@ -60,9 +60,11 @@ async function main() {
   const nft = new e.Contract(nftAddress,['function totalMinted() view returns(uint256)',
     'function ownerOf(uint256) view returns(address)','function tokenURI(uint256) view returns(string)',
     'function render(uint256) view returns(string)','function isMintable(uint256) view returns(bool)',
-    'function nameGenerator() view returns(address)'],runner);
+    'function catalogHash() view returns(bytes32)'],runner);
   if (fork) {
-    const names = new e.Contract(await nft.nameGenerator(),['function isNameAvailable(uint256) view returns(bool)'],runner);
+    assert.equal(await nft.catalogHash(),config.catalogCommitment);
+    // The verified renderer constructor creates its internal names contract first.
+    const names = new e.Contract(e.getCreateAddress({from:nftAddress,nonce:1}),['function isNameAvailable(uint256) view returns(bool)'],runner);
     let recipe = 1n, name = 1n;
     while (recipe <= 369n && !await nft.isMintable(recipe)) recipe++;
     assert(recipe <= 369n,'No available Genesis recipe at this block');
