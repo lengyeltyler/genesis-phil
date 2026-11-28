@@ -24,6 +24,9 @@ jobs:
         run: npm test
       - name: Pinned Ethereum archive fork
         env:
-          PHIL_ARCHIVE_RPC: https://ethereum-rpc.publicnode.com
           PHIL_FORK_BLOCK: '26100000'
-        run: npm test
+        run: |
+          PHIL_ARCHIVE_RPC="$(node select-archive.cjs)"
+          export PHIL_ARCHIVE_RPC
+          echo "Using $PHIL_ARCHIVE_RPC at block $PHIL_FORK_BLOCK"
+          npm test
