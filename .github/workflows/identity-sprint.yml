@@ -1,7 +1,7 @@
 name: Phil identity sprint
 on:
-  push:
-    branches: [research/phil-identity-sprint-1]
+  pull_request:
+    branches: [main]
     paths: ['research/identity-sprint/**', '.github/workflows/identity-sprint.yml']
 permissions:
   contents: read
