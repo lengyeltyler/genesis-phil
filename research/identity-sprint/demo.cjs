@@ -95,6 +95,9 @@ async function main() {
   const token = await nft.totalMinted();
   await perform('mintPhil',[choice]);
   assert.equal(await nft.ownerOf(token),v1Address);
+  if (process.env.PHIL_MOBILE === '1') {
+    return require('./mobile/server.cjs').start({runner,nft,v1Address,token,perform});
+  }
   if (process.env.PHIL_CUSTODY === '1') {
     return require('./custody/exercise.cjs').exercise({runner,nft,v1Address,token,perform,ownerV1:wallet,recoveryV1});
   }

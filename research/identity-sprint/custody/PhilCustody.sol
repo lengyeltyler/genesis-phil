@@ -11,16 +11,17 @@ interface IMLDSA44 {
 /// @notice Research-only account for the Genesis NFT. The offline key is a
 /// full replacement authority. Public relayers pay gas but gain no authority.
 contract PhilCustody {
-    enum Action { Transfer, Rotate, Recover, Login }
+    enum Action { Transfer, Rotate, Recover, Login, RecoverPair, RecoveryCheck }
     bytes32 private constant DOMAIN = keccak256("Phil.Genesis.Custody.Research.v2");
     IPhilCollection public immutable collection;
     IMLDSA44 public immutable verifier;
-    address public immutable recoveryKey;
+    address public recoveryKey;
     address public dailyKey;
     uint256 public epoch = 1;
     uint256 public nonce;
     mapping(bytes32 => bool) public enrolled;
     event DailyKeyChanged(uint256 indexed epoch, address indexed next, Action action);
+    event PairRecovered(uint256 indexed epoch, address indexed daily, address indexed recovery);
     error InvalidKey();
     error Unauthorized();
     error Expired();
@@ -73,6 +74,31 @@ contract PhilCustody {
         ++epoch;
         ++nonce;
         emit DailyKeyChanged(epoch, next, action);
+    }
+
+    function recoverPair(address nextDaily, address nextRecovery, uint256 deadline, bytes calldata approval,
+        bytes calldata dailyAcceptance, bytes calldata recoveryAcceptance) external {
+        if (block.timestamp > deadline) revert Expired();
+        bytes32 payload = keccak256(abi.encode(nextDaily, nextDaily.codehash, nextRecovery, nextRecovery.codehash));
+        bytes32 digest = actionDigest(Action.RecoverPair, payload, deadline);
+        if (!_verify(recoveryKey, digest, approval)) revert Unauthorized();
+        _enroll(nextDaily);
+        _enroll(nextRecovery);
+        if (!_verify(nextDaily, digest, dailyAcceptance) ||
+            !_verify(nextRecovery, digest, recoveryAcceptance)) revert Unauthorized();
+        dailyKey = nextDaily;
+        recoveryKey = nextRecovery;
+        ++epoch;
+        ++nonce;
+        emit PairRecovered(epoch, nextDaily, nextRecovery);
+    }
+
+    function recoveryDigest(bytes32 challenge) public view returns (bytes32) {
+        return keccak256(abi.encode(DOMAIN, block.chainid, address(this), epoch, Action.RecoveryCheck, challenge));
+    }
+
+    function validRecovery(bytes32 challenge, bytes calldata signature) external view returns (bool) {
+        return _verify(recoveryKey, recoveryDigest(challenge), signature);
     }
 
     // Login challenges are scoped separately from spending and survive an

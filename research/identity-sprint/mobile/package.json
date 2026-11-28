@@ -1,0 +1,11 @@
+{
+  "name": "phil-recovery-rehearsal",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "esbuild": "0.27.3",
+    "qrcode": "1.5.3"
+  },
+  "devDependencies": {"playwright": "1.58.2"}
+}

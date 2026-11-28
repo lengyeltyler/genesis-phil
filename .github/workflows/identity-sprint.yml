@@ -8,8 +8,9 @@ permissions:
 jobs:
   verify:
     runs-on: macos-15
-    timeout-minutes: 12
+    timeout-minutes: 18
     env:
+      PHIL_NOBLE_SRC: ${{ github.workspace }}/_research-deps/noble
       PHIL_VERIFIER_SRC: ${{ github.workspace }}/_research-deps/mldsa
     defaults:
       run:
@@ -22,6 +23,12 @@ jobs:
           ref: cca262b537a5ac2ee55efb427e5c61de0308e566
           path: _research-deps/mldsa
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: paulmillr/noble-post-quantum
+          ref: 17834f542f8f6f8e60f5ae0b9718f404ea95c5d5
+          path: _research-deps/noble
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22.14.0
@@ -32,6 +39,12 @@ jobs:
         run: npm test
       - name: Local custody assurance
         run: PHIL_CUSTODY=1 npm test
+      - name: Prepare WebKit and the phone client
+        run: |
+          npm ci --prefix mobile --ignore-scripts --no-audit --no-fund
+          mobile/node_modules/.bin/playwright install webkit
+      - name: Rehearse encrypted file restore in two isolated WebKit profiles
+        run: node mobile/browser-test.cjs
       - name: Pinned Ethereum archive fork
         env:
           PHIL_FORK_BLOCK: '26100000'
@@ -41,3 +54,4 @@ jobs:
           echo "Using $PHIL_ARCHIVE_RPC at block $PHIL_FORK_BLOCK"
           npm test
           PHIL_CUSTODY=1 npm test
+          node mobile/browser-test.cjs

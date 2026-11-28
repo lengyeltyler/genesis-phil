@@ -22,7 +22,7 @@ function compile() {
   return output.contracts;
 }
 
-async function build(runner, collection) {
+async function infrastructure(runner, collection) {
   const artifacts = compile();
   const gas = {};
   async function deploy(name,args,label=name) {
@@ -44,17 +44,26 @@ async function build(runner, collection) {
   const helperHex=fs.readFileSync(path.join(upstream,'helpers/f1600_170.hex'),'utf8').trim();
   const helper=await deployData('0x'+helperHex.replace(/^0x/,''),'sharedHelper');
   const verifier=await deploy('MLDSA44Verifier',[helper]);
-  async function generate(label) {
-    const pair=keyPair();
-    keyHash(pair.publicKey); // Validate the SPKI algorithm and canonical envelope.
-    const raw=pair.publicKey.subarray(-1312);
+  async function publish(raw,label) {
+    if (raw.length !== 1312) throw Error('Expected an ML-DSA-44 public key');
     const prepared=execFileSync('python3',[path.join(upstream,'prepare/prepare.py')],{
       input:raw.toString('hex'),encoding:'utf8'}).trim().replace(/^0x/,'');
-    const blob=await deployData('0x'+prepared,label);
+    return deployData('0x'+prepared,label);
+  }
+  const createAccount=(daily,recovery)=>deploy('PhilCustody',[collection,verifier.target,daily,recovery]);
+  return {publish,createAccount,verifier,gas};
+}
+
+async function build(runner,collection) {
+  const {publish,createAccount,verifier,gas}=await infrastructure(runner,collection);
+  async function generate(label) {
+    const pair=keyPair();
+    keyHash(pair.publicKey);
+    const blob=await publish(pair.publicKey.subarray(-1312),label);
     return {blob,sign:digest=>pair.sign(e.getBytes(digest))};
   }
   const daily=await generate('initialDailyBlob'), recovery=await generate('offlineRecoveryBlob');
-  const account=await deploy('PhilCustody',[collection,await verifier.getAddress(),daily.blob,recovery.blob]);
+  const account=await createAccount(daily.blob,recovery.blob);
   // Require both genuinely generated private keys to work on this deployment before migration.
   for(const k of [daily,recovery]) {
     const challenge=e.randomBytes(32);
@@ -62,4 +71,4 @@ async function build(runner, collection) {
   }
   return {account,daily,recovery,generate,gas};
 }
-module.exports={build};
+module.exports={build,infrastructure};

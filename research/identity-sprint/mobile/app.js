@@ -1,0 +1,124 @@
+import {ml_dsa44 as mldsa} from 'phil-signer';
+import {AbiCoder,keccak256,id,getBytes,hexlify} from 'ethers';
+const $=selector=>document.getElementById(selector);
+const text=m=>{$('out').textContent=m;};
+const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
+const enc=new TextEncoder(), dec=new TextDecoder();
+const abi=AbiCoder.defaultAbiCoder();
+const hash=(types,values)=>keccak256(abi.encode(types,values));
+const domain=id('Phil.Genesis.Custody.Research.v2');
+const secret=location.hash.slice(1) || sessionStorage.getItem('pair');
+if(secret){sessionStorage.setItem('pair',secret);history.replaceState(null,'','/');}
+let state,stage,db,blobUrl;
+function key(seed){return mldsa.keygen(seed);}
+function sign(seed,digest){const pair=key(seed);try{return hexlify(mldsa.sign(pair.secretKey,getBytes(digest)));}finally{pair.secretKey.fill(0);}}
+function pub(seed){const pair=key(seed);pair.secretKey.fill(0);return hexlify(pair.publicKey);}
+async function api(action,data={}) {
+  const r=await fetch('/api',{method:'POST',headers:{authorization:'Bearer '+secret,'content-type':'application/json'},body:JSON.stringify({action,...data})});
+  if(!r.ok){const message=await r.text();throw Error(message.slice(0,350));}return r.json();
+}
+async function storage() {
+  return new Promise((ok,fail)=>{const req=indexedDB.open('phil-sprint3',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('keys');req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);});
+}
+async function local(name,value) {
+  return new Promise((ok,fail)=>{const tx=db.transaction('keys',value===undefined?'readonly':'readwrite');
+    const store=tx.objectStore('keys'), k=state.session+'/'+name;
+    const req=value===undefined?store.get(k):store.put(value,k);
+    tx.oncomplete=()=>ok(req.result);tx.onerror=()=>fail(tx.error);tx.onabort=()=>fail(tx.error);});
+}
+async function remember(seed,blob) {
+  let wrapping=await local('wrapper');
+  if(!wrapping){wrapping=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await local('wrapper',wrapping);}
+  const iv=bytes(12);
+  await local('pendingDaily',{blob,iv,cipher:await crypto.subtle.encrypt({name:'AES-GCM',iv},wrapping,seed)});
+}
+async function daily() {
+  const value=await local('daily');if(!value)throw Error('This device has no daily key.');
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:value.iv},await local('wrapper'),value.cipher));
+}
+async function passwordKey(pass,salt) {
+  const input=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},input,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function backup(seed,pass) {
+  const salt=bytes(16),iv=bytes(12);
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(state.session)},await passwordKey(pass,salt),seed);
+  return {format:'Phil-Test-Backup-1',session:state.session,salt:hexlify(salt),iv:hexlify(iv),cipher:hexlify(new Uint8Array(cipher))};
+}
+async function unlock(input,pass) {
+  const file=input.files[0];if(!file || file.size>4096)throw Error('Choose a Phil test backup file.');
+  const data=JSON.parse(await file.text());
+  if(data.format!=='Phil-Test-Backup-1' || data.session!==state.session)throw Error('This backup belongs to a different rehearsal.');
+  if(!/^0x[0-9a-f]{32}$/.test(data.salt)||!/^0x[0-9a-f]{24}$/.test(data.iv)||!/^0x[0-9a-f]{96}$/.test(data.cipher))throw Error('Invalid backup file.');
+  try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:getBytes(data.iv),additionalData:enc.encode(state.session)},
+    await passwordKey(pass,getBytes(data.salt)),getBytes(data.cipher)));}catch{throw Error('Backup could not be opened. Check the file and its password.');}
+}
+async function refresh() {
+  state=await api('status');
+  const pending=await local('pendingDaily');
+  if(pending && pending.blob===state.daily) await local('daily',pending);
+  const has=Boolean(await local('daily'));
+  $('status').textContent=state.account?`Phil #${state.token} · key epoch ${state.epoch} · account ${state.account}`:'Ready for iPhone setup.';
+  $('new').hidden=Boolean(state.account);$('restore').hidden=!state.account || has;
+  $('actions').hidden=!state.account || !has;$('check').hidden=!state.account;
+}
+function actionDigest(s,action,payload,deadline) {
+  return hash(['bytes32','uint256','address','address','uint256','uint256','uint8','bytes32','uint256'],
+    [domain,1,s.account,s.collection,s.epoch,s.nonce,action,payload,deadline]);
+}
+async function proof(purpose,seed) {
+  const c=await api('challenge',{purpose}),s=c.state;
+  if(s.session!==state.session || s.account!==state.account)throw Error('Account changed.');
+  const digest=purpose==='transfer'?actionDigest(s,0,hash(['uint256','address'],[s.token,s.v1]),c.deadline):
+    hash(['bytes32','uint256','address','uint256','uint8','bytes32'],[domain,1,s.account,s.epoch,purpose==='login'?3:5,c.challenge]);
+  if(digest!==c.digest)throw Error('Challenge fields differ.');
+  return (await api('prove',{challenge:c.challenge,sig:sign(seed,digest)})).ok;
+}
+async function begin(old) {
+  stage={daily:bytes(32),recovery:bytes(32),old};
+  $('save').hidden=false;$('download').hidden=true;$('confirmFile').value='';$('password').value='';
+  text('Choose a new test password. Save the file, then select it below.');
+}
+function on(name,fn) {
+  $(name).onclick=async()=>{document.querySelectorAll('button').forEach(b=>b.disabled=true);
+    try{await fn();}catch(err){text(err.message);}finally{document.querySelectorAll('button').forEach(b=>b.disabled=false);}};
+}
+on('setup',()=>begin(null));
+on('recover',async()=>{const old=await unlock($('oldFile'),$('oldPass').value);
+  if(!await proof('backup',old))throw Error('Old backup rejected. Current keys are unchanged.');
+  await begin(old);});
+on('encrypt',async()=>{
+  const pass=$('password').value;if(pass.length<16)throw Error('Use at least 16 characters.');
+  const data=await backup(stage.recovery,pass);
+  if(blobUrl)URL.revokeObjectURL(blobUrl);
+  blobUrl=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const link=$('download');link.href=blobUrl;link.download='Phil-Test-'+(stage.old?'Replacement':'Original')+'-'+state.session.slice(0,8)+'.json';
+  link.hidden=false;text('Tap Download backup, save it in Files, then choose that file below.');
+});
+on('activate',async()=>{
+  const restored=await unlock($('confirmFile'),$('password').value);
+  if(pub(restored)!==pub(stage.recovery))throw Error('Choose the new backup for this device.');
+  const dailyPub=pub(stage.daily),recoveryPub=pub(stage.recovery);
+  const p=await api('prepare',{kind:stage.old?'restore':'setup',daily:dailyPub,recovery:recoveryPub}),s=p.state;
+  if(s.session!==state.session || s.account!==state.account || p.initial!==!stage.old)throw Error('Unexpected account or operation.');
+  const digest=p.initial?hash(['string','string','address','address','address'],['Phil/Sprint3/Enroll',s.session,s.collection,p.daily,p.recovery]):
+    actionDigest(s,4,hash(['address','bytes32','address','bytes32'],[p.daily,p.dailyHash,p.recovery,p.recoveryHash]),p.deadline);
+  if(digest!==p.digest)throw Error('Replacement fields differ.');
+  // Persist the new daily key first so a lost HTTP response cannot strand the device.
+  await remember(stage.daily,p.daily);
+  const data={id:p.id,d:sign(stage.daily,digest),r:sign(restored,digest)};
+  if(stage.old)data.old=sign(stage.old,digest);
+  const result=await api('commit',data);
+  if(result.daily!==p.daily || result.recovery!==p.recovery)throw Error('Key readback differs.');
+  stage.daily.fill(0);stage.recovery.fill(0);stage.old?.fill(0);restored.fill(0);stage=null;
+  $('save').hidden=true;$('password').value='';$('oldPass').value='';
+  await refresh();text('Keys active. Record the account address, then test sign-in.');
+});
+on('login',async()=>text(await proof('login',await daily())?'Sign-in accepted.':'Sign-in rejected.'));
+on('transfer',async()=>text(await proof('transfer',await daily())?'Transfer confirmed. Your test Phil was returned.':'Transfer rejected.'));
+on('checkBackup',async()=>{const recovered=await unlock($('checkFile'),$('checkPass').value);
+  try{text(await proof('backup',recovered)?'Backup accepted. It currently controls recovery.':'Backup rejected. It no longer controls recovery.');}
+  finally{recovered.fill(0);$('checkPass').value='';}});
+(async()=>{if(!crypto.subtle || !secret)throw Error('Open the complete pairing link in Safari.');
+  db=await storage();await refresh();text('Paired with your Mac.');})().catch(e=>text(e.message));
