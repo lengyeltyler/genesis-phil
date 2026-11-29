@@ -10,11 +10,13 @@ const domain=id('Phil.Genesis.Custody.Research.v2');
 const secret=location.hash.slice(1) || sessionStorage.getItem('pair');
 if(secret){sessionStorage.setItem('pair',secret);history.replaceState(null,'','/');}
 let state,stage,db,blobUrl;
+let target=localStorage.getItem('phil4.account');
+function selectTarget(address){target=address;localStorage.setItem('phil4.account',address);}
 function key(seed){return mldsa.keygen(seed);}
 function sign(seed,digest){const pair=key(seed);try{return hexlify(mldsa.sign(pair.secretKey,getBytes(digest)));}finally{pair.secretKey.fill(0);}}
 function pub(seed){const pair=key(seed);pair.secretKey.fill(0);return hexlify(pair.publicKey);}
 async function api(action,data={}) {
-  const r=await fetch('/api',{method:'POST',headers:{authorization:'Bearer '+secret,'content-type':'application/json'},body:JSON.stringify({action,...data})});
+  const r=await fetch('/api',{method:'POST',headers:{authorization:'Bearer '+secret,'content-type':'application/json'},body:JSON.stringify({action,target,...data})});
   if(!r.ok){const message=await r.text();throw Error(message.slice(0,350));}return r.json();
 }
 async function storage() {
@@ -44,15 +46,23 @@ async function passwordKey(pass,salt) {
 async function backup(seed,pass) {
   const salt=bytes(16),iv=bytes(12);
   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(state.session)},await passwordKey(pass,salt),seed);
-  return {format:'Phil-Test-Backup-1',session:state.session,salt:hexlify(salt),iv:hexlify(iv),cipher:hexlify(new Uint8Array(cipher))};
+  return {format:state.portable?'Phil-Sepolia-Backup-2':'Phil-Test-Backup-1',session:state.session,salt:hexlify(salt),iv:hexlify(iv),cipher:hexlify(new Uint8Array(cipher))};
 }
 async function unlock(input,pass) {
   const file=input.files[0];if(!file || file.size>4096)throw Error('Choose a Phil test backup file.');
   const data=JSON.parse(await file.text());
-  if(data.format!=='Phil-Test-Backup-1' || data.session!==state.session)throw Error('This backup belongs to a different rehearsal.');
+  const portable=state.portable && data.format==='Phil-Sepolia-Backup-2' &&
+    typeof data.session==='string' && data.session.startsWith(state.scope) && /^0x[0-9a-fA-F]{40}$/.test(data.session.slice(state.scope.length));
+  if(state.portable?!portable:(data.format!=='Phil-Test-Backup-1' || data.session!==state.session))throw Error('This backup belongs to a different network or rehearsal.');
   if(!/^0x[0-9a-f]{32}$/.test(data.salt)||!/^0x[0-9a-f]{24}$/.test(data.iv)||!/^0x[0-9a-f]{96}$/.test(data.cipher))throw Error('Invalid backup file.');
-  try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:getBytes(data.iv),additionalData:enc.encode(state.session)},
+  let seed;
+  try{seed=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:getBytes(data.iv),additionalData:enc.encode(data.session)},
     await passwordKey(pass,getBytes(data.salt)),getBytes(data.cipher)));}catch{throw Error('Backup could not be opened. Check the file and its password.');}
+  if(portable && data.session!==state.session) {
+    if(input===$('confirmFile'))throw Error('Choose the backup for the account being activated.');
+    selectTarget(data.session.slice(state.scope.length));await refresh();
+  }
+  return seed;
 }
 async function refresh() {
   state=await api('status');
@@ -60,23 +70,27 @@ async function refresh() {
   if(pending && pending.blob===state.daily) await local('daily',pending);
   const has=Boolean(await local('daily'));
   $('status').textContent=state.account?`Phil #${state.token} · key epoch ${state.epoch} · account ${state.account}`:'Ready for iPhone setup.';
-  $('new').hidden=Boolean(state.account);$('restore').hidden=!state.account || has;
+  $('new').hidden=Boolean(state.account);$('restore').hidden=state.portable?false:!state.account || has;
   $('actions').hidden=!state.account || !has;$('check').hidden=!state.account;
 }
 function actionDigest(s,action,payload,deadline) {
   return hash(['bytes32','uint256','address','address','uint256','uint256','uint8','bytes32','uint256'],
-    [domain,1,s.account,s.collection,s.epoch,s.nonce,action,payload,deadline]);
+    [domain,s.chain,s.account,s.collection,s.epoch,s.nonce,action,payload,deadline]);
 }
 async function proof(purpose,seed) {
   const c=await api('challenge',{purpose}),s=c.state;
   if(s.session!==state.session || s.account!==state.account)throw Error('Account changed.');
   const digest=purpose==='transfer'?actionDigest(s,0,hash(['uint256','address'],[s.token,s.v1]),c.deadline):
-    hash(['bytes32','uint256','address','uint256','uint8','bytes32'],[domain,1,s.account,s.epoch,purpose==='login'?3:5,c.challenge]);
+    hash(['bytes32','uint256','address','uint256','uint8','bytes32'],[domain,s.chain,s.account,s.epoch,purpose==='login'?3:5,c.challenge]);
   if(digest!==c.digest)throw Error('Challenge fields differ.');
   return (await api('prove',{challenge:c.challenge,sig:sign(seed,digest)})).ok;
 }
 async function begin(old) {
   stage={daily:bytes(32),recovery:bytes(32),old};
+  if(state.portable && !old){
+    const plan=await api('preview',{daily:pub(stage.daily),recovery:pub(stage.recovery)});
+    selectTarget(plan.target);await refresh();
+  }
   $('save').hidden=false;$('download').hidden=true;$('confirmFile').value='';$('password').value='';
   text('Choose a new test password. Save the file, then select it below.');
 }
@@ -93,7 +107,7 @@ on('encrypt',async()=>{
   const data=await backup(stage.recovery,pass);
   if(blobUrl)URL.revokeObjectURL(blobUrl);
   blobUrl=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  const link=$('download');link.href=blobUrl;link.download='Phil-Test-'+(stage.old?'Replacement':'Original')+'-'+state.session.slice(0,8)+'.json';
+  const link=$('download');link.href=blobUrl;link.download='Phil-Test-'+(stage.old?'Replacement':'Original')+'-'+(state.portable?target:state.session.slice(0,8))+'.json';
   link.hidden=false;text('Tap Download backup, save it in Files, then choose that file below.');
 });
 on('activate',async()=>{
@@ -102,14 +116,21 @@ on('activate',async()=>{
   const dailyPub=pub(stage.daily),recoveryPub=pub(stage.recovery);
   const p=await api('prepare',{kind:stage.old?'restore':'setup',daily:dailyPub,recovery:recoveryPub}),s=p.state;
   if(s.session!==state.session || s.account!==state.account || p.initial!==!stage.old)throw Error('Unexpected account or operation.');
-  const digest=p.initial?hash(['string','string','address','address','address'],['Phil/Sprint3/Enroll',s.session,s.collection,p.daily,p.recovery]):
+  const digest=p.initial&&s.portable?hash(['string','uint256','address','address','address','address'],['Phil/Sprint4/Enroll',s.chain,s.collection,target,p.daily,p.recovery]):
+    p.initial?hash(['string','string','address','address','address'],['Phil/Sprint3/Enroll',s.session,s.collection,p.daily,p.recovery]):
     actionDigest(s,4,hash(['address','bytes32','address','bytes32'],[p.daily,p.dailyHash,p.recovery,p.recoveryHash]),p.deadline);
   if(digest!==p.digest)throw Error('Replacement fields differ.');
   // Persist the new daily key first so a lost HTTP response cannot strand the device.
   await remember(stage.daily,p.daily);
   const data={id:p.id,d:sign(stage.daily,digest),r:sign(restored,digest)};
   if(stage.old)data.old=sign(stage.old,digest);
-  const result=await api('commit',data);
+  let result;
+  try{result=await api('commit',data);}
+  catch(error){
+    if(!s.portable)throw error;
+    result=await api('status');
+    if(result.daily!==p.daily || result.recovery!==p.recovery) throw Error('Submission uncertain. Refresh to check the confirmed epoch before retrying.');
+  }
   if(result.daily!==p.daily || result.recovery!==p.recovery)throw Error('Key readback differs.');
   stage.daily.fill(0);stage.recovery.fill(0);stage.old?.fill(0);restored.fill(0);stage=null;
   $('save').hidden=true;$('password').value='';$('oldPass').value='';

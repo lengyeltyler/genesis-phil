@@ -46,6 +46,8 @@ jobs:
         run: |
           npm ci --prefix mobile --ignore-scripts --no-audit --no-fund
           mobile/node_modules/.bin/playwright install webkit
+      - name: Portable backup and relay restart on a disposable Sepolia-ID chain
+        run: node sepolia/restart-test.cjs
       - name: Rehearse encrypted file restore in two isolated WebKit profiles
         run: node mobile/browser-test.cjs
       - name: Pinned Ethereum archive fork

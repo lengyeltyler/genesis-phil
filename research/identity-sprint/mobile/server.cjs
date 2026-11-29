@@ -12,16 +12,9 @@ const abi=e.AbiCoder.defaultAbiCoder();
 const hash=(types,values)=>e.keccak256(abi.encode(types,values));
 
 async function start({runner,nft,v1Address,token,perform}) {
-  const session=id(), secret=id();
-  const port=Number(process.env.PHIL_PORT || 8788);
-  const base='http://127.0.0.1:'+port;
-  const noble=path.resolve(process.env.PHIL_NOBLE_SRC,'src/ml-dsa.ts');
-  const script=(await build({entryPoints:[path.join(__dirname,'app.js')],bundle:true,write:false,
-    platform:'browser',target:'safari16.4',minify:true,
-    alias:{'phil-signer':noble,'@noble/hashes':path.join(__dirname,'node_modules/@noble/hashes')}})).outputFiles[0].contents;
-  const html=fs.readFileSync(path.join(__dirname,'index.html'));
+  const session=id();
   const {publish,createAccount,verifier}=await infrastructure(runner,nft.target);
-  let account, proposal, tunnel;
+  let account, proposal;
   const published=new Map(), challenges=new Map();
   const codehash=async addr=>e.keccak256(await runner.provider.getCode(addr));
   async function state() {
@@ -102,6 +95,20 @@ async function start({runner,nft,v1Address,token,perform}) {
     }
     throw Error('Unknown request');
   }
+  return serve(route);
+}
+
+async function serve(route,portable=false) {
+  const secret=id();
+  let tunnel;
+  const port=Number(process.env.PHIL_PORT || 8788);
+  const base='http://127.0.0.1:'+port;
+  const noble=path.resolve(process.env.PHIL_NOBLE_SRC,'src/ml-dsa.ts');
+  const script=(await build({entryPoints:[path.join(__dirname,'app.js')],bundle:true,write:false,
+    platform:'browser',target:'safari16.4',minify:true,
+    alias:{'phil-signer':noble,'@noble/hashes':path.join(__dirname,'node_modules/@noble/hashes')}})).outputFiles[0].contents;
+  let html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+  if(portable)html=html.replace('Phil recovery rehearsal</h1>','Phil on Ethereum Sepolia</h1>').replace('Disposable test Phil. Keep this Safari tab and the Mac launcher open.','Persistent test identity. Save your encrypted backup to recover after shutting down the relay.');
   let work=Promise.resolve();
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Cache-Control','no-store');
@@ -140,4 +147,4 @@ async function start({runner,nft,v1Address,token,perform}) {
     for(const signal of ['SIGINT','SIGTERM']) process.once(signal,()=>{tunnel.kill();server.close();});
   } else ready(base);
 }
-module.exports={start};
+module.exports={start,serve};

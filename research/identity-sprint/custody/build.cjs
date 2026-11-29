@@ -7,8 +7,8 @@ const { keyPair, keyHash } = require('../identity.cjs');
 if (!process.env.PHIL_VERIFIER_SRC) throw Error('Set PHIL_VERIFIER_SRC to the pinned verifier checkout (custody/README.md).');
 const upstream = path.resolve(process.env.PHIL_VERIFIER_SRC);
 
-function compile() {
-  const sources = {};
+function compile(extra={}) {
+  const sources = {...extra};
   for (const name of ['MLDSA44Verifier','IMLDSAVerifier','FastKeccak170','Decode','InvNtt','Ntt']) {
     sources[name+'.sol'] = {content: fs.readFileSync(path.join(upstream,'src',name+'.sol'),'utf8')};
   }
@@ -71,4 +71,4 @@ async function build(runner,collection) {
   }
   return {account,daily,recovery,generate,gas};
 }
-module.exports={build,infrastructure};
+module.exports={build,infrastructure,compile};
