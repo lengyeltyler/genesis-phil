@@ -4,6 +4,7 @@ const {connect,software,CHAIN}=require('./network.cjs');
 const {selection,fees}=require('./fees.cjs');
 const {persistent}=require('./persistent.cjs');
 const {routes}=require('./relay.cjs');
+const {initialReceipts}=require('./deployment-readback.cjs');
 const {serve}=require('../mobile/server.cjs');
 const mode=process.argv[2]||'check';
 async function run(){
@@ -33,7 +34,7 @@ async function run(){
     }
     if(!receipt)receipt=await p.waitForTransaction(record.hash,1,180000);
     if(!receipt)throw Error('Unconfirmed transaction '+record.hash+'. Restart to reconcile.');
-    const result={chainId:Number(CHAIN),sender:signer.address,operation:record.label,hash:record.hash,block:receipt.blockNumber,
+    const result={chainId:Number(CHAIN),sender:signer.address,operation:record.label,deployed:record.deployed,hash:record.hash,block:receipt.blockNumber,
       gas:String(receipt.gasUsed),feeWei:String(receipt.fee),status:receipt.status};
     fs.appendFileSync(ledger,JSON.stringify(result)+'\n',{mode:0o600});
     console.log('Sepolia receipt',JSON.stringify(result));fs.unlinkSync(pending);
@@ -41,7 +42,7 @@ async function run(){
     return receipt;
   }
   if(fs.existsSync(pending))await settled(JSON.parse(fs.readFileSync(pending)));
-  const send=async(tx,label)=>{
+  const send=async(tx,label,deployed)=>{
     if(await p.send('eth_chainId',[])!=='0xaa36a7')throw Error('RPC chain changed');
     if(BigInt(tx.value||0)!==0n)throw Error('Unexpected ETH payment');
     const estimate=await p.estimateGas({...tx,from:signer.address});
@@ -50,12 +51,13 @@ async function run(){
     if(gasLimit*price.maxFeePerGas>balance)throw Error(label+' requires up to '+e.formatEther(gasLimit*price.maxFeePerGas)+' Sepolia ETH; available '+e.formatEther(balance));
     const nonce=await p.getTransactionCount(signer.address,'pending');
     const signed=await signer.signTransaction({type:2,chainId:CHAIN,nonce,...price,gasLimit,to:tx.to,data:tx.data,value:0n});
-    const hash=e.keccak256(signed),record={hash,label,signed};
+    const hash=e.keccak256(signed),record={hash,label,signed,deployed};
     console.log('Submitting',label,hash,'fee ceiling',e.formatEther(gasLimit*price.maxFeePerGas),'Sepolia ETH');
     fs.writeFileSync(pending,JSON.stringify(record),{mode:0o600,flag:'wx'});
     return settled(record);
   };
-  const net=await persistent(p,send,true);
+  const history=fs.existsSync(ledger)?fs.readFileSync(ledger,'utf8').split('\n').filter(Boolean).map(line=>JSON.parse(line)):[];
+  const net=await persistent(p,send,true,[...initialReceipts,...history.filter(r=>r.status===1)]);
   console.log('Persistent Sepolia test collection',net.nft.target);
   await serve(routes(net),true);
 }

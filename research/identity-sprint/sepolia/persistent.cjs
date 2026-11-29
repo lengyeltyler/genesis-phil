@@ -10,7 +10,7 @@ function dataInit(raw) {
   const length=e.toBeHex(e.dataLength(raw),2);
   return e.concat(['0x61',length,'0x61000f60003961',length,'0x6000f3',raw]);
 }
-async function persistent(provider,send,initialize=false) {
+async function persistent(provider,send,initialize=false,records=[]) {
   if(BigInt(await provider.send('eth_chainId',[]))!==CHAIN || (await provider.getCode(proxy)).toLowerCase()!==runtime) throw Error('Unexpected network or deployment proxy');
   const upstream=path.resolve(process.env.PHIL_VERIFIER_SRC);
   const arts=compile({'SepoliaPhil.sol':{content:fs.readFileSync(path.join(__dirname,'SepoliaPhil.sol'),'utf8')}});
@@ -21,9 +21,23 @@ async function persistent(provider,send,initialize=false) {
   function addr(init) {return e.getCreate2Address(proxy,salt,e.keccak256(init));}
   async function ensure(init,label,expectedCode) {
     const address=addr(init);
-    if(await provider.getCode(address)==='0x') await send({to:proxy,data:e.concat([salt,init])},label);
-    const actual=await provider.getCode(address);
-    if(actual==='0x' || (expectedCode && actual!==expectedCode))throw Error(label+' deployment check failed');
+    const data=e.concat([salt,init]);
+    const evidence=records.find(r=>r.deployed===address || (!r.deployed && r.operation===label && label!=='prepared public key'));
+    const {readMinedCode,verifyReceipt}=require('./deployment-readback.cjs');
+    let actual;
+    if(evidence){
+      const verified=await verifyReceipt(provider,evidence.hash,data);
+      if(verified.address!==address)throw Error(label+' address mismatch');
+      actual=verified.code;
+      console.log('Reusing',label,address,'from block',verified.block);
+    } else {
+      actual=await provider.getCode(address);
+      if(actual==='0x'){
+        const receipt=await send({to:proxy,data},label,address);
+        actual=await readMinedCode(provider,address,receipt.blockNumber,receipt.hash);
+      }
+    }
+    if(expectedCode && actual!==expectedCode)throw Error(label+' runtime mismatch at '+address);
     return address;
   }
   const helper='0x'+fs.readFileSync(path.join(upstream,'helpers/f1600_170.hex'),'utf8').trim().replace(/^0x/,'');
@@ -36,8 +50,15 @@ async function persistent(provider,send,initialize=false) {
     await ensure(stationInit,'Phil Sepolia test collection');
   }
   const nft=new e.Contract(addr(stationInit),arts['SepoliaPhil.sol'].SepoliaPhil.abi,provider);
-  if(await provider.getCode(nft.target)==='0x')throw Error('Test collection has not been deployed');
-  if(await nft.verifier()!==addr(verifierInit))throw Error('Verifier mismatch');
+  // The provider may route 'latest' to a backend behind the mined deployment.
+  // Initialization already checked the station at its receipt block. Wait for
+  // its public getter to converge before opening the relay.
+  let bound=false;
+  for(let i=0;i<8;i++){
+    try{const v=await nft.verifier();if(v!==addr(verifierInit))throw Error('Verifier mismatch');bound=true;break;}
+    catch(err){if(err.message==='Verifier mismatch' || i===7)throw err;await new Promise(r=>setTimeout(r,1500));}
+  }
+  if(!bound)throw Error('Collection readback unavailable');
   const contract=a=>new e.Contract(a,arts['PhilCustody.sol'].PhilCustody.abi,provider);
   function prepare(raw) {
     if(!e.isHexString(raw,1312))throw Error('Invalid ML-DSA-44 key');
