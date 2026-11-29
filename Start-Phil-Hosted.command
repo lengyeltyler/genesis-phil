@@ -11,7 +11,7 @@ if ! command -v node >/dev/null || ! node -e 'process.exit(+process.versions.nod
   fi
 fi
 runner_dir="$(mktemp -d "${TMPDIR:-/tmp}/phil-hosted-run.XXXXXX")"
-revision=22858880d8fff06e2a8a1fb18728836da599cb90
+revision=372dc78d9972d7bc523bd8ffb8e062cd798eaddf
 git -C "$runner_dir" init -q
 git -C "$runner_dir" fetch -q --depth=1 https://github.com/lengyeltyler/genesis-phil.git "$revision"
 git -C "$runner_dir" checkout -q --detach FETCH_HEAD
