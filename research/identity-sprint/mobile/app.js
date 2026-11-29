@@ -1,3 +1,4 @@
+import siteHash from '../signin/challenge.cjs';
 import {ml_dsa44 as mldsa} from 'phil-signer';
 import {AbiCoder,keccak256,id,getBytes,hexlify} from 'ethers';
 const $=selector=>document.getElementById(selector);
@@ -73,6 +74,7 @@ async function refresh() {
   const has=Boolean(await local('daily'));
   $('status').textContent=state.account?`Phil #${state.token} · key epoch ${state.epoch} · account ${state.account}`:'Ready for iPhone setup.';
   $('new').hidden=Boolean(state.account);$('restore').hidden=state.portable?false:!state.account || has;
+  $('external').hidden=!state.siteOrigin || !state.account || !has;
   $('actions').hidden=!state.account || !has;$('check').hidden=!state.account;
 }
 function actionDigest(s,action,payload,deadline) {
@@ -137,6 +139,46 @@ on('activate',async()=>{
   stage.daily.fill(0);stage.recovery.fill(0);stage.old?.fill(0);restored.fill(0);stage=null;
   $('save').hidden=true;$('password').value='';$('oldPass').value='';
   await refresh();text('Keys active. Record the account address, then test sign-in.');
+});
+let siteWindow,request;
+function clearRequest(){request=null;$('consent').hidden=true;}
+$('openSite').onclick=()=>{
+  clearRequest();
+  if(siteWindow && !siteWindow.closed){siteWindow.focus();return;}
+  siteWindow=window.open(state.siteOrigin+'/#'+state.account,'_blank');
+};
+window.addEventListener('message',event=>{
+  if(event.source!==siteWindow || !state?.siteOrigin || event.origin!==state.siteOrigin || event.data?.type!=='phil-request')return;
+  const c=event.data.challenge;
+  if(c?.origin!==event.origin || c.account!==state.account || c.collection!==state.collection ||
+    c.epoch!==state.epoch || c.expires<=Date.now() || c.expires>Date.now()+130000)return;
+  siteHash(c);
+  request=c;$('requestOrigin').textContent='Sign in to '+event.origin+' with '+c.account+' on Sepolia?';
+  $('consent').hidden=false;text('Review the requesting website before approving.');
+});
+$('cancel').onclick=()=>{clearRequest();text('Request cancelled.');};
+on('approve',async()=>{
+  const c=request;clearRequest();if(!c||Date.now()>=c.expires)throw Error('Request expired.');
+  const s=await api('status');
+  if(s.siteOrigin!==c.origin || s.account!==c.account || s.epoch!==c.epoch)throw Error('The account changed. Request a fresh sign-in.');
+  const digest=hash(['bytes32','uint256','address','uint256','uint8','bytes32'],[domain,s.chain,s.account,s.epoch,3,siteHash(c)]);
+  siteWindow.postMessage({type:'phil-proof',nonce:c.nonce,signature:sign(await daily(),digest)},c.origin);
+  text('Approved. Return to the profile site.');
+});
+on('rotateDaily',async()=>{
+  if(!window.confirm('Publish a fresh daily key and rotate this Sepolia account? This spends test ETH.'))return;
+  const old=await daily(),next=bytes(32);
+  try{
+    const p=await api('rotate-plan',{daily:pub(next)});
+    if(p.state.account!==state.account || p.state.chain!==11155111)throw Error('Unexpected account');
+    const digest=actionDigest(p.state,1,hash(['address','bytes32'],[p.next,p.codeHash]),p.deadline);
+    if(digest!==p.digest)throw Error('Rotation fields differ.');
+    await remember(next,p.next);
+    try{await api('rotate-submit',{id:p.id,old:sign(old,digest),accept:sign(next,digest)});}
+    finally{clearRequest();await refresh();}
+    if(state.daily!==p.next)throw Error('Read the confirmed epoch before retrying.');
+    text('Daily key rotated. Return to the open site session.');
+  }finally{old.fill(0);next.fill(0);}
 });
 on('login',async()=>text(await proof('login',await daily())?'Sign-in accepted.':'Sign-in rejected.'));
 on('transfer',async()=>text(await proof('transfer',await daily())?'Transfer confirmed. Your test Phil was returned.':'Transfer rejected.'));

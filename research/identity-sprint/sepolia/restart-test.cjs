@@ -9,7 +9,7 @@ let chain,relay,browser;
 const pass='Disposable acceptance password';
 async function stop(proc){if(proc && proc.exitCode===null && proc.signalCode===null){const gone=once(proc,'exit');proc.kill();await gone;}}
 function boot(script,args,ready){
-  const proc=spawn(process.execPath,[script,...args],{cwd,env:{...process.env,PHIL_PORT:'8789',PHIL_TUNNEL:'0'},stdio:['ignore','pipe','inherit']});
+  const proc=spawn(process.execPath,[script,...args],{cwd,env:{...process.env,PHIL_PORT:'8789',PHIL_TUNNEL:'0',PHIL_SITE_FIXTURE:'1',PHIL_SITE_DATA:tmp},stdio:['ignore','pipe','inherit']});
   return {proc,ready:new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(Error('Startup timeout')),120000);
     proc.stdout.on('data',buf=>{const msg=buf.toString();const m=ready.exec(msg);if(m){clearTimeout(timer);resolve(m[1]||true);}});
@@ -51,6 +51,7 @@ async function run(){
     await resumed.setInputFiles('#checkFile',file);await resumed.fill('#checkPass',pass);await resumed.click('#checkBackup');await message(resumed,outcome);
   }
   await a.setOffline(false);await phone.close();const oldPhone=await visit(a);await oldPhone.click('#login');await message(oldPhone,'Sign-in rejected.');
+  if(process.env.PHIL_SITE==='1')await require('../signin/browser-test.cjs')(resumed,addr);
   console.log('PORTABLE BACKUP PASSED: separate chain process, fresh relay twice, file-only restoration, lost confirmation, preserved account, retired keys rejected');
 }
 run().catch(err=>{console.error(err);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();await stop(relay);await stop(chain);fs.rmSync(tmp,{recursive:true,force:true});});

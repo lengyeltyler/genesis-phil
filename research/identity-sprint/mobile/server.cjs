@@ -98,7 +98,21 @@ async function start({runner,nft,v1Address,token,perform}) {
   return serve(route);
 }
 
-async function serve(route,portable=false) {
+async function serve(route,portable=false,collection=null) {
+  let site,siteOrigin;
+  if(collection && process.env.PHIL_SITE==='1'){
+    const {fork}=require('node:child_process');
+    site=fork(require.resolve('../signin/site.cjs'),[],{env:{
+      PATH:process.env.PATH,HOME:process.env.HOME,PHIL_SITE_COLLECTION:collection,
+      PHIL_SITE_FIXTURE:process.env.PHIL_SITE_FIXTURE||'0',
+      PHIL_SITE_DATA:process.env.PHIL_SITE_DATA||''
+    }});
+    siteOrigin=await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{site.kill();reject(Error('Independent site did not start'));},60000);
+      site.once('message',m=>{clearTimeout(timer);resolve(new URL(m.origin).origin);});
+      site.once('exit',()=>{clearTimeout(timer);reject(Error('Independent site closed'));});
+    });
+  }
   const secret=id();
   let tunnel;
   const port=Number(process.env.PHIL_PORT || 8788);
@@ -124,12 +138,15 @@ async function serve(route,portable=false) {
       let bytes=0; const chunks=[];
       for await(const chunk of req){bytes+=chunk.length;if(bytes>40000)return end(413,'text/plain','Request too large');chunks.push(chunk);}
       const data=JSON.parse(Buffer.concat(chunks));
-      const result=work.then(()=>route(data)); work=result.catch(()=>{});
+      const result=work.then(async()=>{
+        const value=await route(data);
+        return data.action==='status' && siteOrigin?{...value,siteOrigin}:value;
+      }); work=result.catch(()=>{});
       end(200,'application/json',JSON.stringify(await result));
     } catch(error) {end(400,'application/json',JSON.stringify({error:error.shortMessage || error.message}));}
   });
   await new Promise((ok,fail)=>server.once('error',fail).listen(port,'127.0.0.1',ok));
-  function ready(url) {console.log('PAIR '+url+'/#'+secret);}
+  function ready(url) {if(site)site.send({signerOrigin:url});console.log('PAIR '+url+'/#'+secret);}
   if(process.env.PHIL_TUNNEL==='1') {
     tunnel=spawn('cloudflared',['tunnel','--url',base,'--no-autoupdate'],{stdio:['ignore','ignore','pipe']});
     let shown=false,pending='';

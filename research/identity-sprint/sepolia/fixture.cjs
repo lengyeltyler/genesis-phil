@@ -10,6 +10,6 @@ async function run(){
   const send=async(tx,label)=>{const receipt=await(await signer.sendTransaction(tx)).wait();
     console.log(label,receipt.hash,String(receipt.gasUsed));return receipt;};
   const network=await persistent(p,send,true);
-  await require('../mobile/server.cjs').serve(routes(network),true);
+  await require('../mobile/server.cjs').serve(routes(network),true,network.nft.target);
 }
 run().catch(e=>{console.error(e);process.exitCode=1;});

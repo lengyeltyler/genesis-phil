@@ -21,6 +21,21 @@ function routes(net) {
     if(body.action==='status')return state();
     if(body.action==='preview')return {target:await net.predict(body.daily,body.recovery)};
     const block=await provider.getBlock('latest'),deadline=block.timestamp+1800;
+    if(body.action==='rotate-plan'){
+      if(!account)throw Error('Account required');
+      const next=await net.publish(body.daily),codeHash=e.keccak256(await provider.getCode(next));
+      const digest=await account.actionDigest(1,hash(['address','bytes32'],[next,codeHash]),deadline);
+      const id=identifier();pend.set(id,{rotate:true,next,target,deadline,expires:now()+1800000});
+      return {id,next,codeHash,digest,deadline,state:await state()};
+    }
+    if(body.action==='rotate-submit'){
+      const plan=pend.get(body.id);
+      if(!account || !plan?.rotate || plan.target!==target)throw Error('Prepare rotation again');
+      if(await account.dailyKey()!==plan.next){
+        await send(await account.replaceDaily.populateTransaction(false,plan.next,plan.deadline,body.old,body.accept),'rotate daily sign-in key');
+      }
+      pend.delete(body.id);return state();
+    }
     if(body.action==='prepare'){
       const initial=body.kind==='setup';
       if(!target || (!initial && body.kind!=='restore') || initial===Boolean(account))throw Error('Refresh the account before continuing');
@@ -36,7 +51,7 @@ function routes(net) {
     }
     if(body.action==='commit'){
       const p=pend.get(body.id);
-      if(!p || p.target!==target)throw Error('Read chain state before preparing a new operation');
+      if(!p || p.rotate || p.target!==target)throw Error('Read chain state before preparing a new operation');
       // An ambiguous response can be reconciled by querying the two on-chain roles.
       if(!account || await account.dailyKey()!==p.daily || await account.recoveryKey()!==p.recovery){
         const tx=p.initial?await nft.enroll.populateTransaction(p.daily,p.recovery,body.d,body.r):

@@ -59,6 +59,6 @@ async function run(){
   const history=fs.existsSync(ledger)?fs.readFileSync(ledger,'utf8').split('\n').filter(Boolean).map(line=>JSON.parse(line)):[];
   const net=await persistent(p,send,true,[...initialReceipts,...history.filter(r=>r.status===1)]);
   console.log('Persistent Sepolia test collection',net.nft.target);
-  await serve(routes(net),true);
+  await serve(routes(net),true,net.nft.target);
 }
 run().catch(err=>{console.error(err.shortMessage||err.message);process.exitCode=1;});
