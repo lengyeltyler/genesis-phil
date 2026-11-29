@@ -50,7 +50,7 @@ async function run(){
   for(const [file,outcome] of [[original,'Backup rejected. It no longer controls recovery.'],[replacement,'Backup accepted. It currently controls recovery.']]){
     await resumed.setInputFiles('#checkFile',file);await resumed.fill('#checkPass',pass);await resumed.click('#checkBackup');await message(resumed,outcome);
   }
-  await a.setOffline(false);await phone.goto(url);await message(phone,'Paired with your Mac.');await phone.click('#login');await message(phone,'Sign-in rejected.');
+  await a.setOffline(false);await phone.close();const oldPhone=await visit(a);await oldPhone.click('#login');await message(oldPhone,'Sign-in rejected.');
   console.log('PORTABLE BACKUP PASSED: separate chain process, fresh relay twice, file-only restoration, lost confirmation, preserved account, retired keys rejected');
 }
 run().catch(err=>{console.error(err);process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();await stop(relay);await stop(chain);fs.rmSync(tmp,{recursive:true,force:true});});

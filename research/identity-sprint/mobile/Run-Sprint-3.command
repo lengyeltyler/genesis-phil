@@ -39,4 +39,7 @@ export PHIL_MOBILE=1 PHIL_TUNNEL=1
 # The hands-on exercise uses a private in-memory chain without RPC credentials.
 unset PHIL_ARCHIVE_RPC PHIL_FORK_BLOCK
 echo 'Keep this Terminal window open. Scan the pairing QR with your iPhone first.'
+if [[ "${PHIL_PUBLIC_SEPOLIA:-0}" == 1 ]]; then
+  exec node sepolia/live.cjs start
+fi
 exec node demo.cjs

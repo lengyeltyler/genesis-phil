@@ -9,6 +9,8 @@ const hash=(types,values)=>keccak256(abi.encode(types,values));
 const domain=id('Phil.Genesis.Custody.Research.v2');
 const secret=location.hash.slice(1) || sessionStorage.getItem('pair');
 if(secret){sessionStorage.setItem('pair',secret);history.replaceState(null,'','/');}
+// A rescan on the same Safari tab may be a fragment-only navigation.
+window.addEventListener('hashchange',()=>{if(location.hash.length>1)location.reload();});
 let state,stage,db,blobUrl;
 let target=localStorage.getItem('phil4.account');
 function selectTarget(address){target=address;localStorage.setItem('phil4.account',address);}

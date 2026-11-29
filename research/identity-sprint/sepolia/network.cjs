@@ -18,6 +18,7 @@ async function connect(){
 }
 async function inspect(){
   const p=await connect();try{
+    await require('./fees.cjs').selection(p);
     const blockTag=await p.getBlockNumber();
     for(const address of [software,hardware]){
       console.log(JSON.stringify({chainId:Number(CHAIN),block:blockTag,address,
