@@ -29,6 +29,23 @@ if(require.main===module)(async()=>{
   const p=await require('./network.cjs').connect();try{
     for(const record of initialReceipts){const r=await verifyReceipt(p,record.hash);
       console.log(record.operation,r.address,'receipt block',r.block,'runtime bytes',e.dataLength(r.code),'runtime hash',e.keccak256(r.code));}
+    const receipt=await p.getTransactionReceipt('0xca381402d5776fc4ed948fee2d2c592f54cc97b3b3e58ff364681a96a0e54343');
+    const collection=new e.Contract('0xd67AaccaBE702128a4157b2EadA777819334f900',[
+      'event Transfer(address indexed from,address indexed to,uint256 indexed tokenId)',
+      'function ownerOf(uint256) view returns(address)'],p);
+    const assert=require('node:assert/strict');
+    assert.equal(receipt.status,1);
+    const account=receipt.to;
+    const transfers=receipt.logs.filter(log=>log.address===collection.target &&
+      log.topics[0]===e.id('Transfer(address,address,uint256)')).map(log=>collection.interface.parseLog(log).args);
+    assert.equal(transfers.length,2);
+    assert.deepEqual(transfers.map(x=>[x.from,x.to,x.tokenId]),[
+      [account,collection.target,BigInt(account)],[collection.target,account,BigInt(account)]]);
+    const owner=await collection.ownerOf(BigInt(account),{blockTag:receipt.blockNumber});
+    assert.equal(owner,account);
+    const epoch=await new e.Contract(account,['function epoch() view returns(uint256)'],p).epoch({blockTag:receipt.blockNumber});
+    assert.equal(epoch,2n);
+    console.log('Verified recovered holder',account,'epoch',String(epoch),'at block',receipt.blockNumber);
   }finally{p.destroy();}
 })().catch(err=>{console.error(err.message);process.exitCode=1;});
 module.exports={initialReceipts,readMinedCode,verifyReceipt};
