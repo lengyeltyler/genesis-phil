@@ -26,7 +26,12 @@ async function verifyReceipt(p,hash,expectedData){
   return {address,code,block:r.blockNumber};
 }
 if(require.main===module)(async()=>{
-  const p=await require('./network.cjs').connect();try{
+  const p=await require('./network.cjs').connect(async candidate=>{
+    const evidence=await candidate.getTransactionReceipt('0xca381402d5776fc4ed948fee2d2c592f54cc97b3b3e58ff364681a96a0e54343');
+    if(!evidence)throw Error('Historical receipt unavailable');
+    // Some public endpoints permit historical code reads but restrict historical calls.
+    await new e.Contract(evidence.to,['function epoch() view returns(uint256)'],candidate).epoch({blockTag:evidence.blockNumber});
+  });try{
     for(const record of initialReceipts){const r=await verifyReceipt(p,record.hash);
       console.log(record.operation,r.address,'receipt block',r.block,'runtime bytes',e.dataLength(r.code),'runtime hash',e.keccak256(r.code));}
     const receipt=await p.getTransactionReceipt('0xca381402d5776fc4ed948fee2d2c592f54cc97b3b3e58ff364681a96a0e54343');
