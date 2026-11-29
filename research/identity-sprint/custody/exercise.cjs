@@ -92,6 +92,28 @@ async function exercise({runner,nft,v1Address,token,perform,ownerV1,recoveryV1})
   await measure('transferAfterRecovery',account.transfer(token,v1Address,deadline,finalSignature,{gasLimit:3500000}));
   assert.equal(await nft.ownerOf(token),v1Address);
   assert.equal(await nft.tokenURI(token),uri);
-  console.log('CUSTODY VERIFIED',JSON.stringify({token:String(token),epoch:'3',gas}));
+  const nextDaily=await generate('pairedDailyBlob'), nextRecovery=await generate('pairedRecoveryBlob');
+  async function pairPayload(d,r) {
+    return hash(['address','bytes32','address','bytes32'],[d.blob,
+      e.keccak256(await runner.provider.getCode(d.blob)),r.blob,e.keccak256(await runner.provider.getCode(r.blob))]);
+  }
+  async function pairArgs(d,r,old) {
+    const digest=await account.actionDigest(4,await pairPayload(d,r),deadline);
+    return [d.blob,r.blob,deadline,old.sign(digest),d.sign(digest),r.sign(digest)];
+  }
+  const pair=await pairArgs(nextDaily,nextRecovery,recovery);
+  await denied(account.recoverPair.staticCall(...pair.slice(0,5),pair[4]));
+  assert.equal(await account.dailyKey(),restored.blob);
+  assert.equal(await account.recoveryKey(),recovery.blob);
+  await measure('atomicPairRecovery',account.recoverPair(...pair,{gasLimit:7500000}));
+  assert.equal(await account.dailyKey(),nextDaily.blob);
+  assert.equal(await account.recoveryKey(),nextRecovery.blob);
+  await denied(account.recoverPair.staticCall(...pair));
+  // Both proposed keys are genuinely fresh here. Only the recovery authority differs.
+  const laterDaily=await generate('controlDailyBlob'), laterRecovery=await generate('controlRecoveryBlob');
+  await denied(account.recoverPair.staticCall(...await pairArgs(laterDaily,laterRecovery,recovery)));
+  await account.recoverPair.staticCall(...await pairArgs(laterDaily,laterRecovery,nextRecovery));
+  assert.equal(await account.epoch(),4n);
+  console.log('CUSTODY VERIFIED',JSON.stringify({token:String(token),epoch:String(await account.epoch()),gas}));
 }
 module.exports={exercise};
