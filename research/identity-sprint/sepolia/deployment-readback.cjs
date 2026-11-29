@@ -26,12 +26,9 @@ async function verifyReceipt(p,hash,expectedData){
   return {address,code,block:r.blockNumber};
 }
 if(require.main===module)(async()=>{
-  const p=await require('./network.cjs').connect(async candidate=>{
-    const evidence=await candidate.getTransactionReceipt('0xca381402d5776fc4ed948fee2d2c592f54cc97b3b3e58ff364681a96a0e54343');
-    if(!evidence)throw Error('Historical receipt unavailable');
-    // Some public endpoints permit historical code reads but restrict historical calls.
-    await new e.Contract(evidence.to,['function epoch() view returns(uint256)'],candidate).epoch({blockTag:evidence.blockNumber});
-  });try{
+  // A provider can serve one historical call and deny the next. Select one that
+  // can satisfy the complete readback at the original receipt blocks.
+  const checked=await require('./network.cjs').connect(async p=>{
     for(const record of initialReceipts){const r=await verifyReceipt(p,record.hash);
       console.log(record.operation,r.address,'receipt block',r.block,'runtime bytes',e.dataLength(r.code),'runtime hash',e.keccak256(r.code));}
     const receipt=await p.getTransactionReceipt('0xca381402d5776fc4ed948fee2d2c592f54cc97b3b3e58ff364681a96a0e54343');
@@ -51,6 +48,7 @@ if(require.main===module)(async()=>{
     const epoch=await new e.Contract(account,['function epoch() view returns(uint256)'],p).epoch({blockTag:receipt.blockNumber});
     assert.equal(epoch,2n);
     console.log('Verified recovered holder',account,'epoch',String(epoch),'at block',receipt.blockNumber);
-  }finally{p.destroy();}
+  });
+  checked.destroy();
 })().catch(err=>{console.error(err.message);process.exitCode=1;});
 module.exports={initialReceipts,readMinedCode,verifyReceipt};
