@@ -35,6 +35,9 @@ jobs:
       - name: Select Homebrew OpenSSL
         run: echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Read-only Sepolia account preflight
+        continue-on-error: true
+        run: node sepolia/network.cjs
       - name: Released V1 bytecode with offline fixtures
         run: npm test
       - name: Local custody assurance
