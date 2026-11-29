@@ -13,9 +13,11 @@ The Genesis release and the identity prototype have separate release histories. 
 
 At Sepolia block 12,238,533 the test collection emitted two transfer events for the same token. It moved from the recovered account to the collection and back within the transaction. A separate read confirmed ownership and epoch 2 at that block. The automated restart test also covered a lost recovery confirmation and rejection of the retired daily key. Physical Sprint 4 checks covered iPad sign-in, transfer and both recovery backups. [Restart test](https://github.com/lengyeltyler/genesis-phil/actions/runs/46215344947) · [Tested implementation](https://github.com/lengyeltyler/genesis-phil/tree/ddd69f8af30c7a37a07b6de3ed723dc253e3762c/research/identity-sprint)
 
-### Next proposed sprint · Sign in from an independent website
+### Sprint 5 · November 29, 2026 · Independent site ready for physical acceptance
 
-Build a test website with its own origin and Ethereum reader. It should accept a single-use, site-bound proof for a persistent Phil account without receiving a signing key or backup. Keep account login and current ownership as separate checks. Demonstrate repeat login to the same site profile after rotation, rejection of replay and wrong-site signatures, and a policy that ends access granted under a retired key. Capture which steps still require the Mac relay. An independently reviewed verifier and qualified key storage remain open production work.
+The WebKit rehearsal on a disposable Sepolia-ID chain passed. A separate site process and origin used its own read-only Ethereum connection. The holder reviewed the requesting origin and approved a single-use proof. Replaying the proof failed, and a challenge naming another site did not open signer approval. The site checked token ownership separately. After daily-key rotation, an existing session's attempted profile edit was rejected. Signing in again opened the same account and recovered the previously saved profile name.
+
+The Mac launches both origins. Login, ownership reads, and profile edits spend zero gas. Publishing and rotating a daily key uses test ETH. The temporary signer origin requires restoration from the latest portable backup when Safari has no local daily key there. Sessions are rechecked on protected requests. Physical iPad sign-in, stale-session rejection, and same-profile continuity on public Sepolia are pending owner verification. [Tested source](https://github.com/lengyeltyler/genesis-phil/tree/d921885d6385dc8586b325ea54d0b19115f77fc1/research/identity-sprint/signin) · [WebKit run](https://github.com/lengyeltyler/genesis-phil/actions/runs/46297631515)
 
 ### How to close a sprint
 
