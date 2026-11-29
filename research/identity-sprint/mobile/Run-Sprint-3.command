@@ -38,6 +38,16 @@ npm ci --ignore-scripts --no-audit --no-fund
 export PHIL_MOBILE=1 PHIL_TUNNEL=1
 # The hands-on exercise uses a private in-memory chain without RPC credentials.
 unset PHIL_ARCHIVE_RPC PHIL_FORK_BLOCK
+if [[ "${PHIL_HOSTED_SETUP:-0}" == 1 ]]; then
+  export PHIL_ORIGIN_FILE="$(mktemp)"
+  trap 'rm -f "$PHIL_ORIGIN_FILE"' EXIT
+  node hosted/deploy.cjs
+  PHIL_STABLE_SIGNER="$(cat "$PHIL_ORIGIN_FILE")"
+  export PHIL_STABLE_SIGNER
+  rm -f "$PHIL_ORIGIN_FILE"
+  echo 'Keep Terminal open for the one-time iPad recovery.'
+  exec node sepolia/live.cjs start
+fi
 echo 'Keep this Terminal window open. Scan the pairing QR with your iPhone first.'
 if [[ "${PHIL_PUBLIC_SEPOLIA:-0}" == 1 ]]; then
   exec node sepolia/live.cjs start

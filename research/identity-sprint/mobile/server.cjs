@@ -113,6 +113,8 @@ async function serve(route,portable=false,collection=null) {
       site.once('exit',()=>{clearTimeout(timer);reject(Error('Independent site closed'));});
     });
   }
+  const stable=process.env.PHIL_STABLE_SIGNER;
+  if(stable && !/^https:\/\/phil-signer-s6\.[a-z0-9-]+\.workers\.dev$/.test(stable))throw Error('Unexpected hosted signer origin');
   const secret=id();
   let tunnel;
   const port=Number(process.env.PHIL_PORT || 8788);
@@ -131,6 +133,13 @@ async function serve(route,portable=false,collection=null) {
     res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'");
     function end(status,type,data) {res.writeHead(status,{'content-type':type});res.end(data);}
     try {
+      if(stable && req.url==='/api' && req.headers.origin===stable){
+        res.setHeader('Access-Control-Allow-Origin',stable);
+        res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
+        res.setHeader('Access-Control-Allow-Methods','POST');
+        if(req.method==='OPTIONS')return end(204,'text/plain','');
+      }
+      if(stable && (req.url!=='/api'||req.headers.origin!==stable))return end(403,'text/plain','Use the hosted signer');
       if(req.method==='GET' && req.url==='/') return end(200,'text/html; charset=utf-8',html);
       if(req.method==='GET' && req.url==='/app.js') return end(200,'application/javascript',script);
       if(req.method!=='POST' || req.url!=='/api') return end(404,'text/plain','Missing');
@@ -138,6 +147,10 @@ async function serve(route,portable=false,collection=null) {
       let bytes=0; const chunks=[];
       for await(const chunk of req){bytes+=chunk.length;if(bytes>40000)return end(413,'text/plain','Request too large');chunks.push(chunk);}
       const data=JSON.parse(Buffer.concat(chunks));
+      if(stable && (data.target!=='0xB72463075E78be6d4498Fb9835BBA83EdF2326b0' ||
+        !['challenge','prove','prepare','commit'].includes(data.action) ||
+        (data.action==='prepare' && data.kind!=='restore') || (data.action==='challenge' && data.purpose!=='backup')))
+        return end(403,'text/plain','Only pilot account recovery is enabled');
       const result=work.then(async()=>{
         const value=await route(data);
         return data.action==='status' && siteOrigin?{...value,siteOrigin}:value;
@@ -154,9 +167,9 @@ async function serve(route,portable=false,collection=null) {
       pending=(pending+chunk).slice(-10000);
       const match=pending.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com(?=\s|\|)/);
       if(match && !shown) {
-        shown=true; const url=match[0]+'/#'+secret;
+        shown=true; const pairing=match[0]+'/#'+secret; const url=stable?stable+'/#pair='+pairing:pairing;
         QR.toString(url,{type:'terminal',small:true}).then(q=>console.log(q));
-        ready(match[0]);
+        if(stable)console.log('Sprint 6 setup QR ready. Scan on your iPad.');else ready(match[0]);
       }
     });
     tunnel.on('error',err=>{console.error(err.message);server.close();});

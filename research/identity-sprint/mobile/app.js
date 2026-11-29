@@ -8,18 +8,36 @@ const enc=new TextEncoder(), dec=new TextDecoder();
 const abi=AbiCoder.defaultAbiCoder();
 const hash=(types,values)=>keccak256(abi.encode(types,values));
 const domain=id('Phil.Genesis.Custody.Research.v2');
-const secret=location.hash.slice(1) || sessionStorage.getItem('pair');
+const hosted=typeof PHIL_HOSTED!=='undefined' && PHIL_HOSTED;
+const pilot='0xB72463075E78be6d4498Fb9835BBA83EdF2326b0';
+let relay;
+if(hosted){
+  const fragment=location.hash.slice(1);
+  if(fragment.startsWith('pair=')){
+    const url=new URL(fragment.slice(5));
+    if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url.origin)||!/^#[a-f0-9]{64}$/.test(url.hash))throw Error('Invalid setup link');
+    sessionStorage.setItem('setupRelay',url.href);
+  }
+  relay=sessionStorage.getItem('setupRelay');
+  history.replaceState(null,'','/');
+}
+const secret=hosted?null:location.hash.slice(1) || sessionStorage.getItem('pair');
 if(secret){sessionStorage.setItem('pair',secret);history.replaceState(null,'','/');}
 // A rescan on the same Safari tab may be a fragment-only navigation.
 window.addEventListener('hashchange',()=>{if(location.hash.length>1)location.reload();});
 let state,stage,db,blobUrl;
-let target=localStorage.getItem('phil4.account');
+let target=hosted?pilot:localStorage.getItem('phil4.account');
 function selectTarget(address){target=address;localStorage.setItem('phil4.account',address);}
 function key(seed){return mldsa.keygen(seed);}
 function sign(seed,digest){const pair=key(seed);try{return hexlify(mldsa.sign(pair.secretKey,getBytes(digest)));}finally{pair.secretKey.fill(0);}}
 function pub(seed){const pair=key(seed);pair.secretKey.fill(0);return hexlify(pair.publicKey);}
 async function api(action,data={}) {
-  const r=await fetch('/api',{method:'POST',headers:{authorization:'Bearer '+secret,'content-type':'application/json'},body:JSON.stringify({action,target,...data})});
+  const setup=hosted && !['status','check-keys'].includes(action);
+  if(setup&&!relay)throw Error('Open the Mac setup QR to restore this signer.');
+  const url=setup?new URL(relay):null;
+  const r=await fetch(url?url.origin+'/api':'/api',{method:'POST',credentials:setup?'omit':'same-origin',
+    headers:{...(!hosted||setup?{authorization:'Bearer '+(url?url.hash.slice(1):secret)}:{}),'content-type':'application/json'},
+    body:JSON.stringify({action,target,...data})});
   if(!r.ok){const message=await r.text();throw Error(message.slice(0,350));}return r.json();
 }
 async function storage() {
@@ -61,6 +79,7 @@ async function unlock(input,pass) {
   let seed;
   try{seed=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:getBytes(data.iv),additionalData:enc.encode(data.session)},
     await passwordKey(pass,getBytes(data.salt)),getBytes(data.cipher)));}catch{throw Error('Backup could not be opened. Check the file and its password.');}
+  if(hosted && data.session!==state.session)throw Error('Choose the current backup for this pilot account.');
   if(portable && data.session!==state.session) {
     if(input===$('confirmFile'))throw Error('Choose the backup for the account being activated.');
     selectTarget(data.session.slice(state.scope.length));await refresh();
@@ -71,11 +90,16 @@ async function refresh() {
   state=await api('status');
   const pending=await local('pendingDaily');
   if(pending && pending.blob===state.daily) await local('daily',pending);
-  const has=Boolean(await local('daily'));
+  const stored=await local('daily');
+  const has=hosted?Boolean(stored && stored.blob===state.daily):Boolean(stored);
   $('status').textContent=state.account?`Phil #${state.token} · key epoch ${state.epoch} · account ${state.account}`:'Ready for iPhone setup.';
   $('new').hidden=Boolean(state.account);$('restore').hidden=state.portable?false:!state.account || has;
   $('external').hidden=!state.siteOrigin || !state.account || !has;
   $('actions').hidden=!state.account || !has;$('check').hidden=!state.account;
+  if(hosted){
+    $('restore').hidden=!relay;$('new').hidden=$('actions').hidden=$('check').hidden=true;
+    $('external').hidden=!has;
+  }
 }
 function actionDigest(s,action,payload,deadline) {
   return hash(['bytes32','uint256','address','address','uint256','uint256','uint8','bytes32','uint256'],
@@ -123,6 +147,11 @@ on('activate',async()=>{
   const digest=p.initial&&s.portable?hash(['string','uint256','address','address','address','address'],['Phil/Sprint4/Enroll',s.chain,s.collection,target,p.daily,p.recovery]):
     p.initial?hash(['string','string','address','address','address'],['Phil/Sprint3/Enroll',s.session,s.collection,p.daily,p.recovery]):
     actionDigest(s,4,hash(['address','bytes32','address','bytes32'],[p.daily,p.dailyHash,p.recovery,p.recoveryHash]),p.deadline);
+  if(hosted){
+    if(p.initial||s.account!==pilot||s.chain!==11155111||s.collection!==state.collection||s.epoch!==state.epoch||s.nonce!==state.nonce)throw Error('Setup state differs. Refresh and retry.');
+    const check=hexlify(bytes(32));
+    await api('check-keys',{daily:p.daily,recovery:p.recovery,digest:check,d:sign(stage.daily,check),r:sign(restored,check)});
+  }
   if(digest!==p.digest)throw Error('Replacement fields differ.');
   // Persist the new daily key first so a lost HTTP response cannot strand the device.
   await remember(stage.daily,p.daily);
@@ -138,12 +167,14 @@ on('activate',async()=>{
   if(result.daily!==p.daily || result.recovery!==p.recovery)throw Error('Key readback differs.');
   stage.daily.fill(0);stage.recovery.fill(0);stage.old?.fill(0);restored.fill(0);stage=null;
   $('save').hidden=true;$('password').value='';$('oldPass').value='';
+  if(hosted){sessionStorage.removeItem('setupRelay');relay=null;}
   await refresh();text('Keys active. Record the account address, then test sign-in.');
 });
 let siteWindow,request;
 function clearRequest(){request=null;$('consent').hidden=true;}
 $('openSite').onclick=()=>{
   clearRequest();
+  if(hosted){location.assign(state.siteOrigin);return;}
   if(siteWindow && !siteWindow.closed){siteWindow.focus();return;}
   siteWindow=window.open(state.siteOrigin+'/#'+state.account,'_blank');
 };
@@ -172,7 +203,12 @@ on('rotateDaily',async()=>{
     const p=await api('rotate-plan',{daily:pub(next)});
     if(p.state.account!==state.account || p.state.chain!==11155111)throw Error('Unexpected account');
     const digest=actionDigest(p.state,1,hash(['address','bytes32'],[p.next,p.codeHash]),p.deadline);
-    if(digest!==p.digest)throw Error('Rotation fields differ.');
+    if(hosted){
+    if(p.initial||s.account!==pilot||s.chain!==11155111||s.collection!==state.collection||s.epoch!==state.epoch||s.nonce!==state.nonce)throw Error('Setup state differs. Refresh and retry.');
+    const check=hexlify(bytes(32));
+    await api('check-keys',{daily:p.daily,recovery:p.recovery,digest:check,d:sign(stage.daily,check),r:sign(restored,check)});
+  }
+  if(digest!==p.digest)throw Error('Rotation fields differ.');
     await remember(next,p.next);
     try{await api('rotate-submit',{id:p.id,old:sign(old,digest),accept:sign(next,digest)});}
     finally{clearRequest();await refresh();}
@@ -185,5 +221,12 @@ on('transfer',async()=>text(await proof('transfer',await daily())?'Transfer conf
 on('checkBackup',async()=>{const recovered=await unlock($('checkFile'),$('checkPass').value);
   try{text(await proof('backup',recovered)?'Backup accepted. It currently controls recovery.':'Backup rejected. It no longer controls recovery.');}
   finally{recovered.fill(0);$('checkPass').value='';}});
-(async()=>{if(!crypto.subtle || !secret)throw Error('Open the complete pairing link in Safari.');
-  db=await storage();await refresh();text('Paired with your Mac.');})().catch(e=>text(e.message));
+(async()=>{if(!crypto.subtle || (!hosted && !secret))throw Error('Open the complete pairing link in Safari.');
+  db=await storage();await refresh();
+  if(hosted){
+    if(opener){
+      siteWindow=opener;
+      if(!$('external').hidden)siteWindow.postMessage({type:'phil-ready'},state.siteOrigin);
+    }
+    text(relay?'Setup connected. Select your current recovery backup.':$('external').hidden?'This Safari signer needs one-time setup from the Mac.':'Signer ready.');
+  }else text('Paired with your Mac.');})().catch(e=>text(e.message));
