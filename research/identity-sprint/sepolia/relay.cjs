@@ -40,9 +40,11 @@ function routes(net) {
       const initial=body.kind==='setup';
       if(!target || (!initial && body.kind!=='restore') || initial===Boolean(account))throw Error('Refresh the account before continuing');
       if(initial && await net.predict(body.daily,body.recovery)!==target)throw Error('Enrollment address differs from backup');
-      const daily=await net.publish(body.daily),recovery=await net.publish(body.recovery);
+      const reuse=body.reuseOnly===true;
+      const {address:daily,codeHash:dailyHash}=await net.preparedKey(body.daily,reuse);
+      const {address:recovery,codeHash:recoveryHash}=await net.preparedKey(body.recovery,reuse);
+      if(reuse && (await account.enrolled(dailyHash)||await account.enrolled(recoveryHash)))throw Error('This key was already active. Choose the unactivated replacement backup.');
       if(daily===recovery)throw Error('Use independent keys');
-      const dailyHash=e.keccak256(await provider.getCode(daily)),recoveryHash=e.keccak256(await provider.getCode(recovery));
       const digest=initial?hash(['string','uint256','address','address','address','address'],
         ['Phil/Sprint4/Enroll',11155111,nft.target,target,daily,recovery]):
         await account.actionDigest(4,hash(['address','bytes32','address','bytes32'],[daily,dailyHash,recovery,recoveryHash]),deadline);

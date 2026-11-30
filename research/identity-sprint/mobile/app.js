@@ -50,11 +50,11 @@ async function local(name,value) {
     const req=value===undefined?store.get(k):store.put(value,k);
     tx.oncomplete=()=>ok(req.result);tx.onerror=()=>fail(tx.error);tx.onabort=()=>fail(tx.error);});
 }
-async function remember(seed,blob) {
+async function remember(seed,blob,recoveryBlob) {
   let wrapping=await local('wrapper');
   if(!wrapping){wrapping=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);await local('wrapper',wrapping);}
   const iv=bytes(12);
-  await local('pendingDaily',{blob,iv,cipher:await crypto.subtle.encrypt({name:'AES-GCM',iv},wrapping,seed)});
+  await local('pendingDaily',{blob,recoveryBlob,iv,cipher:await crypto.subtle.encrypt({name:'AES-GCM',iv},wrapping,seed)});
 }
 async function daily() {
   const value=await local('daily');if(!value)throw Error('This device has no daily key.');
@@ -97,6 +97,7 @@ async function refresh() {
   $('external').hidden=!state.siteOrigin || !state.account || !has;
   $('actions').hidden=!state.account || !has;$('check').hidden=!state.account;
   if(hosted){
+    $('recover').textContent=pending && pending.blob!==state.daily?'Resume saved replacement':'Prepare replacement keys';
     $('restore').hidden=!relay;$('new').hidden=$('actions').hidden=$('check').hidden=true;
     $('external').hidden=!has;
   }
@@ -129,6 +130,17 @@ function on(name,fn) {
 on('setup',()=>begin(null));
 on('recover',async()=>{const old=await unlock($('oldFile'),$('oldPass').value);
   if(!await proof('backup',old))throw Error('Old backup rejected. Current keys are unchanged.');
+  const pending=hosted && await local('pendingDaily');
+  if(pending && pending.blob!==state.daily){
+    const dailySeed=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:pending.iv},await local('wrapper'),pending.cipher));
+    stage={daily:dailySeed,old,resume:pending.blob,expectedRecovery:pending.recoveryBlob};
+    $('password').parentElement.firstChild.textContent='Saved replacement backup password';
+    $('save').hidden=false;$('encrypt').hidden=true;$('download').hidden=true;
+    $('save').querySelector('h2').textContent='Resume saved replacement';
+    $('password').value='';$('confirmFile').value='';
+    text('Enter the password for the replacement backup you already saved and select that file below.');
+    return;
+  }
   await begin(old);});
 on('encrypt',async()=>{
   const pass=$('password').value;if(pass.length<16)throw Error('Use at least 16 characters.');
@@ -140,13 +152,15 @@ on('encrypt',async()=>{
 });
 on('activate',async()=>{
   const restored=await unlock($('confirmFile'),$('password').value);
-  if(pub(restored)!==pub(stage.recovery))throw Error('Choose the new backup for this device.');
-  const dailyPub=pub(stage.daily),recoveryPub=pub(stage.recovery);
-  const p=await api('prepare',{kind:stage.old?'restore':'setup',daily:dailyPub,recovery:recoveryPub}),s=p.state;
+  if(!stage.resume && pub(restored)!==pub(stage.recovery))throw Error('Choose the new backup for this device.');
+  const dailyPub=pub(stage.daily),recoveryPub=pub(restored);
+  const p=await api('prepare',{kind:stage.old?'restore':'setup',daily:dailyPub,recovery:recoveryPub,reuseOnly:Boolean(stage.resume)}),s=p.state;
+  if(stage.resume && p.daily!==stage.resume)throw Error('Saved daily key differs from the prepared key.');
   if(s.session!==state.session || s.account!==state.account || p.initial!==!stage.old)throw Error('Unexpected account or operation.');
   const digest=p.initial&&s.portable?hash(['string','uint256','address','address','address','address'],['Phil/Sprint4/Enroll',s.chain,s.collection,target,p.daily,p.recovery]):
     p.initial?hash(['string','string','address','address','address'],['Phil/Sprint3/Enroll',s.session,s.collection,p.daily,p.recovery]):
     actionDigest(s,4,hash(['address','bytes32','address','bytes32'],[p.daily,p.dailyHash,p.recovery,p.recoveryHash]),p.deadline);
+  if(stage.expectedRecovery && stage.expectedRecovery!==p.recovery)throw Error('Choose the replacement file saved for this activation.');
   if(hosted){
     if(p.initial||s.account!==pilot||s.chain!==11155111||s.collection!==state.collection||s.epoch!==state.epoch||s.nonce!==state.nonce)throw Error('Setup state differs. Refresh and retry.');
     const check=hexlify(bytes(32));
@@ -154,7 +168,7 @@ on('activate',async()=>{
   }
   if(digest!==p.digest)throw Error('Replacement fields differ.');
   // Persist the new daily key first so a lost HTTP response cannot strand the device.
-  await remember(stage.daily,p.daily);
+  await remember(stage.daily,p.daily,p.recovery);
   const data={id:p.id,d:sign(stage.daily,digest),r:sign(restored,digest)};
   if(stage.old)data.old=sign(stage.old,digest);
   let result;
@@ -162,10 +176,10 @@ on('activate',async()=>{
   catch(error){
     if(!s.portable)throw error;
     result=await api('status');
-    if(result.daily!==p.daily || result.recovery!==p.recovery) throw Error('Submission uncertain. Refresh to check the confirmed epoch before retrying.');
+    if(result.daily!==p.daily || result.recovery!==p.recovery) throw Error('Replacement unconfirmed. Keep both backups. Relay response: '+error.message);
   }
   if(result.daily!==p.daily || result.recovery!==p.recovery)throw Error('Key readback differs.');
-  stage.daily.fill(0);stage.recovery.fill(0);stage.old?.fill(0);restored.fill(0);stage=null;
+  stage.daily.fill(0);stage.recovery?.fill(0);stage.old?.fill(0);restored.fill(0);stage=null;
   $('save').hidden=true;$('password').value='';$('oldPass').value='';
   if(hosted){sessionStorage.removeItem('setupRelay');relay=null;}
   await refresh();text('Keys active. Record the account address, then test sign-in.');
@@ -203,7 +217,8 @@ on('rotateDaily',async()=>{
     const p=await api('rotate-plan',{daily:pub(next)});
     if(p.state.account!==state.account || p.state.chain!==11155111)throw Error('Unexpected account');
     const digest=actionDigest(p.state,1,hash(['address','bytes32'],[p.next,p.codeHash]),p.deadline);
-    if(hosted){
+    if(stage.expectedRecovery && stage.expectedRecovery!==p.recovery)throw Error('Choose the replacement file saved for this activation.');
+  if(hosted){
     if(p.initial||s.account!==pilot||s.chain!==11155111||s.collection!==state.collection||s.epoch!==state.epoch||s.nonce!==state.nonce)throw Error('Setup state differs. Refresh and retry.');
     const check=hexlify(bytes(32));
     await api('check-keys',{daily:p.daily,recovery:p.recovery,digest:check,d:sign(stage.daily,check),r:sign(restored,check)});

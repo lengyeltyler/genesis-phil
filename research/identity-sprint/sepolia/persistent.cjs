@@ -68,7 +68,16 @@ async function persistent(provider,send,initialize=false,records=[]) {
   }
   const keyAddress=raw=>addr(dataInit(prepare(raw)));
   async function publish(raw) {const code=prepare(raw);return ensure(dataInit(code),'prepared public key',code);}
-  return {nft,contract,send,keyAddress,publish,
+  async function preparedKey(raw,reuseOnly){
+    const code=prepare(raw),address=addr(dataInit(code));
+    if(reuseOnly){
+      if(await provider.getCode(address)!==code)throw Error('Saved replacement public key is missing at its expected address. Check the selected file.');
+    }else{
+      await ensure(dataInit(code),'prepared public key',code);
+    }
+    return {address,codeHash:e.keccak256(code)};
+  }
+  return {nft,contract,send,keyAddress,publish,preparedKey,
     predict:(d,r)=>nft.predict(keyAddress(d),keyAddress(r)),
     account:async a=>a && await nft.ownerOf(BigInt(a))!==e.ZeroAddress?contract(a):null};
 }
