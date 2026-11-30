@@ -1,3 +1,4 @@
+import pairing from '../hosted/pairing.cjs';
 import siteHash from '../signin/challenge.cjs';
 import {ml_dsa44 as mldsa} from 'phil-signer';
 import {AbiCoder,keccak256,id,getBytes,hexlify} from 'ethers';
@@ -11,12 +12,11 @@ const domain=id('Phil.Genesis.Custody.Research.v2');
 const hosted=typeof PHIL_HOSTED!=='undefined' && PHIL_HOSTED;
 const pilot='0xB72463075E78be6d4498Fb9835BBA83EdF2326b0';
 let relay;
-if(hosted){
+function readHostedPair(){
   const fragment=location.hash.slice(1);
   if(fragment.startsWith('pair=')){
-    const url=new URL(fragment.slice(5));
-    if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url.origin)||!/^#[a-f0-9]{64}$/.test(url.hash))throw Error('Invalid setup link');
-    sessionStorage.setItem('setupRelay',url.href);
+    sessionStorage.removeItem('setupRelay');
+    sessionStorage.setItem('setupRelay',pairing.parsePair(fragment));
   }
   relay=sessionStorage.getItem('setupRelay');
   history.replaceState(null,'','/');
@@ -222,7 +222,10 @@ on('checkBackup',async()=>{const recovered=await unlock($('checkFile'),$('checkP
   try{text(await proof('backup',recovered)?'Backup accepted. It currently controls recovery.':'Backup rejected. It no longer controls recovery.');}
   finally{recovered.fill(0);$('checkPass').value='';}});
 (async()=>{if(!crypto.subtle || (!hosted && !secret))throw Error('Open the complete pairing link in Safari.');
-  db=await storage();await refresh();
+  if(hosted){text('Opening signer storage…');readHostedPair();}
+  db=await storage();
+  if(hosted)text('Checking your Sepolia account…');
+  await refresh();
   if(hosted){
     if(opener){
       siteWindow=opener;

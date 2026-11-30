@@ -43,6 +43,15 @@ async function run(){
     });
     const setup=await ctx.newPage();await setup.goto(signer);
     await setup.waitForFunction(()=>document.getElementById('out').textContent.includes('one-time setup'));
+    const {pairingLink}=require('./pairing.cjs');
+    await setup.goto(signer+'/#pair=incomplete');
+    await setup.waitForFunction(()=>document.getElementById('out').textContent.includes('Incomplete setup link'));
+    assert.equal(await setup.locator('#restore').isVisible(),false);
+    const token='ab'.repeat(32),tunnel='https://pilot-test.trycloudflare.com';
+    await setup.goto(pairingLink(signer,tunnel,token));
+    await setup.waitForFunction(()=>document.getElementById('out').textContent.startsWith('Setup connected.'));
+    assert.equal(await setup.evaluate(()=>sessionStorage.getItem('setupRelay')),tunnel+'/#'+token);
+    assert.equal(new URL(setup.url()).hash,'');
     await setup.evaluate(async({seed,session,account})=>{
       const db=await new Promise((yes,no)=>{const r=indexedDB.open('phil-sprint3',1);r.onsuccess=()=>yes(r.result);r.onerror=()=>no(r.error);});
       const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12));

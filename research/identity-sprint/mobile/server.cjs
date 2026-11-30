@@ -167,7 +167,7 @@ async function serve(route,portable=false,collection=null) {
       pending=(pending+chunk).slice(-10000);
       const match=pending.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com(?=\s|\|)/);
       if(match && !shown) {
-        shown=true; const pairing=match[0]+'/#'+secret; const url=stable?stable+'/#pair='+pairing:pairing;
+        shown=true; const pairing=match[0]+'/#'+secret; const url=stable?require('../hosted/pairing.cjs').pairingLink(stable,match[0],secret):pairing;
         QR.toString(url,{type:'terminal',small:true}).then(q=>console.log(q));
         if(stable)console.log('Sprint 6 setup QR ready. Scan on your iPad.');else ready(match[0]);
       }

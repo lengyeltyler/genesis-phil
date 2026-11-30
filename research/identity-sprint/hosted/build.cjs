@@ -13,7 +13,9 @@ async function buildPilot(out,noble){
   let html=fs.readFileSync(path.join(mobile,'index.html'),'utf8')
     .replaceAll('Phil recovery rehearsal','Phil Sepolia signer').replace('Disposable test Phil. Keep this Safari tab and the Mac launcher open.','This signer holds the daily key for your Sepolia profile.')
     .replace('Original encrypted backup','Current encrypted recovery backup').replace('Original backup password','Current backup password')
-    .replace(/<p>Rotating the daily key.*?button>/,'<button id="rotateDaily" hidden></button>').replace('Connecting to your Mac…','Reading Sepolia…');
+    .replace(/<p>Rotating the daily key.*?button>/,'<button id="rotateDaily" hidden></button>').replace('Connecting to your Mac…','Reading Sepolia…')
+    .replace(/<section id="(new|restore|actions|check)">/g,'<section id="$1" hidden>')
+    .replace('Waiting for pairing.','Loading signer…');
   fs.writeFileSync(path.join(dir('signer'),'public/index.html'),html);
   fs.copyFileSync(path.join(signin,'index.html'),path.join(dir('profile'),'public/index.html'));
   fs.copyFileSync(path.join(base,'client.js'),path.join(dir('profile'),'public/client.js'));
