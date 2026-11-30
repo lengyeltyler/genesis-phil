@@ -14,13 +14,14 @@ async function run(){
     const mldsa=require(modulePath).ml_dsa44,seed=e.randomBytes(32),pair=mldsa.keygen(seed);
     const site='https://phil-profile-s6.pilot.workers.dev',signer=site.replace('profile','signer');
     const session='eip155:11155111/'+collection+'/'+account;
+    const gallery=site.replace('profile-s6','gallery-s7');
     const c={version:1,chain:11155111,account,collection,origin:site,epoch:'5',nonce:e.hexlify(e.randomBytes(32)),expires:Date.now()+120000};
     let verified=false;
     browser=await webkit.launch();
     const ctx=await browser.newContext();
     await ctx.route('**/*',async route=>{
-      const req=route.request(),url=new URL(req.url()),role=url.origin===site?'profile':'signer';
-      assert([site,signer].includes(url.origin));
+      const req=route.request(),url=new URL(req.url()),role=url.origin===site?'profile':url.origin===signer?'signer':'gallery';
+      assert([site,signer,gallery].includes(url.origin));
       if(req.method()==='GET'){
         const filename=url.pathname==='/'?'index.html':url.pathname.slice(1);
         return route.fulfill({path:path.join(tmp,role,'public',filename),contentType:filename.endsWith('.js')?'application/javascript':'text/html'});
@@ -29,10 +30,10 @@ async function run(){
       function json(data,status=200){return route.fulfill({json:data,status});}
       if(role==='signer'){
         assert.equal(body.action,'status');
-        return json({account,collection,session,siteOrigin:site,chain:11155111,epoch:'5',daily:account,portable:true});
+        return json({account,collection,session,siteOrigin:site,galleryOrigin:gallery,chain:11155111,epoch:'5',daily:account,portable:true});
       }
-      if(url.pathname==='/config')return json({signerOrigin:signer,account});
-      if(url.pathname==='/challenge')return json(c);
+      if(url.pathname==='/config')return json({signerOrigin:signer,account,signerFragment:role==='gallery'?'/#gallery':'/#signin'});
+      if(url.pathname==='/challenge'){c.origin=url.origin;c.nonce=e.hexlify(e.randomBytes(32));c.expires=Date.now()+120000;return json(c);}
       if(url.pathname==='/verify'){
         const digest=e.keccak256(e.AbiCoder.defaultAbiCoder().encode(['bytes32','uint256','address','uint256','uint8','bytes32'],
           [e.id('Phil.Genesis.Custody.Research.v2'),11155111,account,5,3,hash(c)]));
@@ -68,6 +69,17 @@ async function run(){
     await approval.click('#approve');await page.waitForFunction(()=>document.getElementById('status').textContent==='Signed in.');
     assert(verified);assert.equal(await page.inputValue('#name'),'Original pilot name');
     await page.click('#holder');await page.waitForFunction(()=>document.getElementById('status').textContent==='Current Phil holder.');
+    await approval.close();
+    verified=false;
+    await page.goto(gallery);
+    const galleryPopup=page.waitForEvent('popup');
+    await page.click('#signin');const gallerySigner=await galleryPopup;
+    await gallerySigner.locator('#consent').waitFor({state:'visible'});
+    assert((await gallerySigner.locator('#requestOrigin').textContent()).includes(gallery));
+    await gallerySigner.click('#approve');
+    await page.waitForFunction(()=>document.getElementById('status').textContent==='Signed in.');
+    assert(verified);
+    console.log('Gallery WebKit sign-in passed using the existing signer and a gallery-bound ML-DSA proof.');
     console.log('WebKit profile bookmark and separate signer approved a verified ML-DSA proof without a Mac relay.');
   }finally{await browser?.close();fs.rmSync(tmp,{recursive:true,force:true});}
 }

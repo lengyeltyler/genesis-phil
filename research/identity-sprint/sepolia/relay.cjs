@@ -23,7 +23,7 @@ function routes(net) {
     const block=await provider.getBlock('latest'),deadline=block.timestamp+1800;
     if(body.action==='rotate-plan'){
       if(!account)throw Error('Account required');
-      const next=await net.publish(body.daily),codeHash=e.keccak256(await provider.getCode(next));
+      const {address:next,codeHash}=await net.preparedKey(body.daily,false);
       const digest=await account.actionDigest(1,hash(['address','bytes32'],[next,codeHash]),deadline);
       const id=identifier();pend.set(id,{rotate:true,next,target,deadline,expires:now()+1800000});
       return {id,next,codeHash,digest,deadline,state:await state()};

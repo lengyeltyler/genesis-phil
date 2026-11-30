@@ -12,13 +12,22 @@ const domain=id('Phil.Genesis.Custody.Research.v2');
 const hosted=typeof PHIL_HOSTED!=='undefined' && PHIL_HOSTED;
 const pilot='0xB72463075E78be6d4498Fb9835BBA83EdF2326b0';
 let relay;
+const galleryLogin=hosted && location.hash==='#gallery';
+let rotationPair=false;
+function audience(s){return galleryLogin?s.galleryOrigin:s.siteOrigin;}
 function readHostedPair(){
   const fragment=location.hash.slice(1);
+  if(fragment.startsWith('rotate=')){
+    sessionStorage.setItem('rotationRelay',pairing.parsePair('pair='+fragment.slice(7)));
+    sessionStorage.removeItem('setupRelay');
+  }
   if(fragment.startsWith('pair=')){
+    sessionStorage.removeItem('rotationRelay');
     sessionStorage.removeItem('setupRelay');
     sessionStorage.setItem('setupRelay',pairing.parsePair(fragment));
   }
-  relay=sessionStorage.getItem('setupRelay');
+  rotationPair=Boolean(sessionStorage.getItem('rotationRelay'));
+  relay=sessionStorage.getItem('rotationRelay')||sessionStorage.getItem('setupRelay');
   history.replaceState(null,'','/');
 }
 const secret=hosted?null:location.hash.slice(1) || sessionStorage.getItem('pair');
@@ -32,7 +41,7 @@ function key(seed){return mldsa.keygen(seed);}
 function sign(seed,digest){const pair=key(seed);try{return hexlify(mldsa.sign(pair.secretKey,getBytes(digest)));}finally{pair.secretKey.fill(0);}}
 function pub(seed){const pair=key(seed);pair.secretKey.fill(0);return hexlify(pair.publicKey);}
 async function api(action,data={}) {
-  const setup=hosted && !['status','check-keys'].includes(action);
+  const setup=hosted && !['status','check-keys','check-daily'].includes(action);
   if(setup&&!relay)throw Error('Open the Mac setup QR to restore this signer.');
   const url=setup?new URL(relay):null;
   const r=await fetch(url?url.origin+'/api':'/api',{method:'POST',credentials:setup?'omit':'same-origin',
@@ -98,7 +107,8 @@ async function refresh() {
   $('actions').hidden=!state.account || !has;$('check').hidden=!state.account;
   if(hosted){
     $('recover').textContent=pending && pending.blob!==state.daily?'Resume saved replacement':'Prepare replacement keys';
-    $('restore').hidden=!relay;$('new').hidden=$('actions').hidden=$('check').hidden=true;
+    $('rotateDaily').hidden=!has||!rotationPair;
+    $('restore').hidden=!relay||rotationPair;$('new').hidden=$('actions').hidden=$('check').hidden=true;
     $('external').hidden=!has;
   }
 }
@@ -193,7 +203,7 @@ $('openSite').onclick=()=>{
   siteWindow=window.open(state.siteOrigin+'/#'+state.account,'_blank');
 };
 window.addEventListener('message',event=>{
-  if(event.source!==siteWindow || !state?.siteOrigin || event.origin!==state.siteOrigin || event.data?.type!=='phil-request')return;
+  if(event.source!==siteWindow || !state?.siteOrigin || event.origin!==audience(state) || event.data?.type!=='phil-request')return;
   const c=event.data.challenge;
   if(c?.origin!==event.origin || c.account!==state.account || c.collection!==state.collection ||
     c.epoch!==state.epoch || c.expires<=Date.now() || c.expires>Date.now()+130000)return;
@@ -205,7 +215,7 @@ $('cancel').onclick=()=>{clearRequest();text('Request cancelled.');};
 on('approve',async()=>{
   const c=request;clearRequest();if(!c||Date.now()>=c.expires)throw Error('Request expired.');
   const s=await api('status');
-  if(s.siteOrigin!==c.origin || s.account!==c.account || s.epoch!==c.epoch)throw Error('The account changed. Request a fresh sign-in.');
+  if(audience(s)!==c.origin || s.account!==c.account || s.epoch!==c.epoch)throw Error('The account changed. Request a fresh sign-in.');
   const digest=hash(['bytes32','uint256','address','uint256','uint8','bytes32'],[domain,s.chain,s.account,s.epoch,3,siteHash(c)]);
   siteWindow.postMessage({type:'phil-proof',nonce:c.nonce,signature:sign(await daily(),digest)},c.origin);
   text('Approved. Return to the profile site.');
@@ -217,17 +227,18 @@ on('rotateDaily',async()=>{
     const p=await api('rotate-plan',{daily:pub(next)});
     if(p.state.account!==state.account || p.state.chain!==11155111)throw Error('Unexpected account');
     const digest=actionDigest(p.state,1,hash(['address','bytes32'],[p.next,p.codeHash]),p.deadline);
-    if(stage.expectedRecovery && stage.expectedRecovery!==p.recovery)throw Error('Choose the replacement file saved for this activation.');
-  if(hosted){
-    if(p.initial||s.account!==pilot||s.chain!==11155111||s.collection!==state.collection||s.epoch!==state.epoch||s.nonce!==state.nonce)throw Error('Setup state differs. Refresh and retry.');
-    const check=hexlify(bytes(32));
-    await api('check-keys',{daily:p.daily,recovery:p.recovery,digest:check,d:sign(stage.daily,check),r:sign(restored,check)});
-  }
-  if(digest!==p.digest)throw Error('Rotation fields differ.');
+    if(digest!==p.digest)throw Error('Rotation fields differ.');
+    if(hosted){
+      const current=await api('status');
+      if(p.state.collection!==current.collection||p.state.epoch!==current.epoch||p.state.nonce!==current.nonce||p.state.daily!==current.daily)throw Error('Account changed. Review the current epoch.');
+      const check=hexlify(bytes(32));
+      await api('check-daily',{daily:p.next,digest:check,d:sign(next,check)});
+    }
     await remember(next,p.next);
     try{await api('rotate-submit',{id:p.id,old:sign(old,digest),accept:sign(next,digest)});}
     finally{clearRequest();await refresh();}
     if(state.daily!==p.next)throw Error('Read the confirmed epoch before retrying.');
+    if(hosted){sessionStorage.removeItem('rotationRelay');rotationPair=false;relay=null;$('rotateDaily').hidden=true;}
     text('Daily key rotated. Return to the open site session.');
   }finally{old.fill(0);next.fill(0);}
 });
@@ -244,7 +255,8 @@ on('checkBackup',async()=>{const recovered=await unlock($('checkFile'),$('checkP
   if(hosted){
     if(opener){
       siteWindow=opener;
-      if(!$('external').hidden)siteWindow.postMessage({type:'phil-ready'},state.siteOrigin);
+      if(!$('external').hidden)siteWindow.postMessage({type:'phil-ready'},audience(state));
     }
+    if(rotationPair&&!opener){text('Rotation relay paired. Review the account and tap Rotate daily key when ready.');return;}
     text(relay?'Setup connected. Select your current recovery backup.':$('external').hidden?'This Safari signer needs one-time setup from the Mac.':'Signer ready.');
   }else text('Paired with your Mac.');})().catch(e=>text(e.message));

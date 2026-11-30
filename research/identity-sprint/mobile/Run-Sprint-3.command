@@ -45,7 +45,7 @@ if [[ "${PHIL_HOSTED_SETUP:-0}" == 1 ]]; then
   PHIL_STABLE_SIGNER="$(cat "$PHIL_ORIGIN_FILE")"
   export PHIL_STABLE_SIGNER
   rm -f "$PHIL_ORIGIN_FILE"
-  echo 'Keep Terminal open for the one-time iPad recovery.'
+  if [[ "${PHIL_GALLERY:-0}" == 1 ]]; then echo 'Open the gallery on the iPad first. Keep Terminal open for the later rotation.'; else echo 'Keep Terminal open for the one-time iPad recovery.'; fi
   exec node sepolia/live.cjs start
 fi
 echo 'Keep this Terminal window open. Scan the pairing QR with your iPhone first.'

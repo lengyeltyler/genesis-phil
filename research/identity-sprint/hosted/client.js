@@ -8,7 +8,7 @@ function show(p){el('profile').hidden=false;el('identity').textContent=p.account
 const status=s=>el('status').textContent=s;
 el('signin').disabled=true;
 el('signin').onclick=()=>{
-  challenge=null;signerWindow=window.open(config.signerOrigin+'/#signin','phil-sprint6-signer');
+  challenge=null;signerWindow=window.open(config.signerOrigin+(config.signerFragment||'/#signin'),config.signerFragment?'phil-gallery-signer':'phil-sprint6-signer');
   if(signerWindow)signerWindow.focus();status(signerWindow?'Review the request in the signer tab.':'Allow Safari to open the signer and tap again.');
 };
 window.addEventListener('message',async e=>{

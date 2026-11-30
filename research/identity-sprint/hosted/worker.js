@@ -1,4 +1,5 @@
 import {Interface,hexlify,isHexString} from 'ethers';
+import galleryRequest from '../gallery/verify.js';
 import settings from './settings.cjs';
 import challengeHash from '../signin/challenge.cjs';
 const {account,collection}=settings;
@@ -30,7 +31,8 @@ function setCookie(key,value,age){return '__Host-'+key+'='+value+'; Secure; Http
 export default {async fetch(req,env){
   const url=new URL(req.url), headers=new Headers({'Cache-Control':'no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'});
   const signer=env.ROLE==='signer';
-  const expected=signer?settings.signer:settings.profile;
+  const gallery=env.ROLE==='gallery';
+  const expected=gallery?settings.gallery:signer?settings.signer:settings.profile;
   if(!new RegExp('^'+expected+'\\.[a-z0-9-]+\\.workers\\.dev$').test(url.hostname))return new Response('Unknown host',{status:404});
   const peer=url.origin.replace('://'+expected+'.','://'+(signer?settings.profile:settings.signer)+'.');
   headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; connect-src 'self'"+(signer?" https://*.trycloudflare.com":"")+"; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
@@ -44,19 +46,21 @@ export default {async fetch(req,env){
     const reader=req.body?.getReader();let size=0,chunks=[];if(!reader)reject(400,'Missing request.');
     while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>12000){await reader.cancel();reject(413,'Request too large.');}chunks.push(value);}
     const b=JSON.parse(await new Blob(chunks).text()),path=url.pathname;
-    if(!signer&&path==='/config')return json({signerOrigin:peer,account});
+    if(!signer&&path==='/config')return json({signerOrigin:peer,account,...(gallery?{signerFragment:'/#gallery'}:{})});
+    if(gallery)return await galleryRequest({path,body:b,origin:url.origin,db:env.DB,snapshot,
+      cookie:key=>cookie(req,key),setCookie:(key,value,age)=>headers.set('Set-Cookie',setCookie(key,value,age)),json,reject});
     if(signer){
-      if(path!=='/api'||!['status','check-keys'].includes(b.action))reject(404,'Unknown operation.');
+      if(path!=='/api'||!['status','check-keys','check-daily'].includes(b.action))reject(404,'Unknown operation.');
       const {read,epoch}=await snapshot();
-      if(b.action==='check-keys'){
+      if(b.action==='check-keys'||b.action==='check-daily'){ 
         const verifier=await read(collection,'verifier');
-        for(const [key,sig] of [[b.daily,b.d],[b.recovery,b.r]])
+        for(const [key,sig] of (b.action==='check-daily'?[[b.daily,b.d]]:[[b.daily,b.d],[b.recovery,b.r]]))
           if(!isHexString(sig,2420)||!await read(verifier,'verify',key,b.digest,sig))reject(400,'Published key differs from this device.');
         return json({ok:true});
       }
       const scope='eip155:11155111/'+collection+'/';
       return json({account,collection,scope,session:scope+account,chain:11155111,portable:true,token:String(BigInt(account)),epoch,
-        siteOrigin:peer,daily:await read(account,'dailyKey'),recovery:await read(account,'recoveryKey'),nonce:String(await read(account,'nonce'))});
+        siteOrigin:peer,galleryOrigin:url.origin.replace('://'+settings.signer+'.','://'+settings.gallery+'.'),daily:await read(account,'dailyKey'),recovery:await read(account,'recoveryKey'),nonce:String(await read(account,'nonce'))});
     }
     const sql=(query,...params)=>env.DB.prepare(query).bind(...params);
     const now=Date.now();

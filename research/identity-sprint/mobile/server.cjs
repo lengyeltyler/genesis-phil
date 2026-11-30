@@ -115,6 +115,7 @@ async function serve(route,portable=false,collection=null) {
   }
   const stable=process.env.PHIL_STABLE_SIGNER;
   if(stable && !/^https:\/\/phil-signer-s6\.[a-z0-9-]+\.workers\.dev$/.test(stable))throw Error('Unexpected hosted signer origin');
+  const rotation=stable && process.env.PHIL_GALLERY==='1';
   const secret=id();
   let tunnel;
   const port=Number(process.env.PHIL_PORT || 8788);
@@ -148,7 +149,7 @@ async function serve(route,portable=false,collection=null) {
       for await(const chunk of req){bytes+=chunk.length;if(bytes>40000)return end(413,'text/plain','Request too large');chunks.push(chunk);}
       const data=JSON.parse(Buffer.concat(chunks));
       if(stable && (data.target!=='0xB72463075E78be6d4498Fb9835BBA83EdF2326b0' ||
-        !['challenge','prove','prepare','commit'].includes(data.action) ||
+        !(rotation?['rotate-plan','rotate-submit']:['challenge','prove','prepare','commit']).includes(data.action) ||
         (data.action==='prepare' && data.kind!=='restore') || (data.action==='challenge' && data.purpose!=='backup')))
         return end(403,'text/plain','Only pilot account recovery is enabled');
       const result=work.then(async()=>{
@@ -167,9 +168,10 @@ async function serve(route,portable=false,collection=null) {
       pending=(pending+chunk).slice(-10000);
       const match=pending.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com(?=\s|\|)/);
       if(match && !shown) {
-        shown=true; const pairing=match[0]+'/#'+secret; const url=stable?require('../hosted/pairing.cjs').pairingLink(stable,match[0],secret):pairing;
+        shown=true; const pairing=match[0]+'/#'+secret; const setupUrl=stable?require('../hosted/pairing.cjs').pairingLink(stable,match[0],secret):pairing;
+        const url=rotation?setupUrl.replace('/#pair=','/#rotate='):setupUrl;
         QR.toString(url,{type:'terminal',small:true}).then(q=>console.log(q));
-        if(stable)console.log('Sprint 6 setup QR ready. Scan on your iPad.');else ready(match[0]);
+        if(rotation)console.log('Sprint 7 rotation QR ready. Use it only after saving both site profiles.');else if(stable)console.log('Sprint 6 setup QR ready. Scan on your iPad.');else ready(match[0]);
       }
     });
     tunnel.on('error',err=>{console.error(err.message);server.close();});
