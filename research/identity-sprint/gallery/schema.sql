@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS requests (
+  nonce TEXT PRIMARY KEY, browser TEXT NOT NULL, epoch TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS visits (
+  session_hash TEXT PRIMARY KEY, account TEXT NOT NULL, epoch TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gallery_profiles (account TEXT PRIMARY KEY, name TEXT NOT NULL);

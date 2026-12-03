@@ -1,0 +1,7 @@
+{
+  "name": "phil-identity-sprint",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": { "test": "node demo.cjs" },
+  "dependencies": { "ethers": "6.16.0", "hardhat": "2.28.4", "solc": "0.8.26" }
+}

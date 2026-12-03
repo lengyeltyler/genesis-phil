@@ -1,0 +1,77 @@
+name: Phil identity sprint
+on:
+  pull_request:
+    branches: [main]
+    paths: ['research/identity-sprint/**', '.github/workflows/identity-sprint.yml']
+permissions:
+  contents: read
+jobs:
+  deployment-readback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - working-directory: research/identity-sprint
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node sepolia/deployment-readback.cjs
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 18
+    env:
+      PHIL_NOBLE_SRC: ${{ github.workspace }}/_research-deps/noble
+      PHIL_VERIFIER_SRC: ${{ github.workspace }}/_research-deps/mldsa
+    defaults:
+      run:
+        working-directory: research/identity-sprint
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: fireblocks-labs/evm-ml-dsa-verifier
+          ref: cca262b537a5ac2ee55efb427e5c61de0308e566
+          path: _research-deps/mldsa
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: paulmillr/noble-post-quantum
+          ref: 17834f542f8f6f8e60f5ae0b9718f404ea95c5d5
+          path: _research-deps/noble
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - name: Select Homebrew OpenSSL
+        run: echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Read-only Sepolia account preflight
+        continue-on-error: true
+        run: node sepolia/network.cjs
+      - name: Released V1 bytecode with offline fixtures
+        run: npm test
+      - name: Local custody assurance
+        run: PHIL_CUSTODY=1 npm test
+      - name: Prepare WebKit and the phone client
+        run: |
+          npm ci --prefix mobile --ignore-scripts --no-audit --no-fund
+          mobile/node_modules/.bin/playwright install webkit
+      - name: Hosted signer, profile and session checks
+        run: |
+          node hosted/test.cjs
+          node hosted/bookmark-test.cjs
+      - name: Portable backup and relay restart on a disposable Sepolia-ID chain
+        run: PHIL_SITE=1 node sepolia/restart-test.cjs
+      - name: Rehearse encrypted file restore in two isolated WebKit profiles
+        run: node mobile/browser-test.cjs
+      - name: Pinned Ethereum archive fork
+        env:
+          PHIL_FORK_BLOCK: '26100000'
+        run: |
+          PHIL_ARCHIVE_RPC="$(node select-archive.cjs)"
+          export PHIL_ARCHIVE_RPC
+          echo "Using $PHIL_ARCHIVE_RPC at block $PHIL_FORK_BLOCK"
+          npm test
+          PHIL_CUSTODY=1 npm test
+          node mobile/browser-test.cjs

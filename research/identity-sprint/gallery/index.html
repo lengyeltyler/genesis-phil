@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phil Gallery · Sepolia</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:42rem;padding:3rem 1.3rem;color:#25221d;background:#f8f4e9;font:1.08rem/1.5 system-ui}
+h1{font:3.5rem Georgia,serif;margin:0}section{padding:1.5rem 0;border-top:1px solid #b4a997}
+button,input{font:inherit;padding:.65rem;margin:.25rem 0}button{background:#373d32;color:white;border:0;border-radius:4px}
+label,output{display:block}output{overflow-wrap:anywhere;margin-bottom:1rem}
+</style>
+<h1>Phil Gallery</h1><p>Sign in with your Sepolia Phil account to save a gallery name.</p>
+<section><button id="signin">Sign in with Phil</button><p role="status" id="status"></p></section>
+<section hidden id="profile"><output id="identity"></output><label>Gallery name <input id="name" maxlength="64"></label>
+<button id="save">Save gallery name</button> <button id="holder">Check Phil ownership</button></section>
+<script src="/client.js" defer></script></html>

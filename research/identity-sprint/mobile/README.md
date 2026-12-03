@@ -1,0 +1,19 @@
+# Recover a test Phil on your iPad
+
+Use a Mac with Node 22, npm, Git, Python 3 and Homebrew, plus Safari on the iPhone and iPad. This exercise uses an in-memory test NFT on the Mac. Keep the Mac awake. Stopping the launcher discards its chain and invalidates the session. CI also runs the same ceremony against an isolated fork with the original Ethereum contracts.
+
+1. Run **Run-Sprint-3.command** from this folder in a clean checkout. It downloads pinned research dependencies, installs cloudflared through Homebrew if needed, and starts a temporary Cloudflare HTTPS link to the test interface. Only the web interface is forwarded. The pairing secret is in the QR/link; keep it private. Cloudflare terminates the browser connection. Use disposable rehearsal secrets.
+2. Scan the Mac QR with the **iPhone**, open it in regular Safari, and tap **Create test keys**. Enter a new test password of at least 16 characters, then tap **Encrypt backup** and **Download backup**. Find the original JSON in Files. Select it in the page, tap **Verify file and activate keys**, and then **Sign in**. Record the account address. Keep the backup password separate from its file.
+3. AirDrop the original JSON to the **iPad** and save it in Files. Make sure you have the password independently, then turn off the iPhone. Leave the Mac running.
+4. Scan the same Mac QR with the iPad. Under **Restore on this iPad**, choose the original JSON, enter its password, and tap **Prepare replacement keys**. Enter a new test password and save the replacement JSON. Select that replacement file and tap **Verify file and activate keys**. Expect the same account address and **key epoch 2**.
+5. On the iPad, tap **Sign in**, then **Transfer and return test Phil**. Expect acceptance and a confirmed transfer. The Mac checks ownership and returns the token so you can repeat the exercise.
+6. Turn on the iPhone. Open the same link in the same Safari profile. Tap **Sign in** and **Transfer and return test Phil**. Both should be rejected. On the iPad, use **Check a backup** to open the original JSON and password, then the replacement JSON and password. Expect the old backup to be rejected and the new one accepted. The backup check signs a fresh read-only challenge.
+7. Press Control-C in the Mac Terminal after recording the results. The UI prints the account address and the Mac prints the observed key epoch, ownership and verification outcomes. Keep passwords, backup files and the pairing link out of screenshots and chat.
+
+If a download opens in preview on iOS, use Share → Save to Files. If a tab closes or the phone restarts, rescan the same Mac QR in the same regular Safari profile. Refresh after an interrupted request to read the current account epoch before retrying. If setup fails before activation, you can generate a new pending pair. A new Mac session needs new test keys and backups.
+
+## What is being exercised
+
+Each browser generates ML-DSA-44 keys. Only public keys and signatures are submitted. Safari persists the daily seed encrypted with a non-exportable Web Crypto key in IndexedDB. This is software storage. A recovery backup contains only the recovery seed encrypted with AES-256-GCM, a random 96-bit IV, a random 128-bit salt, and PBKDF2-SHA256 (600,000 iterations). Its session identifier is authenticated. The wrapping key and backup passwords stay on the device. The verifier and public-key preprocessing remain research code; the Mac is trusted to serve the client and prepare key blobs correctly.
+
+The account requires the existing recovery signature and both fresh keys' acceptance on the same chain-, account-, purpose-, epoch-, nonce- and deadline-bound replacement. The transaction updates both roles or neither. The CLI rehearsal uses test assets only. Automated WebKit profiles model separate devices and read the actual saved files; a physical iOS run is an additional acceptance step.
