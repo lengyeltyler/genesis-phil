@@ -1,0 +1,11 @@
+vector propose independent encoder matches: True
+vector replace independent encoder matches: True
+vector cancel independent encoder matches: True
+signed 5 with clean-room signer in 17s
+approval under wrong context rejected: True signature
+possession proofs swapped between slots rejected: True signature
+7855- and 7857-byte approvals rejected: True
+propose ok=True gas=8336562 (PQ-03 recorded 8,337,540 with different random signatures)
+finalize ok=True gas=132754 (PQ-03 recorded 132,766)
+retired old keys: [1, 1, 1]
+replay after activation rejected: True

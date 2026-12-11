@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "targeted_assertion_groups": 59,
+  "depth": 7,
+  "unique_states_with_time": 219,
+  "examined_transitions": 6627,
+  "scope": "Abstract bounded model, ideal signatures, no Solidity/crypto/gas/token/fee proof",
+  "properties": [
+    "distinct quorum",
+    "single-key rejection",
+    "one-key-loss recovery",
+    "freeze blocks spending",
+    "permissionless exact finalization after delay",
+    "old epoch rejection",
+    "independent control nonce",
+    "new key possession",
+    "replacement restarts delay",
+    "quorum-only cancellation"
+  ]
+}

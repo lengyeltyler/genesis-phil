@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-07",
+  "profile": "FIPS 205 SLH-DSA-SHA2-128s, pure mode",
+  "description": "Same public fixtures; memory handling changed, signature algorithm unchanged. Verification-only harness.",
+  "hardfork": "osaka",
+  "transaction_cap": 16777216,
+  "node": "v22.14.0",
+  "solc": "0.8.28+commit.7893614a.Emscripten.clang",
+  "hardhat": "2.30.0",
+  "ethers": "6.17.0",
+  "fixture_sha256": "0xe4ef4f17eb9cee4db0e5fb4a35e546d450f584045c432c3f728d0e7e31d3d008",
+  "sources": {
+    "SLH128sStudy.sol": "0x3e87fec19bef1764897525f1a1a8c982567552d32741ef89ef1adc549e90418b",
+    "SLH128sScratchStudy.sol": "0x23380792766f0e8d66eb005583192756f5b89867eb322350036f268636941060"
+  },
+  "positive_negative_checks": 84,
+  "gas": [
+    {
+      "variant": "readable",
+      "signatures": 1,
+      "calldata_bytes": 8100,
+      "zero_bytes": 183,
+      "standard_calldata_gas": 127404,
+      "eip7623_floor_component": 318510,
+      "eip7976_floor_component": 518400,
+      "receipt_gas": 5030237,
+      "status": "accepted"
+    },
+    {
+      "variant": "readable",
+      "signatures": 2,
+      "calldata_bytes": 16196,
+      "zero_bytes": 419,
+      "standard_calldata_gas": 254108,
+      "eip7623_floor_component": 635270,
+      "eip7976_floor_component": 1036544,
+      "receipt_gas": 9959199,
+      "status": "accepted"
+    },
+    {
+      "variant": "readable",
+      "signatures": 3,
+      "calldata_bytes": 24164,
+      "zero_bytes": 524,
+      "standard_calldata_gas": 380336,
+      "eip7623_floor_component": 950840,
+      "eip7976_floor_component": 1546496,
+      "receipt_gas": 14852753,
+      "status": "accepted"
+    },
+    {
+      "variant": "readable",
+      "signatures": 5,
+      "calldata_bytes": 40100,
+      "zero_bytes": 722,
+      "standard_calldata_gas": 632936,
+      "eip7623_floor_component": 1582340,
+      "eip7976_floor_component": 2566400,
+      "status": "failed at transaction cap",
+      "error": "execution reverted (no data present; likely require(false) occurred"
+    },
+    {
+      "variant": "scratch",
+      "signatures": 1,
+      "calldata_bytes": 8100,
+      "zero_bytes": 183,
+      "standard_calldata_gas": 127404,
+      "eip7623_floor_component": 318510,
+      "eip7976_floor_component": 518400,
+      "receipt_gas": 1694192,
+      "status": "accepted"
+    },
+    {
+      "variant": "scratch",
+      "signatures": 2,
+      "calldata_bytes": 16196,
+      "zero_bytes": 419,
+      "standard_calldata_gas": 254108,
+      "eip7623_floor_component": 635270,
+      "eip7976_floor_component": 1036544,
+      "receipt_gas": 3348844,
+      "status": "accepted"
+    },
+    {
+      "variant": "scratch",
+      "signatures": 3,
+      "calldata_bytes": 24164,
+      "zero_bytes": 524,
+      "standard_calldata_gas": 380336,
+      "eip7623_floor_component": 950840,
+      "eip7976_floor_component": 1546496,
+      "receipt_gas": 4988484,
+      "status": "accepted"
+    },
+    {
+      "variant": "scratch",
+      "signatures": 5,
+      "calldata_bytes": 40100,
+      "zero_bytes": 722,
+      "standard_calldata_gas": 632936,
+      "eip7623_floor_component": 1582340,
+      "eip7976_floor_component": 2566400,
+      "receipt_gas": 8259442,
+      "status": "accepted"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "Phil.PQ12.ResumeEvidence.v1",
+  "checks": [
+    "fresh client connects to existing session",
+    "prepared request survives client exit and reopen",
+    "wrong signer approval rejected across transport",
+    "partial quorum survives client restart",
+    "partial quorum cannot submit",
+    "second independent client completes same intent",
+    "submission needs explicit approval",
+    "interface process terminated after submission response",
+    "reopened interface reconciles submitted transaction",
+    "reopened interface refuses duplicate submission",
+    "saved-before-send interruption is surfaced to interface",
+    "reopened interface explicitly retries exact saved transaction",
+    "wrong service credential rejected",
+    "wrong session identity rejected",
+    "readable-by-others connection file rejected",
+    "browser-origin requests refused even with credential",
+    "arbitrary node RPC not exposed",
+    "same separate node survived all interface exits",
+    "stopped node fails closed instead of creating replacement chain"
+  ],
+  "processEvidence": [
+    {
+      "action": "info",
+      "process": 54709,
+      "state": null
+    },
+    {
+      "action": "prepare",
+      "process": 54710,
+      "state": "prepared"
+    },
+    {
+      "action": "review",
+      "process": 54711,
+      "state": "reviewed"
+    },
+    {
+      "action": "sign",
+      "process": 54713,
+      "state": "partially_signed"
+    },
+    {
+      "action": "list",
+      "process": 54715,
+      "state": null
+    },
+    {
+      "action": "sign",
+      "process": 54717,
+      "state": "signed"
+    },
+    {
+      "action": "check",
+      "process": 54720,
+      "state": "confirmed_local"
+    },
+    {
+      "action": "prepare",
+      "process": 54722,
+      "state": "prepared"
+    },
+    {
+      "action": "review",
+      "process": 54723,
+      "state": "reviewed"
+    },
+    {
+      "action": "sign",
+      "process": 54724,
+      "state": "partially_signed"
+    },
+    {
+      "action": "sign",
+      "process": 54725,
+      "state": "signed"
+    },
+    {
+      "action": "test-interrupt",
+      "process": 54737,
+      "state": null
+    },
+    {
+      "action": "check",
+      "process": 54739,
+      "state": "submission_unknown"
+    },
+    {
+      "action": "retry",
+      "process": 54740,
+      "state": "submitted"
+    },
+    {
+      "action": "check",
+      "process": 54741,
+      "state": "confirmed_local"
+    },
+    {
+      "action": "info",
+      "process": 54745,
+      "state": null
+    }
+  ],
+  "limits": "Interface process restart only. Separate disposable node and same-host signers stay alive. Node restart, power loss and hardware isolation not covered."
+}

@@ -1,0 +1,16 @@
+{
+  "name": "phil-pq-01-feasibility",
+  "private": true,
+  "version": "0.0.1",
+  "scripts": {
+    "test": "node study.cjs",
+    "model": "python3 authority_model.py",
+    "compare": "node compare.cjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.7.1",
+    "ethers": "6.17.0",
+    "hardhat": "2.30.0",
+    "solc": "0.8.28"
+  }
+}

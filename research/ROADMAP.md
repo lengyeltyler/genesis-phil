@@ -1,0 +1,162 @@
+# Phil roadmap: quantum-resistant authorization and privacy
+
+Latest status (December 11, 2026): see [ROADMAP-STATUS.md](ROADMAP-STATUS.md). Phil is in disconnected software reliability/reorg validation. Sealed journals and authenticated reads are implemented in research, with source adoption and independent review pending. Earlier entries below are dated milestones, not claims that their old “next steps” remain current.
+
+Decision recorded December 8, 2026, following the Vitalik post supplied by Tyler. This updates research priorities; it does not change code, deploy anything or certify compatibility.
+
+## Target
+
+Build a usable wallet with quantum-resistant authorization, robust recovery, and an explicit path to private transactions using transparent hash-based proofs. Aim for efficient client-side proving and reuse of Ethereum's verification tooling where justified. Keep privacy, authorization security, availability and usability as separately tested properties.
+
+## Current position
+
+PQ-10 integrates direct EVM verification of FIPS 205 SLH-DSA-SHA2-128s with two-of-three authorization, proof review and a disposable local workflow. Its transfers, amounts and recipients are public. It has no privacy protocol. Its verifier is immutable/pinned; it cannot silently switch to a future aggregation scheme. It is conceptually in the direct hash-signature smart-account category mentioned in the supplied post, not a verified implementation of leanSPHINCS or EIP-8288.
+
+## Protocol evidence and uncertainty
+
+[EIP-8288](https://eips.ethereum.org/EIPS/eip-8288) is a draft requiring EIP-8141. The version inspected describes dependency frames and recursive aggregation with leanSPHINCS/leanSTARK identifiers; it is not a finalized leanPCS-only specification. Activation requires a network upgrade. Do not implement an assumed PCS frame format or treat draft gas constants as Phil benchmarks.
+
+The supplied post advocates leanPCS first, possibly without aggregated leanSPHINCS, and proposes a June target. Treat that as advocacy, not an agreed deployment date. Its claims about BN254 and completed formal-verification ingredients are attributed to the post, not independently established by this roadmap.
+
+The [leanVM repository](https://github.com/leanEthereum/leanVM) explicitly describes itself as unstable and not production-ready. Its formal statements remain under review, and fidelity of the Rust implementation to the specification is work in progress. Component proofs do not establish the security of an integrated wallet, privacy circuit or deployment.
+
+## Decisions and sequence
+
+1. Complete restart-safe operation tracking next. Persist the exact intent and transaction hash before broadcast; test process interruption, reconciliation, identical rebroadcast and reorg handling. This remains necessary under either verification route. Avoid logging secrets; future private-operation journals will require a separate data-minimization design.
+2. Retain direct standardized SLH-DSA verification as the research baseline. Keep its known gas, recovery and rollback blockers visible. Do not equate SLH-DSA, leanSPHINCS and leanPCS: the first two concern signatures; leanPCS is a polynomial-commitment verification building block.
+3. Start a separate leanPCS compatibility study. Pin the actual specification, implementation revisions, parameters and devnet configuration. Map Phil's chain/account/domain/nonce/epoch/expiry binding into the proposed proof claims. Test wrong statements, keys, schemes, replay, unavailable aggregators and invalid aggregate proofs. No automatic downgrade or unreviewed verifier change.
+4. Define the privacy application before claiming private transfers. Specify hidden amounts/parties, commitments, nullifiers, double-spend prevention, encrypted notes, viewing/recovery keys and metadata leakage. Assess quantum security of encryption as well as proofs. Transparent proofs alone do not make an application zero-knowledge or hide relay/network activity. Benchmark proving time, memory, proof size and end-to-end inclusion cost on target devices.
+5. Gate any leanSPHINCS aggregation adoption separately. Require parameter-specific cryptanalysis, formal-proof coverage of deployed code, differential vectors, adversarial devnet tests and independent review. Shared tooling is a goal, not inherited assurance.
+6. Design explicit authorized migration to a new account/version if needed. Preserve quorum, delay, revocation and recovery guarantees. Test failures and explain any privacy lost during migration. The existing immutable verifier is not upgradeable by this roadmap.
+
+## Release gates and attribution
+
+No production claim before independent security review, accepted network support where needed, proven resource bounds, durable recovery, and isolated-device validation. A transparent authorization route cannot serve as an automatic fallback for a private transfer if it would reveal protected data. Keep any privacy proof failure isolated from the direct authorization path at the application level; this does not remove Ethereum-wide consensus assumptions.
+
+Codex prepared this alignment from the supplied post, inspected sources and local PQ-09/PQ-10 artifacts. Claude has not reviewed this roadmap. Earlier research packets remain unchanged.
+
+## PQ-11 progress
+
+Implemented durable submission records, exact-byte retry and separate-process reconciliation. Recovery-process interruption is tested with a surviving local chain. Full coordinator resume against a separately running lab node remains the next integration step; whole-wallet restart and power-loss safety are not yet established. See `pq-11/README.md`.
+
+## PQ-12 progress
+
+Separated the interface from a long-running disposable local chain/coordinator/signer service. Nineteen process-resume checks pass, including client termination after submission and reopening against the same service. Full service restart, durable pre-submission operation reconstruction, key-unlock policy and abandoned-lock recovery remain open. See `pq-12/README.md`.
+
+## PQ-13 progress
+
+Added an encrypted coordinator vault and explicit unlock on startup. Sixteen restart checks and nine storage checks pass, including process exit between journal write and coordinator save followed by exact-transaction recovery. The separate disposable chain must survive. Abandoned-lock/inconsistent-state recovery, paired rollback, production backup policy and independent review remain open. See `pq-13/README.md`.
+
+## PQ-14 progress
+
+Added offline consistency diagnosis and explicitly confirmed quarantine for stopped-owner locks. Twenty-nine integration checks and six guard checks pass. Recovery preserves vault/witness/journal bytes and blocks inconsistent state; it does not reconstruct witnesses or solve paired rollback. Independent review of the combined persistence and recovery design is the next gate. See `pq-14/README.md`.
+
+## PQ-15 progress
+
+Prepared an external review handoff and corrected a local-service request-handling failure found during Codex self-review. The focused before/after tests and all 29 combined integration checks pass. Use `pq-15/server.cjs` instead of earlier service entry points. No new Claude review has been submitted or received; the independent-review gate remains open. See `pq-15/CLAUDE-REVIEW-PROMPT.txt`.
+
+## Claude review 02 received and verified
+
+Claude's independent engineering review of PQ-05–PQ-15 is now available in `pq-review-claude-02/REVIEW.md`. Codex verified all 157 reviewed source hashes, closed the 215-file PQ-15 packet comparison gap, and reproduced the capacity, crash/lock and HTTP cases. The vault and signer lifetime limits change the immediate priority: bounded persistence and safe compaction come first, followed by owner-complete/host-bound locks, honest trust boundaries and reorg policy. No remediation is yet claimed by this intake. See `review02-intake/RESPONSE.md`.
+
+## PQ-16 progress — December 10, 2026
+
+Implemented a new bounded persistence format for F02-01/F02-02: separate unlock material, per-operation limits, authenticated operation index, terminal-record compaction, and signer proof-derived floors/current-nonce intent retention. Completed 105 real local transfers (210 approvals), 500 real revocation signatures with a frozen-clock proof fixture, 48 targeted checks and HTTP regression. The format is fresh-session only. Paired rollback and reorg availability remain open; this is not an independent review of the fix. Next priority: owner-complete, host-bound lock handling. See `pq-16/RESULTS.md`.
+
+## PQ-17 progress and roadmap notes — Claude, December 10, 2026
+
+PQ-17 (`pq-17/`) replaces every cooperative lock (service, recovery guard, signer state, journal writer, journal action) with owner-complete, atomically published records whose liveness is decided only from host, boot, PID-namespace and process-start identity. It defines a supported model (one host, one user, local unsynced filesystem) and refuses foreign, legacy and unverifiable owners. Recovery moves only proven-stale locks into evidence after exact confirmation and can resume after interruption. Executed on Linux only; the macOS adapter must pass on the Mac before use. See `pq-review-claude-03/REVIEW.md`.
+
+Requirements recorded from the reviewed public sources (no algorithm or protocol change follows from them):
+
+- **Deploy, verify, then fund.** A multi-key account must be deployed, and its codehash, verifier profile and key configuration verified, before it receives funds or permissions. Do not fund a counterfactual address. (Vitalik, "What would break if we lose address collision resistance?", ethresear.ch, 2021: not-yet-created multi-user wallets are the unsafe case. Its figures are classical, not quantum claims.)
+- **Wallet authorization is not consensus or finality.** Phil's SLH-DSA quorum authorizes transfers; whether an included transfer stays final depends on Ethereum consensus, whose post-quantum transition is separate work. Track consensus proposals as external dependencies with their own failure modes.
+- **PQ-orbit is a proposal, tracked only.** The Ethlabs "fastest path to pqai consensus: pq-orbit" post (ethereum-magicians, December 10, 2026) targets validator signatures (leanXMSS), with its authors' Q1 2027 target and disputed security and censorship-resistance arguments. It does not select or change wallet signatures.
+- **No automatic algorithm change.** Any move away from FIPS 205 SLH-DSA-SHA2-128s requires an explicit new account version, new keys, a migration procedure and independent review. No fallback or upgrade path may switch verifiers silently.
+
+## PQ-17 Mac validation and PQ-18 reorg design — Codex, December 10, 2026
+
+PQ-17's Mac validation passed: 17 lock checks (without the optional FUSE case), 11 recovery checks, two compatibility checks, 29 integration checks, and a 500-signature soak through its signer and lock path. PQ-16's final-source integration and floor reruns passed 29 and nine checks. Nine derived files matched the derivation rules. No Mac parser fix was needed. Original source and Claude's Linux results were preserved; results reside in the separate `work/pq17-mac-validation` directory and the workspace report `outputs/Phil-PQ17-Mac-Validation.md`. Real reboot, power loss and physical isolation remain untested.
+
+The next design is `pq-18/REORG-DESIGN.md`: separate historical inclusion from current observation and permitted action; distinguish relay-nonce consumption from wallet-authorization invalidation; permit only reviewed exact-byte retry or a separately reviewed revocation through a scoped recovery lane. Preserve signer floors and fail closed when pruned history or checkpoint conflict prevents safe recovery. Locally confirmed outcomes remain provisional. F02-06 is not closed by this document.
+
+Implement and validate the evidence model, scoped action gates and interrupted recovery before P16-02 unlock optimization. Do not simply skip locally completed journals: any cached gate release must be invalidated when its chain evidence changes. This is a Codex design; Claude has not reviewed it and no executable behavior changed.
+
+## PQ-18 review 04 received — December 10, 2026
+
+Claude reviewed the initial design in `pq-review-claude-04/PQ18-DESIGN-REVIEW.md`. Codex incorporated corrections in the design's authoritative review-resolution section: mining-free ancestry-aware observation, ordered actions, outer-revert treatment, intent visibility, service-bound plans and bounded versioned storage before command integration. No executable behavior changed. Acceptance scenarios remain unexecuted.
+
+Three qualifications remain: below-floor retry needs a separate branch/evidence policy; a contiguous coordinator index cannot replace signer cancellation evidence; canonical-anchor caching preserves historical inclusion but does not refresh current authorization. Public-mempool replacement, re-anchoring, cancellation-intent abandonment and production finality remain blockers. The revised design has not been reviewed by Claude. Next implement the isolated observation/decision layer, leaving signing and broadcasting disconnected until the later gates are validated.
+
+## PQ-18 isolated prototype — Codex, December 10, 2026
+
+Added a read-only, mining-free collector using proof-verified account/storage and relay nonce at one captured local root, retained signer-checkpoint comparisons, bounded retries and provider-observed receipt classification. Added a pure ordered decision model with non-executable results, explicit intent/request binding and conservative unknown relay occupancy. All 60 synthetic-provider/real-MPT and pure-model checks pass; see `pq-18/README.md` and `pq-18/results/isolated-tests.json`.
+
+The modules are not imported by signing, submission, server or unlock entry points. No live-chain lifecycle or persistence validation is claimed. Pending-pool inspection, actual read-only signer queries, authenticated coordinator evidence, signer-side ancestry enforcement, versioned plans/storage and full dependent-action gates remain unimplemented. F02-06 stays open and unlock behavior is unchanged.
+
+## PQ-18 offline intent/evidence extension — Codex, December 10, 2026
+
+Added locked read-only signer intent queries and an offline coordinator scan using explicit trusted public binding and passwords. It authenticates existing encrypted records, checks index coverage and envelope/journal consistency, preserves signer-only and prepared cancellation evidence, and refuses incomplete/pruned history as a basis for retry. No key vault is read. Wallet data remains unchanged; temporary cooperative lock files are created/released. Existing service/signing/submission/unlock entry points do not import the extension.
+
+All 30 evidence checks and 60 observation/model regressions pass on synthetic local fixtures. Structural journal checks do not independently verify embedded wallet signatures; output is a snapshot, not an action capability. See `pq-18/README.md`. Pending-node inspection, signer-side ancestry enforcement, versioned plan persistence and execution integration remain future work. Next review this evidence boundary, then build bounded versioned persistence while keeping execution disconnected.
+
+## PQ-18 boundary review and disconnected plan store — Codex, December 10, 2026
+
+Self-review found that the aggregate snapshot hash covered coordinator files but not signer/query scope; it now binds both. Relevant attempt summaries expose journal byte fingerprints, and file readers recheck opened-descriptor ownership/permissions. Offline service-instance values remain inspection identities, not active execution leases.
+
+Added a separate `Phil.PQ18.Session.v1` store with explicit `disconnected-plan-store` kind, bounded record/index/staging files, explicit replacement, session-bound expiring one-use plans, indexed integrity checks and reviewed staged roll-forward. Consumption durably records **no execution**, not a submitted transaction. No old wallet migration, source-key access, RPC, signing, broadcasting or execution bridge was added.
+
+All 131 current checks pass (60 observation/model, 33 evidence, 38 plan-store). Interruption tests use controlled exceptions and reopen, not actual killed-process or power-loss validation. Plan-store stale-lock and torn-stage recovery remain explicit blockers. See `pq-18/EVIDENCE-BOUNDARY-REVIEW.md` and `pq-18/PLAN-STORE.md`. Independent review and crash/lock policy precede live action-gate integration; F02-06 remains open and unlock optimization stays deferred.
+
+## PQ-18 actual process-crash recovery — Codex, December 10, 2026
+
+Added plan-store-specific reviewed stale-lock quarantine and separate stale-guard takeover using the established host/process identity protocol. Bounded archives preserve exact lock bytes; data fingerprints prevent stale review use. Active, foreign, malformed, legacy and unrecognized owners remain refused. Interrupted quarantine resumes through guard takeover and a fresh lock review, followed by separately reviewed staged-data recovery.
+
+All 21 actual process-crash/recovery checks pass, including child exits during prepare/consume at each durable boundary, SIGKILL and interrupted recovery. All 38 plan-store regressions pass again. With the unchanged earlier suites, PQ-18 has 152 recorded passing checks. This closes the previously unimplemented plan-store stale-lock recovery slice, not F02-06 or production readiness. Torn staging, physical power loss, actual reboot and a live action bridge remain unaddressed. Next independent review: see the workspace handoff `outputs/Phil-PQ18-Claude-Implementation-Review.txt`.
+
+
+## PQ-18 review 05 intake and retained attempts — Codex, December 10, 2026
+
+Verified all 22 Claude-reviewed files before editing. Implemented F2 in new v2 plan-store/session records: every consumed plan and attempt is retained across replacement, bounded at 16 attempts and the existing byte limits. No eviction or old-format migration. Re-ran 47 plan-store and 27 actual process-crash checks; all pass, including prior-history retention through interruptions. The unchanged 93 observation/evidence checks were not rerun.
+
+F1 is still open; scoped internal evidence/decision assembly is specified in `pq-18/PLAN-ASSEMBLER-DESIGN.md`, not implemented. The slot 0/2 sole-store assumption is explicit; pair tests remain pending. See `pq-18/REVIEW05-RESPONSE.md`. Execution remains disconnected; F02-06 and unlock optimization are not closed.
+
+
+## PQ-18 scoped disconnected assembler — Codex, December 10, 2026
+
+Implemented internal operation/journal selection, chain collection bracketed by offline scans, derived context/action and fresh re-derivation at no-execution consumption. Only current-instance issued plans are eligible. No caller-supplied context/action is accepted by the assembler.
+
+131 fresh checks pass: 24 actual acquisition, 14 private stand-in flow, 33 existing evidence and 60 existing observation/model. Actual pending-pool state stays unknown, so the real path cannot create ready plans; positive flow tests are explicitly synthetic unit evidence. Prior F2 history preservation is unchanged. See `pq-18/ASSEMBLER-RESULTS.md`. Next combined Claude review of F1/F2; no execution connection, F02-06 closure or unlock optimization.
+
+
+## PQ-18 review 06 — Codex, December 11, 2026
+
+Implemented source-root authority registration and assembler/scanner enforcement for R6-1 within the cooperative single-root scope. No actual source was registered. Added commit/recovery transition validation for R6-3, with complete prior-record evidence in bounded transaction-stage v2 (128 KiB). Older stages are refused/preserved.
+
+170 relevant checks pass; 60 unchanged observation/model checks remain earlier evidence. Independent review pending. Registration interruption recovery is not implemented; power loss/reboot and global clone/rollback guarantees remain absent. See `pq-18/REVIEW06-RESPONSE.md`. Next define a disconnected inclusion-retaining journal for R6-2 and consistency checks for R6-4. Signing/broadcasting, F02-06 closure and unlock optimization remain disconnected/deferred.
+
+
+## PQ-18 retained inclusion model — Codex, December 11, 2026
+
+Added pure versioned observation-journal transitions and scanner support. Retained inclusion survives receipt disappearance/reorg, and observation updates require the collector's exact scope. Legacy false-observed post-inclusion selections are conservatively refused. No live source writer or migration changed.
+
+167 relevant checks pass; 94 unchanged authority/store/crash results remain earlier evidence. R6-2 remains a live-integration gap despite the new disconnected model; independent review and bounded persistence/recovery are next. See `pq-18/INCLUSION-RESULTS.md`. No execution, signing, broadcasting or unlock optimization.
+
+
+## PQ-18 review 07 containment — Codex, December 11, 2026
+
+Verified all 52 reviewed hashes. Scanner now refuses unsealed new-format journals (R7-1 containment, adoption blocker remains). Added decision-level head-behind guard (R7-2) and exact authority-field validation with actual source scope applied last (R7-3). 177 relevant checks pass; 94 unchanged earlier authority/store/crash results are not fresh runs. See `pq-18/REVIEW07-RESPONSE.md`. Next: authenticated, bounded journal persistence and crash recovery; no execution connection or migration.
+
+
+## PQ-18 sealed journal persistence — Codex, December 11, 2026
+
+Added a bounded per-operation session-key-authenticated journal store, scoped writer, staged roll-forward, stopped-lock quarantine and scanner authentication. Four actual child exits cover the durable write boundaries. 141 checks pass in this step; 160 unchanged prior results bring recorded counts to 301. Latest work is not independently reviewed.
+
+No real source migration/export writer or execution connection was added. Latest-revision/export policy, initialization/recovery interruption gaps, global quotas, physical durability, live evidence and F1/F2/F02-06 remain open. See `pq-18/SEALED-JOURNAL-RESULTS.md` and `ROADMAP-STATUS.md`.
+
+
+## PQ-18 review 08 and GitHub publication — Codex, December 11, 2026
+
+Verified all 68 reviewed hashes. Added registered authoritative-current journal checks, a separate research registry/snapshot directory and unchanged-observation no-op behavior. Added rollback, misplaced-operation and transition-gap tests. 151 relevant checks pass; 160 earlier unchanged results yield 311 recorded checks. Latest fixes await independent review. KDF cost, shared AAD, guard recovery, whole-store rollback, live adoption and F1/F2/F02-06 remain open.
+
+Publishing the research and progress on `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`; no main merge or deployment. See `pq-18/REVIEW08-RESPONSE.md` and `ROADMAP-STATUS.md`.

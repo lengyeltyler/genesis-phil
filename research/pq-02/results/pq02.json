@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-07",
+  "hardfork": "osaka",
+  "cap": 16777216,
+  "solc": "0.8.28+commit.7893614a.Emscripten.clang",
+  "hardhat": "2.30.0",
+  "ethers": "6.17.0",
+  "node": "v22.14.0",
+  "sources": {
+    "SLH128sScratchStudy.sol": "0x23380792766f0e8d66eb005583192756f5b89867eb322350036f268636941060",
+    "SLH128sVectorStudy.sol": "0x6fc88f46de87db0f45745062a8248a716651b13ae3bfe1a9844d77cc324d71d6",
+    "SLH128sStressStudy.sol": "0xe1e422c001ebab72123febc86e10bafb30cd6da7a7151c0b1543dc0a22954694",
+    "KeyChangeStudy.sol": "0x38ce75979b13da01544b55f0344377f59af6db98a7b57edfba7e0d2108bf3ff5",
+    "StressBatchStudy.sol": "0x8627bb391c09c08687660fd4908f4c1fff85a7a442bb214f4a3eabbbb899e647"
+  },
+  "vectors": [
+    {
+      "tgId": 19,
+      "tcId": 253,
+      "expected": false,
+      "message_bytes": 8192,
+      "context_bytes": 172
+    },
+    {
+      "tgId": 19,
+      "tcId": 254,
+      "expected": false,
+      "message_bytes": 3423,
+      "context_bytes": 78
+    },
+    {
+      "tgId": 19,
+      "tcId": 255,
+      "expected": false,
+      "message_bytes": 7898,
+      "context_bytes": 19
+    },
+    {
+      "tgId": 19,
+      "tcId": 256,
+      "expected": false,
+      "message_bytes": 1,
+      "context_bytes": 182
+    },
+    {
+      "tgId": 19,
+      "tcId": 257,
+      "expected": false,
+      "message_bytes": 7952,
+      "context_bytes": 31
+    },
+    {
+      "tgId": 19,
+      "tcId": 258,
+      "expected": true,
+      "message_bytes": 762,
+      "context_bytes": 216
+    },
+    {
+      "tgId": 19,
+      "tcId": 259,
+      "expected": false,
+      "message_bytes": 5253,
+      "context_bytes": 10
+    },
+    {
+      "tgId": 19,
+      "tcId": 260,
+      "expected": false,
+      "message_bytes": 249,
+      "context_bytes": 9
+    },
+    {
+      "tgId": 19,
+      "tcId": 261,
+      "expected": false,
+      "message_bytes": 19,
+      "context_bytes": 255
+    },
+    {
+      "tgId": 19,
+      "tcId": 262,
+      "expected": false,
+      "message_bytes": 6783,
+      "context_bytes": 34
+    },
+    {
+      "tgId": 19,
+      "tcId": 263,
+      "expected": true,
+      "message_bytes": 7472,
+      "context_bytes": 208
+    },
+    {
+      "tgId": 19,
+      "tcId": 264,
+      "expected": false,
+      "message_bytes": 4450,
+      "context_bytes": 18
+    },
+    {
+      "tgId": 19,
+      "tcId": 265,
+      "expected": false,
+      "message_bytes": 4496,
+      "context_bytes": 38
+    },
+    {
+      "tgId": 19,
+      "tcId": 266,
+      "expected": false,
+      "message_bytes": 2176,
+      "context_bytes": 0
+    }
+  ],
+  "control": [
+    {
+      "operation": "propose: two current approvals plus three new-key proofs",
+      "receipt_gas": 8197953,
+      "calldata_bytes": 39908
+    },
+    {
+      "operation": "replace pending proposal: five signatures",
+      "receipt_gas": 8255180,
+      "calldata_bytes": 39908
+    },
+    {
+      "operation": "cancel: two current approvals",
+      "receipt_gas": 3384958,
+      "calldata_bytes": 15972
+    },
+    {
+      "operation": "repropose after cancel: five signatures",
+      "receipt_gas": 8146698,
+      "calldata_bytes": 39908
+    },
+    {
+      "operation": "permissionless delayed finalize, separate transaction",
+      "receipt_gas": 61100
+    }
+  ],
+  "stress": [
+    {
+      "variant": "genuine baseline",
+      "receipt_gas": 1694192,
+      "accepted": true
+    },
+    {
+      "variant": "synthetic 525 steps per layer, invalid signature result",
+      "receipt_gas": 2593644,
+      "accepted": false
+    },
+    {
+      "variant": "five synthetic verifications, continuing after false",
+      "receipt_gas": 12889344,
+      "accepted": 0
+    }
+  ],
+  "nist_sources": {
+    "prompt.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/prompt.json",
+      "sha256": "42c00dcb860901b310ab6b3b3e25c6cb18d473306cb6a173a8675e93c88245ad"
+    },
+    "expectedResults.json": {
+      "url": "https://raw.githubusercontent.com/usnistgov/ACVP-Server/c719d09ba78c58c8a2083f0967c23fafb2e088bc/gen-val/json-files/SLH-DSA-sigVer-FIPS205/expectedResults.json",
+      "sha256": "f7a5744806df55bd603fbefc637f438756246f963cd5160c5596ec3c7919d3fe"
+    }
+  },
+  "adapter_bridge_positive_cases": 6,
+  "wots_bound": {
+    "max_steps_per_layer": 510,
+    "checksums_at_max": [
+      480
+    ],
+    "max_sha256_calls": 3825,
+    "synthetic_steps_per_layer": 525
+  },
+  "control_assertions": 25
+}

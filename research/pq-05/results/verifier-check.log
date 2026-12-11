@@ -1,0 +1,1 @@
+{"receipts":[{"name":"original","gas":1694192,"expected_gas":1694192},{"name":"synthetic","gas":2593644,"expected_gas":2593644},{"name":"five synthetic","gas":12889344,"expected_gas":12889344},{"name":"masked verifier","gas":1739510,"expected_gas":null}],"nist":14,"differential_cases":157}

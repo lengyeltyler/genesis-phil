@@ -1,0 +1,23 @@
+253 expected False got False
+254 expected False got False
+255 expected False got False
+256 expected False got False
+257 expected False got False
+258 expected True got True
+259 expected False got False
+260 expected False got False
+261 expected False got False
+262 expected False got False
+263 expected True got True
+264 expected False got False
+265 expected False got False
+266 expected False got False
+NIST pure 128s: 14 / 14
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+own keygen 0.4s sign 3.0s verify True wrong ctx False
+NIST internal-interface 128s (clean-room only): 14 / 14

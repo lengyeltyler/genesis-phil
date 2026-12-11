@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-03",
+  "scope": "Unoptimized verification study, NOT wallet gas or production code",
+  "baseline": "3565a0c7ddbf9634c226bdb7044b00be3b1a33ec",
+  "environment": {
+    "node": "v22.14.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M2",
+    "openssl": "OpenSSL 3.6.1 27 Jan 2026 (Library: OpenSSL 3.6.1 27 Jan 2026)",
+    "solc": "0.8.28+commit.7893614a.Emscripten.clang",
+    "hardhat": "2.28.4"
+  },
+  "profile": "FIPS 205 SLH-DSA-SHA2-128s, pure mode",
+  "context": "Phil.PQ01.Benchmark",
+  "keys": [
+    {
+      "implementation": "noble 0.7.1",
+      "keygen_ms": 157.07025,
+      "sign_ms": 1130.8239159999998,
+      "verify_ms": 2.3074169999999867
+    },
+    {
+      "implementation": "noble 0.7.1",
+      "keygen_ms": 149.34000000000015,
+      "sign_ms": 1130.2995839999999,
+      "verify_ms": 1.3492909999999938
+    },
+    {
+      "implementation": "noble 0.7.1",
+      "keygen_ms": 146.24008300000014,
+      "sign_ms": 1118.6206659999998,
+      "verify_ms": 1.4303339999996751
+    },
+    {
+      "implementation": "noble 0.7.1",
+      "keygen_ms": 146.3286250000001,
+      "sign_ms": 1163.1021249999994,
+      "verify_ms": 1.4116249999997308
+    },
+    {
+      "implementation": "noble 0.7.1",
+      "keygen_ms": 149.32020899999952,
+      "sign_ms": 1127.699208,
+      "verify_ms": 1.3370000000004438
+    },
+    {
+      "implementation": "OpenSSL CLI",
+      "keygen_ms": 39.76866700000028,
+      "sign_ms": 188.99533399999927,
+      "verify_ms": 7.784665999999561
+    }
+  ],
+  "checks": [
+    "OpenSSL signature accepted by noble",
+    "noble signature accepted by OpenSSL",
+    "OpenSSL rejects wrong message",
+    "noble rejects wrong context",
+    "noble rejects wrong message",
+    "noble rejects wrong key",
+    "pure signature is not an internal unwrapped signature",
+    "EVM accepts noble sample 0",
+    "EVM accepts noble sample 1",
+    "EVM accepts noble sample 2",
+    "EVM accepts noble sample 3",
+    "EVM accepts noble sample 4",
+    "EVM accepts OpenSSL sample 5",
+    "EVM rejects wrong message",
+    "EVM rejects wrong public key",
+    "EVM rejects wrong context",
+    "EVM rejects truncated signature",
+    "EVM rejects appended signature",
+    "EVM rejects oversized context",
+    "EVM rejects mutation at byte 0",
+    "EVM rejects mutation at byte 16",
+    "EVM rejects mutation at byte 208",
+    "EVM rejects mutation at byte 2928",
+    "EVM rejects mutation at byte 3488",
+    "EVM rejects mutation at byte 3632",
+    "EVM rejects mutation at byte 7855"
+  ],
+  "gas": [
+    {
+      "signatures": 1,
+      "calldata_bytes": 8100,
+      "zero_bytes": 183,
+      "standard_calldata_gas": 127404,
+      "eip7623_floor_component": 318510,
+      "eip7976_floor_component": 518400,
+      "osaka_receipt_gas": 5030237,
+      "status": "executed within transaction cap"
+    },
+    {
+      "signatures": 2,
+      "calldata_bytes": 16196,
+      "zero_bytes": 419,
+      "standard_calldata_gas": 254108,
+      "eip7623_floor_component": 635270,
+      "eip7976_floor_component": 1036544,
+      "osaka_receipt_gas": 9959199,
+      "status": "executed within transaction cap"
+    },
+    {
+      "signatures": 3,
+      "calldata_bytes": 24164,
+      "zero_bytes": 524,
+      "standard_calldata_gas": 380336,
+      "eip7623_floor_component": 950840,
+      "eip7976_floor_component": 1546496,
+      "osaka_receipt_gas": 14852753,
+      "status": "executed within transaction cap"
+    },
+    {
+      "signatures": 5,
+      "calldata_bytes": 40100,
+      "zero_bytes": 722,
+      "standard_calldata_gas": 632936,
+      "eip7623_floor_component": 1582340,
+      "eip7976_floor_component": 2566400,
+      "status": "failed at 16777216 gas in unoptimized study",
+      "error": "Transaction reverted without a reason string"
+    }
+  ],
+  "limitations": [
+    "Generated cross-implementation cases; not the full ACVP corpus.",
+    "Desktop timings include JS runtime and OpenSSL process overhead; no mobile or hardware-wallet claims.",
+    "EVM verifier is new unoptimized research code; no audit or worst-case proof.",
+    "Batch harness has no custody, quorum, state, asset calls, fee logic, or recovery.",
+    "Glamsterdam calldata component only is calculated; full fork repricing is not emulated."
+  ],
+  "verifier": {
+    "source_sha256": "0x3e87fec19bef1764897525f1a1a8c982567552d32741ef89ef1adc549e90418b",
+    "runtime_bytes": 2878,
+    "local_hardfork": "osaka",
+    "optimizer_runs": 200,
+    "viaIR": true
+  }
+}

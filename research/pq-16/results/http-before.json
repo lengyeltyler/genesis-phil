@@ -1,0 +1,9 @@
+{
+  "scope": "Actual PQ-14 HTTP routing, stubbed wallet workflow; availability test only.",
+  "old": {
+    "reproduced": true,
+    "exitCode": 1,
+    "error": "ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH",
+    "leftServiceLock": true
+  }
+}

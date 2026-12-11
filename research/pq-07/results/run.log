@@ -1,0 +1,19 @@
+{
+  "rejections": 49,
+  "real_reviewed_transfers": [
+    {
+      "asset": "0x0000000000000000000000000000000000000000",
+      "digest": "0xb39432cda2b3a1a9be8b3a72257faf170711b067fab771749fb00808be947cc8",
+      "gas": 3538327
+    },
+    {
+      "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "digest": "0xc2d67851f4957be852761420d8588bcc92762867117882ee2c071d936338e001",
+      "gas": 3519908
+    }
+  ],
+  "cli": {
+    "accept": true,
+    "refuse": true
+  }
+}

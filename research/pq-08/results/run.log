@@ -1,0 +1,103 @@
+{
+  "rejections": 49,
+  "persistent_tests": [
+    {
+      "name": "wrong restoration password",
+      "result": "refused",
+      "reason": "Unsupported state or unable to authenticate data"
+    },
+    {
+      "name": "unauthorized checkpoint signature",
+      "result": "refused",
+      "reason": "checkpoint publisher signature"
+    },
+    {
+      "name": "signed same-height checkpoint conflict",
+      "result": "refused",
+      "reason": "conflicting checkpoint"
+    },
+    {
+      "name": "publisher cannot change pinned enrollment",
+      "result": "refused",
+      "reason": "enrollment changed"
+    },
+    {
+      "name": "local user declines signing",
+      "result": "refused",
+      "reason": "confirmation mismatch"
+    },
+    {
+      "name": "interruption after durable intent",
+      "result": "refused",
+      "reason": "worker refused"
+    },
+    {
+      "name": "conflicting spend after restart",
+      "result": "refused",
+      "reason": "worker refused"
+    },
+    {
+      "name": "interruption after durable signature response",
+      "result": "refused",
+      "reason": "worker refused"
+    },
+    {
+      "name": "fresh process resumes exact durable response",
+      "result": "passed"
+    },
+    {
+      "name": "old encrypted state with current witness",
+      "result": "refused",
+      "reason": "state/witness mismatch"
+    },
+    {
+      "name": "paired state+witness rollback negative control",
+      "result": "NOT detected; independent witness integrity is required"
+    },
+    {
+      "name": "stale backup cannot restore against current witness",
+      "result": "refused",
+      "reason": "backup not current against witness"
+    },
+    {
+      "name": "corrupted encrypted backup",
+      "result": "refused",
+      "reason": "Unsupported state or unable to authenticate data"
+    },
+    {
+      "name": "stale lock is not automatically removed",
+      "result": "refused",
+      "reason": "EEXIST: file already exists, open '/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq08-iB1JtS/state/signer-0.json.lock'"
+    },
+    {
+      "name": "incomplete two-file commit",
+      "result": "refused",
+      "reason": "state/witness mismatch"
+    },
+    {
+      "name": "signed lower checkpoint after advancement",
+      "result": "refused",
+      "reason": "checkpoint rollback"
+    },
+    {
+      "name": "latest backup restoration preserves two spending intents",
+      "result": "passed"
+    }
+  ],
+  "real_reviewed_transfers": [
+    {
+      "asset": "0x0000000000000000000000000000000000000000",
+      "digest": "0x74cea9d4ea7e52d62f0baa6569c268842962764122a5889bcb7fb238c5ce4feb",
+      "gas": 3406420
+    },
+    {
+      "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "digest": "0xfd2612a929d440ef1cf8ad0bbb64830b2cd78051c8de7aa77fb8978585772b75",
+      "gas": 3439985
+    }
+  ],
+  "cli": {
+    "accept": true,
+    "refuse": true
+  }
+}

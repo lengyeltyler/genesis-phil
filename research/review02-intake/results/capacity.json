@@ -1,0 +1,18 @@
+{
+  "schema": "Phil.ClaudeReview02.Capacity.v1",
+  "node": "v22.14.0",
+  "vault": {
+    "lastReadableOperations": 31,
+    "firstFailure": 32,
+    "error": "file type/size",
+    "bytesAtFailure": 4282122,
+    "limit": 4194304,
+    "note": "D.read 4 MiB cap; unlock reads the vault first, so the session can no longer be unlocked"
+  },
+  "signer": {
+    "lastStorableIntents": 64,
+    "perIntentSealedBytes": 32270,
+    "limit": 2097152,
+    "note": "signer store() refuses >2 MiB (\"signer state capacity\"); every signature (transfer or revocation) adds one intent"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "checks": [
+    "legacy session refused before RPC or initialization",
+    "legacy metadata unchanged and no new records created"
+  ]
+}

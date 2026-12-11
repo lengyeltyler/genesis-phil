@@ -1,0 +1,36 @@
+{
+  "schema": "Phil.PQ07.TrustedLabAnchor.v1",
+  "checkpoint": {
+    "chainId": "31337",
+    "blockNumber": "5",
+    "blockHash": "0xe97599ee869fc344fee76ad15151249075b70c04af64de72bea3457d2502879c",
+    "stateRoot": "0x390bd650a23631e7b6a39e42f6b34029b0282a550f4c00303ca9896d4f5041d0",
+    "timestamp": "1796735843"
+  },
+  "policy": {
+    "maxAgeSeconds": 120,
+    "minimumBlockNumber": "5"
+  },
+  "enrollment": {
+    "account": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+    "accountCodehash": "0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5",
+    "verifier": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "verifierCodehash": "0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c",
+    "profile": "0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2",
+    "token": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "tokenCodehash": "0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63",
+    "slots": {
+      "key0": "0",
+      "key1": "1",
+      "key2": "2",
+      "epoch": "4",
+      "controlNonce": "5",
+      "pendingId": "6",
+      "pendingConfig": "7",
+      "readyAt": "8",
+      "entered": "9",
+      "spendNonce": "10"
+    },
+    "tokenBalanceSlot": "0"
+  }
+}

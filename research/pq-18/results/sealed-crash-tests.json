@@ -1,0 +1,12 @@
+{
+  "passed": 4,
+  "checks": [
+    "afterStage",
+    "afterTemp",
+    "afterRecord",
+    "afterClear"
+  ],
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "scope": "Actual child exit at four durable write boundaries, stopped-lock quarantine and authenticated staged recovery. No power loss, real reboot, interrupted initialization/guard/quarantine recovery or live wallet."
+}

@@ -1,0 +1,7 @@
+samples 10 steps range 1725 1965
+execution gas = 463337.4 + 568.2426 * steps   (max residual 169.8 gas)
+one verification, execution only: observed max 1579895; at 3570 steps (max possible) 2491963
+per-step marginal gas ~568.2; synthetic PQ-02 used 3675 steps/verification (> 3570 max)
+real proposal gas 8310471, calldata 40068 bytes (817 zero), total WOTS steps 9180 (max 17850)
+worst-case proposal bound ~= 13248787 gas  (EIP-7825 cap 16,777,216; headroom 3528429)
+honest-signature model: mean steps/verification 1870, 99.99th pct 2190

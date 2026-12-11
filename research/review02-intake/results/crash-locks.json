@@ -1,0 +1,125 @@
+{
+  "schema": "Phil.ClaudeReview02.CrashLocks.v1",
+  "node": "v22.14.0",
+  "platform": "darwin/arm64",
+  "results": [
+    {
+      "id": "C0 fixture is internally consistent",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "issues": [],
+        "locks": 0
+      }
+    },
+    {
+      "id": "C1 crash during journal write leaves an ownerless (empty) writer lock",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "childExit": 137,
+        "lockBytes": 0
+      }
+    },
+    {
+      "id": "C1b every later journal write fails",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "error": "EEXIST"
+      }
+    },
+    {
+      "id": "C1c recovery refuses to clear it (no tool path forward)",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "canQuarantine": false,
+        "issues": [
+          "LOCK_OWNER_NOT_STOPPED:journal/1.json.lock"
+        ]
+      }
+    },
+    {
+      "id": "C2 crash in signer lock acquisition leaves empty lock; recovery blocked",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "childExit": 137,
+        "lockBytes": 0,
+        "canQuarantine": false,
+        "issues": [
+          "LOCK_OWNER_NOT_STOPPED"
+        ]
+      }
+    },
+    {
+      "id": "C3 crash during service start strands guard + empty service lock; inspect and restart both refuse",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "childExit": 137,
+        "stranded": [
+          [
+            "service.lock",
+            ""
+          ],
+          [
+            "recovery.guard",
+            "{\"pid\":57684}"
+          ]
+        ],
+        "inspect": "EEXIST",
+        "restart": "EEXIST"
+      }
+    },
+    {
+      "id": "C4 lock of a process that is merely not visible on this host is quarantined",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "pid": 4000000,
+        "status": "stopped",
+        "quarantined": [
+          "signers/state/0.json.lock"
+        ]
+      }
+    },
+    {
+      "id": "C5 receipt disappears -> reorged; exact-bytes rebroadcast refused; no other resolution path in code",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "first": "confirmed_local",
+        "second": "reorged",
+        "rebroadcast": "already included or reorg requires review\n+ actual - expected\n\n+ 'reorged'\n- 'submission_unknown'\n"
+      }
+    },
+    {
+      "id": "C6 rolled-back authentic vault + surviving journal is detected and blocks (safe stop)",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "issues": [
+          "JOURNAL_UNVERIFIED"
+        ]
+      }
+    },
+    {
+      "id": "C7 paired rollback of signer state+witness to an older authentic revision passes signer load and offline recovery checks",
+      "kind": "executed",
+      "ok": true,
+      "observed": {
+        "advancedTo": {
+          "revision": 1,
+          "block": "7"
+        },
+        "afterRestore": {
+          "revision": 0,
+          "block": "5"
+        },
+        "recoveryIssues": []
+      }
+    }
+  ]
+}

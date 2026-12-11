@@ -1,0 +1,32 @@
+PHIL — LOCAL LAB TRANSFER REVIEW
+Proofs checked against a separately trusted checkpoint; not a mainnet finality check.
+Network: local lab (31337)
+Account: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0
+Checkpoint: 6 / 0x563ce22000a118c2922b505eba290ee82ec4683e099cdac5cbfc7ac290a38727
+State root: 0x92d212dacc8db9fa202aeef0ffad2b1b7d6f7bbf2fd300255c8b57febe8e2b85
+Checkpoint time (Unix seconds): 1796735862
+Action: transfer ETH
+Asset address: 0x0000000000000000000000000000000000000000
+Recipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8
+Amount (raw wei): 1000
+Amount (ETH): 0.000000000000001
+Relay fee (wei): 10
+Fee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc
+Signed call gas: asset 200000, fee 50000
+Epoch: 0; spending nonce: 1; control nonce: 0
+Acceptance window (Unix seconds, inclusive): 1796735861 to 1796736462
+Pending control change: none
+Profile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2
+Verifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512
+Verifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c
+Account codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5
+Token codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63
+Enrolled key 0: 0x7ab3c99ef9ab8f1ad32dd02cfcb9e65c2f104a5d9b66f248b85d10eebfac0f5c
+Enrolled key 1: 0xf5bfa88c4805649274ae150931888d52237ce14377d8b8d350232559a25a8f87
+Enrolled key 2: 0xa2a1a3b27a21054d99bf536a42a2f4313dc743ad3b5e5bd9923db050df4c5530
+Proven balances: 10000000000000000000 wei; 1000000 raw token units
+Signing context: Phil.PQ.Transfer.v1
+Digest: 0x3c5c03fdd15a2142d2c9ce80d60e771f5e1de7465f1be00476fa5ac292818f70
+Asset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.
+Control nonce invalidation does not revoke this spending request.
+Review approval is NOT a signature or a submitted transaction.

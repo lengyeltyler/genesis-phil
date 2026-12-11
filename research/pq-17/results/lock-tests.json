@@ -1,0 +1,122 @@
+{
+  "schema": "Phil.PQ17.LockTests.v1",
+  "node": "v22.23.5",
+  "platform": "linux/arm64",
+  "passed": 18,
+  "checks": [
+    {
+      "id": "L0 identity self-test and local placement accepted",
+      "kind": "observed",
+      "detail": {
+        "platform": "linux",
+        "fs": "ext4",
+        "mount": "/sessions",
+        "pidNamespace": "pid:[4026532252]",
+        "processStart": "ticks:77138"
+      }
+    },
+    {
+      "id": "L0b non-local filesystem refused",
+      "kind": "observed",
+      "detail": {
+        "path": "/sessions/rcw-01vfmh62hzjo9xxckpgaknmu/mnt/phil-pq-study/research",
+        "type": "fuse"
+      }
+    },
+    {
+      "id": "L1 acquire publishes a complete private owner record; release removes only it",
+      "kind": "observed"
+    },
+    {
+      "id": "L2 second process refused with holder classified active",
+      "kind": "observed",
+      "detail": {
+        "child": "ELOCKED:active"
+      }
+    },
+    {
+      "id": "L3 release refuses foreign instance and preserves the current file",
+      "kind": "observed"
+    },
+    {
+      "id": "L4 eight real contenders, 320 critical sections, zero overlap, lock cleanly absent at end",
+      "kind": "observed",
+      "detail": {
+        "contenders": 8,
+        "sections": 320,
+        "busyRetries": 2166
+      }
+    },
+    {
+      "id": "L5 exit at afterOwnerWritten: no lock published + stray owner temp (stale)",
+      "kind": "observed (hook-positioned exit)"
+    },
+    {
+      "id": "L5 exit at afterPublish: complete lock, owner proven stopped + stray owner temp (stale)",
+      "kind": "observed (hook-positioned exit)"
+    },
+    {
+      "id": "L5 exit at afterAcquire: complete lock, owner proven stopped",
+      "kind": "observed (hook-positioned exit)"
+    },
+    {
+      "id": "L5 exit at beforeUnlink: complete lock, owner proven stopped",
+      "kind": "observed (hook-positioned exit)"
+    },
+    {
+      "id": "L6 SIGKILLed holder: active while alive, stale-exited after death (no time-based guess)",
+      "kind": "observed"
+    },
+    {
+      "id": "L7-L10 classification matrix (PID reuse, reboot, foreign host/namespace, legacy, malformed)",
+      "kind": "simulated owner records",
+      "detail": {
+        "cases": [
+          "PID reused by a different process instance -> stale-pid-reused",
+          "same host, previous boot -> stale-previous-boot",
+          "foreign host -> foreign",
+          "foreign PID namespace -> foreign",
+          "dead PID, same boot -> stale-exited",
+          "legacy empty -> legacy",
+          "legacy bare PID -> legacy",
+          "legacy PQ-14 service owner -> legacy",
+          "legacy PQ-11 action owner -> legacy",
+          "unparseable -> unknown",
+          "schema-valid plus extra field -> unknown",
+          "wrong schema -> unknown"
+        ]
+      }
+    },
+    {
+      "id": "L11 missing host identity: owners become unknown and acquisition is refused",
+      "kind": "simulated adapter failure"
+    },
+    {
+      "id": "L12 darwin rules: ~/Documents session refused, other local path accepted",
+      "kind": "simulated darwin adapter"
+    },
+    {
+      "id": "L13 stale move requires reviewed hash and proven-stopped owner; bytes preserved; active owner untouched",
+      "kind": "observed + simulated owners"
+    },
+    {
+      "id": "L14a three concurrent takeovers of one stale guard: exactly one moves it",
+      "kind": "observed",
+      "detail": {
+        "outcomes": [
+          "moved",
+          "ELOCKED",
+          "ELOCKED"
+        ]
+      }
+    },
+    {
+      "id": "L14b takeover interrupted after its marker is resumed through a marker chain; evidence kept",
+      "kind": "observed (hook-positioned exit)"
+    },
+    {
+      "id": "L15 repeated attempts against an active owner never move it",
+      "kind": "observed"
+    }
+  ]
+}

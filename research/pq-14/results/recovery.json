@@ -1,0 +1,48 @@
+{
+  "schema": "Phil.PQ14.RecoveryEvidence.v1",
+  "checks": [
+    "live coordinator prevents offline recovery",
+    "service starts locked",
+    "wrong unlock password refused",
+    "failed unlock does not rewrite vault",
+    "unlock password is absent from persisted ciphertext",
+    "coordinator restart retains account and starts locked",
+    "previous service connection cannot authorize new service",
+    "partial approvals and exact digest restored from encrypted vault",
+    "unlock reconciles saved submission against surviving chain",
+    "restarted coordinator refuses duplicate submission",
+    "explicit relock prevents signing and request access",
+    "crash after journal write interrupts submit",
+    "transaction journal survives without a coordinator vault update",
+    "abandoned service lock blocks restart",
+    "stopped coordinator with consistent files produces a clearance plan",
+    "diagnosis leaves vault and witness bytes unchanged",
+    "incorrect recovery password cannot authorize clearance",
+    "wrong plan confirmation refused",
+    "mismatched signer witness blocks clearance without repair",
+    "changed files invalidate previous clearance plan",
+    "live signer PID blocks clearance",
+    "unidentifiable empty writer lock blocks clearance",
+    "malformed journal preserved and reported",
+    "symlinked witness fails closed",
+    "three stopped-owner locks quarantined byte-for-byte without changing signed state",
+    "repeat clearance finds no locks to move",
+    "terminated coordinator imports orphaned journal into original signed intent",
+    "restored request rebroadcasts identical transaction hash",
+    "second coordinator cannot open active session"
+  ],
+  "evidence": [
+    {
+      "phase": "restart-after-send",
+      "account": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+      "hash": "0x6167adbc2ae74ee4194c3abd0f864beb16cbfe1d397e1286d9e985e020e498b7",
+      "state": "confirmed_local"
+    },
+    {
+      "phase": "restart-and-exact-retry",
+      "hash": "0x2d08e7733c7a7a9acfc3298024dab7ee318ea0118b775a9ad774d39549e65e5e",
+      "state": "confirmed_local"
+    }
+  ],
+  "limits": "Coordinator restarts against a surviving separate local EVM. Same-host encrypted lab vault, no power-loss or full-chain restart guarantee. Guided recovery quarantines stopped-owner locks and preserves all vault/witness/journal bytes."
+}

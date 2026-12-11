@@ -1,0 +1,17 @@
+{
+  "realTransfers": 105,
+  "realWalletSignatures": 210,
+  "reopenMilestones": [
+    {
+      "reopenedAt": 35
+    },
+    {
+      "reopenedAt": 70
+    }
+  ],
+  "finalReopened": true,
+  "keyRecordUnchanged": true,
+  "maxOperationBytes": 3232,
+  "maxSignerBytes": 36875,
+  "scope": "Actual SLH-DSA, proofs and transfers on local EVM; same-process engine reconstruction plus lock/unlock. Separate-process restart is tested in integration."
+}

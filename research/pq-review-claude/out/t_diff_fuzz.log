@@ -1,0 +1,6 @@
+verifier runtime state/call-related opcodes: {'GAS': 5, 'STATICCALL': 5}
+  ctx255 evm True python True
+  ctx256 evm False python False
+  empty-ctx evm True python True
+  genuine evm True python True
+differential cases: 154 agree, 0 disagree; mutated inputs accepted: 0

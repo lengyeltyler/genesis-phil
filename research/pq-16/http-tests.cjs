@@ -1,0 +1,19 @@
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),http=require('node:http'),net=require('node:net'),crypto=require('node:crypto'),assert=require('node:assert/strict'),{fork}=require('node:child_process'),D=require('../pq-13/storage.cjs');
+async function run(target,expectCrash){
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'phil-pq15-http-')),dir=path.join(root,'session');fs.mkdirSync(dir,{mode:0o700});D.atomic(path.join(dir,'metadata.json'),{});const chainFile=path.join(root,'chain.json');D.atomic(chainFile,{schema:'Phil.PQ13.Chain.v1',port:1,token:crypto.randomBytes(32).toString('hex')});
+ const child=fork(path.join(__dirname,'http-fixture.cjs'),[target,dir,chainFile],{stdio:['ignore','ignore','pipe','ipc']});let errors='';child.stderr.on('data',b=>errors+=b);let connection;
+ const exit=new Promise(resolve=>child.once('exit',(code,signal)=>resolve({code,signal})));
+ try{
+  const ready=await Promise.race([new Promise(resolve=>child.once('message',resolve)),exit.then(()=>{throw new Error('fixture failed '+errors);})]);connection=D.read(ready.file);
+  function send(auth,body={action:'info',sessionId:connection.sessionId}){return new Promise((resolve,reject)=>{const req=http.request({host:'127.0.0.1',port:connection.port,path:'/v1',method:'POST',headers:{authorization:auth}},res=>{let text='';res.on('data',b=>text+=b);res.on('end',()=>resolve({status:res.statusCode,body:text}));});req.on('error',reject);req.setTimeout(5000,()=>req.destroy(new Error('request timeout')));req.end(JSON.stringify(body));});}
+  let result,error;try{result=await new Promise((resolve,reject)=>{let text='';const socket=net.connect(connection.port,'127.0.0.1',()=>socket.write(Buffer.from('POST /v1 HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer '+'é'.repeat(64)+'\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}','latin1')));socket.on('data',b=>text+=b);socket.on('error',reject);socket.on('end',()=>resolve({status:Number(text.split(' ')[1])}));socket.setTimeout(5000,()=>socket.destroy(new Error('raw request timeout')));});}catch(e){error=e.code||e.message;}
+  if(expectCrash&&result?.status)throw new Error('unexpected HTTP response '+result.status);
+  if(expectCrash){const ended=await exit;assert.notEqual(ended.code,0);assert(errors.includes('same byte length')||errors.includes('ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH'));assert(fs.existsSync(path.join(dir,'service.lock')));return {reproduced:true,exitCode:ended.code,error:'ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH',leftServiceLock:true};}
+  assert.equal(result.status,403);assert.equal(child.exitCode,null);
+  for(const bad of ['', 'Bearer '+'x'.repeat(64),'Bearer '+'é'.repeat(10)])assert.equal((await send(bad)).status,403);
+  assert.equal((await send('Bearer '+connection.token)).status,200);
+  assert.equal((await send('Bearer '+connection.token,{action:'stop',sessionId:connection.sessionId,approval:'STOP '+connection.sessionId})).status,200);await exit;
+  return {unicodeCredentialRejected:true,malformedCredentialsRejected:true,serviceSurvived:true,validCredentialAccepted:true,cleanStop:true};
+ }finally{if(child.exitCode===null&&child.signalCode===null){child.kill();await exit;}fs.rmSync(root,{recursive:true,force:true});}
+}
+(async()=>{const old=await run(path.resolve(__dirname,'../pq-14/server.cjs'),true);console.log(JSON.stringify({old},null,2));fs.writeFileSync(path.join(__dirname,'results/http-before.json'),JSON.stringify({scope:'Actual PQ-14 HTTP routing, stubbed wallet workflow; availability test only.',old},null,2)+'\n');if(process.argv.includes('--before-only'))return;const fixed=await run(path.resolve(__dirname,'server.cjs'),false);fs.writeFileSync(path.join(__dirname,'results/http-after.json'),JSON.stringify({fixed},null,2)+'\n');console.log(JSON.stringify({fixed},null,2));})().catch(e=>{console.error(e);process.exitCode=1;});

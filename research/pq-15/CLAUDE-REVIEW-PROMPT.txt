@@ -1,0 +1,29 @@
+Please perform an adversarial review of the combined Phil post-quantum wallet research prototype, including PQ-05 through PQ-15. This is a review request, not authorization to deploy, publish, push, use real funds, import keys, or alter the implementation.
+
+Local repository:
+/Users/tylershome/Documents/Codex/2026-12-03/referenced-chatgpt-conversation-this-is-an/work/phil-pq-study
+
+Start with research/pq-15/REVIEW-FINDINGS.md and research/ROADMAP.md. The cumulative packet is outputs/Phil-PQ15-Research-Packet.zip in the parent workspace (two directories above the repository). It includes a SHA-256 manifest. Review the actual files, not only summaries. Prior review attribution is in research/pq-review-claude/REVIEW.md; that old review covers PQ-01–PQ-03 and is not approval of later work.
+
+Current entry point: research/pq-15/server.cjs. It uses PQ-13 coordinator/vault/chain components, PQ-14 recovery, PQ-11 transaction journaling, PQ-09 signers/reviewer/revocation, PQ-06 transfer/control contracts and the PQ-05 SLH-DSA verifier. Earlier server entry points retain a reproduced local unauthenticated crash for evidence; do not launch them outside the isolated reproducer.
+
+Architecture: FIPS 205 SLH-DSA-SHA2-128s pure mode, exact canonical ABI digest/context binding, two distinct keys out of three, separate control/spending nonces, bounded request windows, delayed key changes with possession proofs, frozen transfers during pending change, ETH and one pinned lab token, spending revocation. Direct EVM verification remains the research baseline. There is no production readiness or private-transfer claim.
+
+Please independently challenge:
+1. Signed intent binding across contract, proof reviewer, encrypted signer, saved coordinator operation, raw relay transaction and receipt event. Include nonce/config/epoch changes, stale requests, wrong chain/account, replay, malformed signatures and asset/fee failure semantics.
+2. Crash boundaries across signer state/witness, coordinator vault and transaction journal. Test orphaned or missing journals, old but authentic vaults, conflicting signatures, password mistakes and restart after uncertain submission. Identify which failures preserve safety versus merely stop progress.
+3. Recovery authorization: lock ownership, PID reuse, guard coordination, symlinks/permissions, time-of-check races, quarantine interruption, modified plans and evidence preservation. Distinguish cooperative same-user processes from a hostile local user/session.
+4. Server request handling and the F15-01 fix. Attempt malformed encodings and unauthorized requests. The HTTP reproducer stubs the workflow; do not treat it as a cryptographic test.
+5. Two-of-three compromise and freeze/liveness limits; same-host signer concentration; checkpoint/RPC trust; gas upper-bound uncertainty; no silent authority weakening through fallback or recovery.
+6. The leanPCS/EIP-8288 roadmap: keep signature security and privacy distinct. Do not claim draft protocol activation, formal-verification completeness, compatibility or production readiness without pinned evidence. Source-check any new protocol claims you introduce.
+
+Reproduction uses installed pinned dependencies. From repository root:
+node research/pq-15/http-tests.cjs
+node research/pq-15/integration.cjs
+node research/pq-13/storage-tests.cjs
+node research/pq-14/guard-tests.cjs
+Earlier crypto runners generally require cwd research/pq-01. Read their READMEs before executing. If the environment differs (e.g. Linux versus macOS native EDR), state the limitation and distinguish an independent reproduction from reading recorded results. Do not silently substitute unsupported tooling or install dependencies without explaining why.
+
+Use only disposable fixtures created by the runners or your own tests. Do not read user session directories, OS temporary signer stores belonging to other sessions, passwords, private keys, seed phrases, credentials or connection files. Do not dump environment variables. New review artifacts may go only into a new research/pq-review-claude-02 directory; preserve existing source/evidence.
+
+Deliver REVIEW.md with exact reviewed source hashes, severity-ranked findings, file/line references, prerequisites, executable reproductions where possible, observed impact, suggested minimal fixes and remaining blockers. Label every claim as executed, statically reviewed or unverified. Include disagreement with the current design where warranted. Do not certify the wallet safe or call this a professional audit. Finish with a concise handoff for Codex identifying fixes that require retesting.

@@ -1,0 +1,14 @@
+# Reinstall dependencies from the package lockfiles; do not publish local copies.
+**/node_modules/
+**/cache/
+**/artifacts/
+**/.tmp/
+**/__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+# Local session material belongs in temporary/rehearsal storage, never Git.
+**/keys.json
+**/fixture-control.json
+**/sessions/

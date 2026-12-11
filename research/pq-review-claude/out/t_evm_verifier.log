@@ -1,0 +1,10 @@
+NIST pure vectors on compiled SLH128sVectorStudy: 14/14 (2s)
+genuine baseline     accepted=True receipt_gas=1694192 recorded=1694192 diff=+0
+synthetic 525 steps  accepted=False receipt_gas=2593644 recorded=2593644 diff=+0
+five synthetic       receipt_gas=12889344 recorded=12889344 diff=+0
+fixture 0 scratch accepts True
+fixture 1 scratch accepts True
+fixture 2 scratch accepts True
+fixture 3 scratch accepts True
+fixture 4 scratch accepts True
+fixture 5 scratch accepts True

@@ -1,0 +1,96 @@
+{
+  "rejection_checks": 25,
+  "mock_flows": [
+    {
+      "label": "ETH success with fixed relay fee",
+      "success": true,
+      "gas": 96475
+    },
+    {
+      "label": "ERC20 exact true return",
+      "success": true,
+      "gas": 103967
+    },
+    {
+      "label": "ERC20 writes then false",
+      "success": false,
+      "gas": 77713
+    },
+    {
+      "label": "ERC20 writes then revert",
+      "success": false,
+      "gas": 77720
+    },
+    {
+      "label": "ERC20 no return",
+      "success": false,
+      "gas": 77684
+    },
+    {
+      "label": "ERC20 oversized return",
+      "success": false,
+      "gas": 91566
+    },
+    {
+      "label": "ERC20 out of gas",
+      "success": false,
+      "gas": 264090
+    },
+    {
+      "label": "ETH receiver rejects",
+      "success": false,
+      "gas": 73725
+    },
+    {
+      "label": "ETH receiver exhausts gas",
+      "success": false,
+      "gas": 272261
+    },
+    {
+      "label": "ETH ignores oversized return data",
+      "success": true,
+      "gas": 96084
+    },
+    {
+      "label": "insufficient ETH produces consumed failure",
+      "success": false,
+      "gas": 71947
+    },
+    {
+      "label": "token cannot reenter authorized control",
+      "success": true,
+      "gas": 127786
+    },
+    {
+      "label": "fee recipient cannot reenter authorized control",
+      "success": true,
+      "gas": 122685
+    },
+    {
+      "label": "zero-fee transfer",
+      "success": true,
+      "gas": 71542
+    },
+    {
+      "label": "maximum signed asset gas, fresh ETH recipient",
+      "success": true,
+      "gas": 104171
+    },
+    {
+      "label": "new epoch keys can spend",
+      "success": true,
+      "gas": 79440
+    }
+  ],
+  "real_transfers": [
+    {
+      "asset": "0x0000000000000000000000000000000000000000",
+      "gas": 3282502
+    },
+    {
+      "asset": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+      "gas": 3387713
+    }
+  ],
+  "runtime_bytes": 9702
+}

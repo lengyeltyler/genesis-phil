@@ -1,0 +1,21 @@
+{
+  "passed": 13,
+  "checks": [
+    "registration exclusively binds source path, store path and identity",
+    "unregistered source is refused without automatic registration",
+    "same-store registration cannot rewrite existing marker",
+    "second store for same source cannot register or validate",
+    "copied store identity at another path is refused",
+    "copied registered source at another path is refused",
+    "held source recovery.guard prevents registration",
+    "held source service.lock prevents registration",
+    "held plan-store lease prevents registration",
+    "torn marker is preserved and blocks checking and registration",
+    "symlinked marker is refused without modifying target",
+    "wrong source metadata cannot be registered",
+    "source/store session mismatch cannot be registered"
+  ],
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "scope": "Disposable public metadata; registration and fail-closed authority checks. No real source marker, keys, network, power loss or reboot."
+}

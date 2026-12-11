@@ -1,0 +1,10 @@
+{
+  "checks": [
+    "recovery guard excludes service startup",
+    "existing recovery guard preserved on refusal",
+    "live service lock is preserved without vault inspection",
+    "second service lease refused",
+    "own service lease can be released cleanly",
+    "nonprivate session directory refused"
+  ]
+}

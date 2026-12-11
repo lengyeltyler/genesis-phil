@@ -1,0 +1,43 @@
+PHIL — LOCAL LAB TRANSFER REVIEW
+Proofs checked against a separately trusted checkpoint; not a mainnet finality check.
+Network: local lab (31337)
+Account: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0
+Checkpoint: 5 / 0x4ce913016451357ddad5960739837d8574a21620b08e1f63a3fa81e066722335
+State root: 0x0d58d174e61c3b4d3e3433e48f864afe78a9cad57a7755838e52c8f250e19968
+Checkpoint time (Unix seconds): 1796735012
+Action: transfer ETH
+Asset address: 0x0000000000000000000000000000000000000000
+Recipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8
+Amount (raw wei): 1000
+Amount (ETH): 0.000000000000001
+Relay fee (wei): 10
+Fee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc
+Signed call gas: asset 200000, fee 50000
+Epoch: 0; spending nonce: 0; control nonce: 0
+Acceptance window (Unix seconds, inclusive): 1796735011 to 1796735612
+Pending control change: none
+Profile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2
+Verifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512
+Verifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c
+Account codehash: 0xf798532f283bbc617b634aad553a41ea684608c5d665d6c40721513fe9f1386d
+Token codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63
+Enrolled key 0: 0xe049cecb7bab93e1a837358494857dd0cb1b4c3219d8698a3ac3c2449ff1125a
+Enrolled key 1: 0x313d660e2481d02ae49ffffafc47bed6594d97c69e18332e89865b46866f69db
+Enrolled key 2: 0xd4b2508db510a740537a2ea785d0e6922806ec3f2a844ca8ab26a7e0a6f82fcb
+Proven balances: 10000000000000000000 wei; 1000000 raw token units
+Signing context: Phil.PQ.Transfer.v1
+Digest: 0x74cea9d4ea7e52d62f0baa6569c268842962764122a5889bcb7fb238c5ce4feb
+Asset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.
+Control nonce invalidation does not revoke this spending request.
+Review approval is NOT a signature or a submitted transaction.
+
+To record this review, type APPROVE followed by the full digest:
+{
+  "schema": "Phil.PQ07.LocalReviewReceipt.v1",
+  "digest": "0x74cea9d4ea7e52d62f0baa6569c268842962764122a5889bcb7fb238c5ce4feb",
+  "context": "Phil.PQ.Transfer.v1",
+  "account": "0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0",
+  "checkpointHash": "0x4ce913016451357ddad5960739837d8574a21620b08e1f63a3fa81e066722335",
+  "approvedAt": 1796735015,
+  "status": "reviewed, not signed or submitted"
+}

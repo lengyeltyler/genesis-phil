@@ -1,0 +1,377 @@
+{
+  "date": "2026-12-07",
+  "scope": "no-assets research, local Osaka; Cancun bytecode",
+  "node": "v22.14.0",
+  "solc": "0.8.28+commit.7893614a.Emscripten.clang",
+  "hardhat": "2.30.0",
+  "source_hashes": {
+    "ControlV5Study.sol": "0x483771a977a523cf7465c5056fbdf9fc485729e4254f8e5e6bf0ac8f004d801c",
+    "SLH128sV5Study.sol": "0xf51bc09fd89cd9295b7912d30da8544509a85e6d1406b78039b4b993c652d78f",
+    "ControlStudy.sol": "0xf1ddde85e1b111e3c0442b919f2e8450ac36aca7e8cd2f5062ca3f019c3b8e3c",
+    "SLH128sScratchStudy.sol": "0x23380792766f0e8d66eb005583192756f5b89867eb322350036f268636941060"
+  },
+  "baseline": [
+    {
+      "case": "R1",
+      "version": 1,
+      "attacker_quorum_can_activate": true
+    },
+    {
+      "case": "R1",
+      "version": 2,
+      "attacker_quorum_can_activate": true
+    },
+    {
+      "case": "R3",
+      "accepted_after_five_years": true
+    },
+    {
+      "case": "R4",
+      "codeless_deployment_succeeded": true,
+      "pinned_hash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "case": "R5",
+      "trigger": "hardhat_setCode laboratory mutation",
+      "unchanged_fail_closed": true
+    }
+  ],
+  "fixes": [
+    {
+      "case": "F2",
+      "max_window_seconds": 3600,
+      "exact_width_accepted": true,
+      "invalidation_without_pending_does_not_freeze": true,
+      "pending_invalidation_preserves_id_configuration_deadline": true
+    },
+    {
+      "case": "F3",
+      "checks": [
+        "no code",
+        "EOA",
+        "wrong expected hash"
+      ],
+      "limitation": "expected hash is an explicit deployer input, not certification or an approved-profile registry"
+    }
+  ],
+  "races": [
+    {
+      "version": 1,
+      "replacements": 20,
+      "elapsed_seconds": 3454821,
+      "activations": 0,
+      "continuously_frozen_during_replacements": true,
+      "cancel_clears_freeze": true,
+      "authority_policy": "unchanged; quorum compromise remains outside protection"
+    },
+    {
+      "version": 2,
+      "replacements": 20,
+      "elapsed_seconds": 3454821,
+      "activations": 0,
+      "continuously_frozen_during_replacements": true,
+      "cancel_clears_freeze": true,
+      "authority_policy": "unchanged; quorum compromise remains outside protection"
+    }
+  ],
+  "real_crypto": {
+    "fixture_comparisons": 18,
+    "nonce_invalidation_gas": 3527516,
+    "proposal_gas": 8539773,
+    "finalization_gas": 132842,
+    "missing_slot": 0,
+    "authorizers": [
+      1,
+      2
+    ]
+  },
+  "checks": [
+    {
+      "label": "R1 duplicate single key v1",
+      "reason": "quorum"
+    },
+    {
+      "label": "R1 one honest key plus forgery v1",
+      "reason": "signature"
+    },
+    {
+      "label": "R1 duplicate single key v2",
+      "reason": "quorum"
+    },
+    {
+      "label": "R1 one honest key plus forgery v2",
+      "reason": "signature"
+    },
+    {
+      "label": "R2 replaced ID v1 round 0",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 1",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 2",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 3",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 4",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 5",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 6",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 7",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 8",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 9",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 10",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 11",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 12",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 13",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 14",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 15",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 16",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 17",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 18",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v1 round 19",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 0",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 1",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 2",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 3",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 4",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 5",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 6",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 7",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 8",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 9",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 10",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 11",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 12",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 13",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 14",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 15",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 16",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 17",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 18",
+      "reason": "pending"
+    },
+    {
+      "label": "R2 replaced ID v2 round 19",
+      "reason": "pending"
+    },
+    {
+      "label": "F2 unbounded window rejected",
+      "reason": "window too wide"
+    },
+    {
+      "label": "F2 3601 seconds rejected",
+      "reason": "window too wide"
+    },
+    {
+      "label": "F2 reversed window",
+      "reason": "window"
+    },
+    {
+      "label": "F2 not yet valid",
+      "reason": "window"
+    },
+    {
+      "label": "F2 invalidation needs distinct quorum",
+      "reason": "quorum"
+    },
+    {
+      "label": "F2 withheld bundle revoked without freeze",
+      "reason": "sequence"
+    },
+    {
+      "label": "F2 invalidation replay",
+      "reason": "sequence"
+    },
+    {
+      "label": "F2 cancel signatures cannot invalidate",
+      "reason": "signature"
+    },
+    {
+      "label": "F2 stale pending cancel revoked",
+      "reason": "sequence"
+    },
+    {
+      "label": "one second early",
+      "reason": "delay"
+    },
+    {
+      "label": "finalize exact configuration coverage",
+      "reason": "configuration"
+    },
+    {
+      "label": "R4 absent verifier action fails",
+      "reason": "require(false)"
+    },
+    {
+      "label": "R4 late deployment cannot repair pin",
+      "reason": "codehash"
+    },
+    {
+      "label": "F3 absent verifier rejected",
+      "reason": "verifier absent"
+    },
+    {
+      "label": "F3 EOA rejected",
+      "reason": "verifier absent"
+    },
+    {
+      "label": "F3 mismatched expected hash rejected",
+      "reason": "verifier hash"
+    },
+    {
+      "label": "R5 changed code blocks cancel",
+      "reason": "codehash"
+    },
+    {
+      "label": "R5 changed code blocks finalize",
+      "reason": "codehash"
+    },
+    {
+      "label": "real SLH revoked bundle",
+      "reason": "sequence"
+    },
+    {
+      "label": "v1 approvals rejected by v2",
+      "reason": "signature"
+    },
+    {
+      "label": "real signature length 7855",
+      "reason": "signature"
+    },
+    {
+      "label": "real signature length 7857",
+      "reason": "signature"
+    }
+  ],
+  "opcode_gate": {
+    "runtime_codehash": "0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c",
+    "runtime_bytes": 2561,
+    "executable_bytes": 2508,
+    "staticcall_sites": 5,
+    "forbidden_opcodes_absent": [
+      "BALANCE",
+      "EXTCODESIZE",
+      "EXTCODECOPY",
+      "EXTCODEHASH",
+      "SLOAD",
+      "SSTORE",
+      "TLOAD",
+      "TSTORE",
+      "CREATE",
+      "CALL",
+      "CALLCODE",
+      "DELEGATECALL",
+      "CREATE2",
+      "SELFDESTRUCT"
+    ],
+    "limitation": "opcode presence alone does not prove STATICCALL target or functional correctness; source uses only SHA-256 precompile 0x02"
+  }
+}

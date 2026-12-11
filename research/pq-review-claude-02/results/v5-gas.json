@@ -1,0 +1,17 @@
+{
+ "samples": 10,
+ "steps_range": [
+  1800,
+  1950
+ ],
+ "fit": {
+  "intercept": 470031,
+  "per_step": 588.5,
+  "max_residual": 435
+ },
+ "observed_max_exec_gas": 1617611,
+ "extrapolated_worst_exec_gas_3570_steps": 2570985,
+ "staticcall_budget": 3000000,
+ "headroom_at_worst": 429015,
+ "note": "top-level execution gas (intrinsic removed); callee cost inside staticcall is comparable; estimate only"
+}

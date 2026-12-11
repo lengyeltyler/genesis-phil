@@ -1,0 +1,142 @@
+{
+  "baseline": "../pq-review-claude-05/pq18-reviewed.sha256",
+  "comparison": [
+    {
+      "file": "EVIDENCE-BOUNDARY-REVIEW.md",
+      "claudeReviewedSha256": "69f0efbe67b027250848a01c702698c50cbd9869c3611dd000076279a1b8e985",
+      "currentSha256": "69f0efbe67b027250848a01c702698c50cbd9869c3611dd000076279a1b8e985",
+      "changed": false
+    },
+    {
+      "file": "PLAN-LOCK-RECOVERY.md",
+      "claudeReviewedSha256": "110eb559c7e52493a4b893e2b293f4006f6de443155f9b0d30844f65bdb426d7",
+      "currentSha256": "110eb559c7e52493a4b893e2b293f4006f6de443155f9b0d30844f65bdb426d7",
+      "changed": false
+    },
+    {
+      "file": "PLAN-STORE.md",
+      "claudeReviewedSha256": "9e3ec6b756cc0d784c9585773d0728c7c9c68282f09bf9a6a9ac8340226e2bcc",
+      "currentSha256": "2eacad0e834fc40013a2015a4f93a980ca13c9307ea2a1b024bb34df02f434e1",
+      "changed": true
+    },
+    {
+      "file": "README.md",
+      "claudeReviewedSha256": "726c2664dc947976251381941c84efa66fb8943f76b87b533f8156465d1aecb5",
+      "currentSha256": "402c8a8c3e471569fe52ab2b53057687547fad22d34e99d224cdd8a4eb803bab",
+      "changed": true
+    },
+    {
+      "file": "REORG-DESIGN.md",
+      "claudeReviewedSha256": "158d3085ac3100569ba76886c51249571e130acbe6d76d6ca373765285985acb",
+      "currentSha256": "d9fece7966f1fd8521600730202ada91b199c74013179a9977239bd64f361fb0",
+      "changed": true
+    },
+    {
+      "file": "coordinator-evidence.cjs",
+      "claudeReviewedSha256": "e349de3d248654f9031137ffc98d74d47cf7f68430a325455b88c0d0be46a7a3",
+      "currentSha256": "e349de3d248654f9031137ffc98d74d47cf7f68430a325455b88c0d0be46a7a3",
+      "changed": false
+    },
+    {
+      "file": "decision.cjs",
+      "claudeReviewedSha256": "fd3887d07ee6529ced90ec63f0601afc101838deb35f20e17152a025923e3a28",
+      "currentSha256": "fd3887d07ee6529ced90ec63f0601afc101838deb35f20e17152a025923e3a28",
+      "changed": false
+    },
+    {
+      "file": "evidence-encoding.cjs",
+      "claudeReviewedSha256": "f00d58e191d58f9423688f173eeda71766a056818ed86d94ec81d0b1ab039d1d",
+      "currentSha256": "f00d58e191d58f9423688f173eeda71766a056818ed86d94ec81d0b1ab039d1d",
+      "changed": false
+    },
+    {
+      "file": "evidence-files.cjs",
+      "claudeReviewedSha256": "31289f0eb68a42907d675eca817d1bf26b79a9615c74184de6a145dc48ad0642",
+      "currentSha256": "31289f0eb68a42907d675eca817d1bf26b79a9615c74184de6a145dc48ad0642",
+      "changed": false
+    },
+    {
+      "file": "evidence-tests.cjs",
+      "claudeReviewedSha256": "456dbfafa931db98e40bf9c282f6738cdc99f573a03fe7bcfd4bab172779cd82",
+      "currentSha256": "456dbfafa931db98e40bf9c282f6738cdc99f573a03fe7bcfd4bab172779cd82",
+      "changed": false
+    },
+    {
+      "file": "fixtures.cjs",
+      "claudeReviewedSha256": "afbc06401025d7c556a41abe0c27fdaa48bd28e60c0ab2f9af01b745cbe05393",
+      "currentSha256": "afbc06401025d7c556a41abe0c27fdaa48bd28e60c0ab2f9af01b745cbe05393",
+      "changed": false
+    },
+    {
+      "file": "journal-check.cjs",
+      "claudeReviewedSha256": "6f484bef5d4c2afd63927d9ca22f7948846c5fcb001a9905f324ee6651bee16d",
+      "currentSha256": "6f484bef5d4c2afd63927d9ca22f7948846c5fcb001a9905f324ee6651bee16d",
+      "changed": false
+    },
+    {
+      "file": "observe.cjs",
+      "claudeReviewedSha256": "de8329d3981e07f8c35a8c54078249054439696033ebd19b53e3afd92fd98c40",
+      "currentSha256": "de8329d3981e07f8c35a8c54078249054439696033ebd19b53e3afd92fd98c40",
+      "changed": false
+    },
+    {
+      "file": "plan-crash-tests.cjs",
+      "claudeReviewedSha256": "55e803142dee52d1b67c750896cb129f6f95924f97ca6b8dff511c1df83cd40c",
+      "currentSha256": "731268694b6e45a6f92cf0420ce110726695b35f94e9135ca5b260f1141fd319",
+      "changed": true
+    },
+    {
+      "file": "plan-crash-worker.cjs",
+      "claudeReviewedSha256": "335b31f5aea6577b74c3935075a85ddc24d5f76ea9543b3b3932ce1be821be04",
+      "currentSha256": "0ef3ba381478a87a26841f8cdd6dbd8476284447c702bf3efb2f69e69f921b15",
+      "changed": true
+    },
+    {
+      "file": "plan-lock-recovery.cjs",
+      "claudeReviewedSha256": "872d726f4bf4bb7ae531333999580924b86eaf97c2ee1c8de5321e362d3a70cb",
+      "currentSha256": "4959ef342f6f247af9d548cc26778480dd1fc770a7c29ad11cb846c1505f12e2",
+      "changed": true
+    },
+    {
+      "file": "plan-store.cjs",
+      "claudeReviewedSha256": "9ce1f8ec2c455ed6f0a07ca2f9eee88dc4fb5733146110eca9e09f866155ebc2",
+      "currentSha256": "e6d537c5aa4e48748a76870b823b649f7805bbdbf4f92b142d9bb655439c322a",
+      "changed": true
+    },
+    {
+      "file": "plan-tests.cjs",
+      "claudeReviewedSha256": "e7e96f8b7cd6c7195ab2d96a6b6352362d515e743f756f1c10790dea0ebdd9e2",
+      "currentSha256": "ca0dbaaf0e91b3cdd01c953fd6de51ea696ff73ff7e4a61802ec270ee08fa4b7",
+      "changed": true
+    },
+    {
+      "file": "proofs.cjs",
+      "claudeReviewedSha256": "bfb2ea336cb876978dc55995a4245d26cc873c07eb294fdb7497542af9abd2b1",
+      "currentSha256": "bfb2ea336cb876978dc55995a4245d26cc873c07eb294fdb7497542af9abd2b1",
+      "changed": false
+    },
+    {
+      "file": "signer-codec.cjs",
+      "claudeReviewedSha256": "6f62a5db2194c1d9c7a983f5bf28b429d7dc80f47d712dc2c0219838babce5bb",
+      "currentSha256": "6f62a5db2194c1d9c7a983f5bf28b429d7dc80f47d712dc2c0219838babce5bb",
+      "changed": false
+    },
+    {
+      "file": "signer-intent.cjs",
+      "claudeReviewedSha256": "8eb6e449b5b043d14dbd75e9b09a906e4b933d5c8474d8977bbc594a1edd332e",
+      "currentSha256": "8eb6e449b5b043d14dbd75e9b09a906e4b933d5c8474d8977bbc594a1edd332e",
+      "changed": false
+    },
+    {
+      "file": "tests.cjs",
+      "claudeReviewedSha256": "a5ff8de4c86ced9f753a5b31ec60c2d3b8d4d6dd4d71cd5fb32314363d0beaf1",
+      "currentSha256": "a5ff8de4c86ced9f753a5b31ec60c2d3b8d4d6dd4d71cd5fb32314363d0beaf1",
+      "changed": false
+    }
+  ],
+  "newDocuments": [
+    "PLAN-ASSEMBLER-DESIGN.md",
+    "REVIEW05-RESPONSE.md"
+  ],
+  "scope": "F2 bounded retained attempt evidence; F1 design only; execution disconnected"
+}

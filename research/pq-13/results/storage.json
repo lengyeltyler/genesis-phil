@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "authenticated vault round-trip",
+    "plaintext absent from encoded vault",
+    "modified ciphertext rejected",
+    "modified tag rejected",
+    "modified iv rejected",
+    "modified salt rejected",
+    "wrong password rejected",
+    "private atomic file can be reopened",
+    "broad file permissions rejected"
+  ]
+}

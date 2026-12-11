@@ -1,0 +1,101 @@
+{
+  "rejection_checks": 66,
+  "baseline": [
+    {
+      "case": "R1",
+      "version": 1,
+      "attacker_quorum_can_activate": true
+    },
+    {
+      "case": "R1",
+      "version": 2,
+      "attacker_quorum_can_activate": true
+    },
+    {
+      "case": "R3",
+      "accepted_after_five_years": true
+    },
+    {
+      "case": "R4",
+      "codeless_deployment_succeeded": true,
+      "pinned_hash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "case": "R5",
+      "trigger": "hardhat_setCode laboratory mutation",
+      "unchanged_fail_closed": true
+    }
+  ],
+  "fixes": [
+    {
+      "case": "F2",
+      "max_window_seconds": 3600,
+      "exact_width_accepted": true,
+      "invalidation_without_pending_does_not_freeze": true,
+      "pending_invalidation_preserves_id_configuration_deadline": true
+    },
+    {
+      "case": "F3",
+      "checks": [
+        "no code",
+        "EOA",
+        "wrong expected hash"
+      ],
+      "limitation": "expected hash is an explicit deployer input, not certification or an approved-profile registry"
+    }
+  ],
+  "races": [
+    {
+      "version": 1,
+      "replacements": 20,
+      "elapsed_seconds": 3454821,
+      "activations": 0,
+      "continuously_frozen_during_replacements": true,
+      "cancel_clears_freeze": true,
+      "authority_policy": "unchanged; quorum compromise remains outside protection"
+    },
+    {
+      "version": 2,
+      "replacements": 20,
+      "elapsed_seconds": 3454821,
+      "activations": 0,
+      "continuously_frozen_during_replacements": true,
+      "cancel_clears_freeze": true,
+      "authority_policy": "unchanged; quorum compromise remains outside protection"
+    }
+  ],
+  "real_crypto": {
+    "fixture_comparisons": 18,
+    "nonce_invalidation_gas": 3527516,
+    "proposal_gas": 8539773,
+    "finalization_gas": 132842,
+    "missing_slot": 0,
+    "authorizers": [
+      1,
+      2
+    ]
+  },
+  "opcode_gate": {
+    "runtime_codehash": "0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c",
+    "runtime_bytes": 2561,
+    "executable_bytes": 2508,
+    "staticcall_sites": 5,
+    "forbidden_opcodes_absent": [
+      "BALANCE",
+      "EXTCODESIZE",
+      "EXTCODECOPY",
+      "EXTCODEHASH",
+      "SLOAD",
+      "SSTORE",
+      "TLOAD",
+      "TSTORE",
+      "CREATE",
+      "CALL",
+      "CALLCODE",
+      "DELEGATECALL",
+      "CREATE2",
+      "SELFDESTRUCT"
+    ],
+    "limitation": "opcode presence alone does not prove STATICCALL target or functional correctness; source uses only SHA-256 precompile 0x02"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "oversize write refuses before replacing readable key record",
+    "authenticated orphan operation survives older index and advances it on save",
+    "oversize operation preserves its preceding record",
+    "terminal record removes duplicated large fields",
+    "compacted history retains signer-slot labels across reload",
+    "operation updates never rewrite key-unlock material",
+    "missing last operation is detected by authenticated index",
+    "corrupted history does not make key material unreadable"
+  ]
+}

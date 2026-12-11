@@ -1,0 +1,9 @@
+{
+  "fixed": {
+    "unicodeCredentialRejected": true,
+    "malformedCredentialsRejected": true,
+    "serviceSurvived": true,
+    "validCredentialAccepted": true,
+    "cleanStop": true
+  }
+}

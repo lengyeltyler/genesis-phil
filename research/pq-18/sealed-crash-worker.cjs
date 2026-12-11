@@ -1,0 +1,3 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),S=require('./sealed-journal-store.cjs'),{fixture}=require('./sealed-fixtures.cjs');
+(async()=>{const [root,point]=process.argv.slice(2),f=await fixture(root);fs.writeFileSync(path.join(root,'fixture-control.json'),JSON.stringify(f.options),{mode:0o600});const s=S.open(f.options);f.source.include(1);const observation=await f.observation(s.read());S._test.hooks[point]=()=>process.exit(91);s.advance({trusted:f.trusted,observation});throw Error('exit hook did not run');})().catch(e=>{console.error(e.message);process.exitCode=1;});

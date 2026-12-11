@@ -1,0 +1,24 @@
+PHIL — LOCAL LAB SPENDING REVOCATION
+Account: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0
+Network: local lab (31337)
+Checkpoint: 5 / 0xe97599ee869fc344fee76ad15151249075b70c04af64de72bea3457d2502879c
+State root: 0x390bd650a23631e7b6a39e42f6b34029b0282a550f4c00303ca9896d4f5041d0
+Action: invalidate all transfers signed for the current spending nonce
+Epoch: 0
+Spending nonce: 0 -> 1
+Control nonce unchanged: 0
+Pending control change preserved: 0x0000000000000000000000000000000000000000000000000000000000000000
+Pending activation time preserved: 0
+Acceptance window (Unix seconds): 1796735842 to 1796736443
+No asset movement. No wallet-paid relay fee. Submitter pays network gas.
+Two distinct current keys are required. This does not cancel a key-change proposal.
+Revocation only takes effect when included on-chain. An earlier transfer can win the race.
+Profile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2
+Verifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512
+Verifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c
+Enrolled key 0: 0x7ab3c99ef9ab8f1ad32dd02cfcb9e65c2f104a5d9b66f248b85d10eebfac0f5c
+Enrolled key 1: 0xf5bfa88c4805649274ae150931888d52237ce14377d8b8d350232559a25a8f87
+Enrolled key 2: 0xa2a1a3b27a21054d99bf536a42a2f4313dc743ad3b5e5bd9923db050df4c5530
+Signing context: Phil.PQ.SpendRevoke.v1
+Digest: 0x792e5c747c49b304cc4c12d352bb911a9edd028db31aa67338795b61e0e6b3f3
+Review approval is NOT a signature or completed revocation.

@@ -1,0 +1,90 @@
+{
+  "golden_receipts": [
+    {
+      "name": "original",
+      "gas": 1694192,
+      "expected_gas": 1694192
+    },
+    {
+      "name": "synthetic",
+      "gas": 2593644,
+      "expected_gas": 2593644
+    },
+    {
+      "name": "five synthetic",
+      "gas": 12889344,
+      "expected_gas": 12889344
+    },
+    {
+      "name": "masked verifier",
+      "gas": 1739510,
+      "expected_gas": null
+    }
+  ],
+  "nist": [
+    {
+      "tcId": 253,
+      "expected": false
+    },
+    {
+      "tcId": 254,
+      "expected": false
+    },
+    {
+      "tcId": 255,
+      "expected": false
+    },
+    {
+      "tcId": 256,
+      "expected": false
+    },
+    {
+      "tcId": 257,
+      "expected": false
+    },
+    {
+      "tcId": 258,
+      "expected": true
+    },
+    {
+      "tcId": 259,
+      "expected": false
+    },
+    {
+      "tcId": 260,
+      "expected": false
+    },
+    {
+      "tcId": 261,
+      "expected": false
+    },
+    {
+      "tcId": 262,
+      "expected": false
+    },
+    {
+      "tcId": 263,
+      "expected": true
+    },
+    {
+      "tcId": 264,
+      "expected": false
+    },
+    {
+      "tcId": 265,
+      "expected": false
+    },
+    {
+      "tcId": 266,
+      "expected": false
+    }
+  ],
+  "differential_cases": 157,
+  "source_hashes": {
+    "SLH128sScratchStudy.sol": "0x23380792766f0e8d66eb005583192756f5b89867eb322350036f268636941060",
+    "SLH128sV5Study.sol": "0xf51bc09fd89cd9295b7912d30da8544509a85e6d1406b78039b4b993c652d78f",
+    "SLH128sStressStudy.sol": "0xe1e422c001ebab72123febc86e10bafb30cd6da7a7151c0b1543dc0a22954694",
+    "StressBatchStudy.sol": "0x8627bb391c09c08687660fd4908f4c1fff85a7a442bb214f4a3eabbbb899e647",
+    "VectorV5.sol": "0x34382cc0b29b0f483a21e7618d50b992bdf904775e1b520a02136bb93cd98bfc"
+  }
+}

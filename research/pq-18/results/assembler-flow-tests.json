@@ -1,0 +1,22 @@
+{
+  "passed": 14,
+  "checks": [
+    "stand-in ready flow derives action and records one no-execution attempt",
+    "fresh evidence fingerprint refuses old plan consumption",
+    "fresh signer revision refuses old plan consumption",
+    "fresh journal fingerprint refuses old plan consumption",
+    "fresh original transaction refuses old plan consumption",
+    "fresh head hash refuses old plan consumption",
+    "fresh signer checkpoint refuses old plan consumption",
+    "changed decision action refuses even with identical derived context",
+    "new blocked decision cannot consume a previously ready plan",
+    "expired retry window is re-evaluated at consumption",
+    "renewed assembler refuses plans issued by previous instance",
+    "direct generic-store ready plan is not assembler-issued authority",
+    "wrong confirmation preserves plan and correct confirmation remains usable",
+    "replacement through assembler preserves earlier full attempt"
+  ],
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "scope": "Test-only private module with replaced acquisition dependencies; synthetic clear pending state. Tests orchestration and real plan persistence, not real-world readiness or provider/evidence validation."
+}

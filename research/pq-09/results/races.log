@@ -1,0 +1,1 @@
+{"checks":13,"cases":["revocation first: no asset movement","transfer first: transfer remains final in local chain","revocation during freeze preserves pending ID, configuration, deadline, control nonce","authorized callback cannot revoke during transfer"]}

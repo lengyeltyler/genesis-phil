@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "node": "v22.14.0",
+  "platform": "darwin",
+  "architecture": "arm64",
+  "abi_vectors": 3,
+  "nist_valid": 2,
+  "nist_invalid": 12,
+  "private_keys_created": 0,
+  "network_operations": 0,
+  "physical_offline_status": "NOT established by this program; verify device/network state separately"
+}

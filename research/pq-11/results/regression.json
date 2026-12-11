@@ -1,0 +1,532 @@
+{
+  "schema": "Phil.PQ11.WorkflowRegression.v1",
+  "checks": [
+    "public snapshots cannot mutate signed intent",
+    "unsigned submission refused",
+    "wrong confirmation refused",
+    "partial quorum refused",
+    "duplicate signer refused",
+    "forged signer response rejected",
+    "ETH separate review sign submit confirm stages",
+    "duplicate submission refused",
+    "accepted transaction with lost reply reconciles by precomputed hash",
+    "receipt status one plus failed asset event is not success",
+    "outer revert is distinguished from committed asset failure",
+    "revocation confirmed by matching nonce event",
+    "disappearing receipt downgrades prior confirmation",
+    "stale operation rejected after nonce rollback"
+  ],
+  "transcript": [
+    {
+      "id": "1",
+      "kind": "transfer",
+      "state": "reviewed",
+      "request": {
+        "epoch": "0",
+        "nonce": "0",
+        "validAfter": "1796753105",
+        "validUntil": "1796753706",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x6e2c0483225fd643d0271508cd915ec64c8c57c155b81b8c5d36eb9022f3879a",
+      "signers": [],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 10 / 0x5f787ef2d7822c84ca2c2f74ba0572f5aabb40d8a5576b4b915700de98feb30d\nState root: 0x061151f1eaced459ecd5734eec42e6ada7ffc033a9cf9065b6ff63dfb05aa6d1\nCheckpoint time (Unix seconds): 1796753109\nAction: transfer ETH\nAsset address: 0x0000000000000000000000000000000000000000\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw wei): 1000\nAmount (ETH): 0.000000000000001\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 0; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753105 to 1796753706\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 10000000000000000000 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x6e2c0483225fd643d0271508cd915ec64c8c57c155b81b8c5d36eb9022f3879a\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "1",
+      "kind": "transfer",
+      "state": "submitted",
+      "request": {
+        "epoch": "0",
+        "nonce": "0",
+        "validAfter": "1796753105",
+        "validUntil": "1796753706",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x6e2c0483225fd643d0271508cd915ec64c8c57c155b81b8c5d36eb9022f3879a",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0x55832e3c31a6006eb333667ffa3d7e127e9950158f9b59895c6e69be93b86a05",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/1.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 13 / 0xc0a979ba0a3362f540c3527cad2ea401af731726c8436cc9fff850145573323c\nState root: 0x061151f1eaced459ecd5734eec42e6ada7ffc033a9cf9065b6ff63dfb05aa6d1\nCheckpoint time (Unix seconds): 1796753115\nAction: transfer ETH\nAsset address: 0x0000000000000000000000000000000000000000\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw wei): 1000\nAmount (ETH): 0.000000000000001\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 0; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753105 to 1796753706\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 10000000000000000000 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x6e2c0483225fd643d0271508cd915ec64c8c57c155b81b8c5d36eb9022f3879a\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "1",
+      "kind": "transfer",
+      "state": "confirmed_local",
+      "request": {
+        "epoch": "0",
+        "nonce": "0",
+        "validAfter": "1796753105",
+        "validUntil": "1796753706",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x6e2c0483225fd643d0271508cd915ec64c8c57c155b81b8c5d36eb9022f3879a",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0x55832e3c31a6006eb333667ffa3d7e127e9950158f9b59895c6e69be93b86a05",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/1.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 13 / 0xc0a979ba0a3362f540c3527cad2ea401af731726c8436cc9fff850145573323c\nState root: 0x061151f1eaced459ecd5734eec42e6ada7ffc033a9cf9065b6ff63dfb05aa6d1\nCheckpoint time (Unix seconds): 1796753115\nAction: transfer ETH\nAsset address: 0x0000000000000000000000000000000000000000\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw wei): 1000\nAmount (ETH): 0.000000000000001\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 0; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753105 to 1796753706\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 10000000000000000000 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x6e2c0483225fd643d0271508cd915ec64c8c57c155b81b8c5d36eb9022f3879a\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": "Observed local chain status; not Ethereum finality."
+    },
+    {
+      "id": "2",
+      "kind": "transfer",
+      "state": "reviewed",
+      "request": {
+        "epoch": "0",
+        "nonce": "1",
+        "validAfter": "1796753116",
+        "validUntil": "1796753717",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28",
+      "signers": [],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 16 / 0xa411d40e6958d2f6326a9b37b89c104b7c978d980eb7abb5b62b9d8f1ae68e4f\nState root: 0x88f7c2777f5619287d7ac0e1a43f44956f1b7ddd700484baa874f28c18ebf893\nCheckpoint time (Unix seconds): 1796753118\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 1; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753116 to 1796753717\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998990 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "2",
+      "kind": "transfer",
+      "state": "partially_signed",
+      "request": {
+        "epoch": "0",
+        "nonce": "1",
+        "validAfter": "1796753116",
+        "validUntil": "1796753717",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28",
+      "signers": [
+        0
+      ],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 17 / 0x4547a14da07b25a7f22de2b7e15783b027595defe38dfa57e6177b599289da1d\nState root: 0x88f7c2777f5619287d7ac0e1a43f44956f1b7ddd700484baa874f28c18ebf893\nCheckpoint time (Unix seconds): 1796753119\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 1; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753116 to 1796753717\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998990 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "2",
+      "kind": "transfer",
+      "state": "signed",
+      "request": {
+        "epoch": "0",
+        "nonce": "1",
+        "validAfter": "1796753116",
+        "validUntil": "1796753717",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 18 / 0x455b31b823b8dbf8dd00d57256f43d1a2543a6acb84a5d6e6b62c1225c32cdc2\nState root: 0x88f7c2777f5619287d7ac0e1a43f44956f1b7ddd700484baa874f28c18ebf893\nCheckpoint time (Unix seconds): 1796753121\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 1; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753116 to 1796753717\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998990 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "2",
+      "kind": "transfer",
+      "state": "submission_unknown",
+      "request": {
+        "epoch": "0",
+        "nonce": "1",
+        "validAfter": "1796753116",
+        "validUntil": "1796753717",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0xa00a7d8e63c96bfaa0d8794ae779f8079e9539b0bed2f630151578a4bdfed202",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/2.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 19 / 0xef00255460b9f8957df0b395e98773358b725e510970dfa183ddd5f30889c837\nState root: 0x88f7c2777f5619287d7ac0e1a43f44956f1b7ddd700484baa874f28c18ebf893\nCheckpoint time (Unix seconds): 1796753124\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 1; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753116 to 1796753717\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998990 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": "Submission uncertain; reconcile the known hash before any retry."
+    },
+    {
+      "id": "2",
+      "kind": "transfer",
+      "state": "confirmed_local",
+      "request": {
+        "epoch": "0",
+        "nonce": "1",
+        "validAfter": "1796753116",
+        "validUntil": "1796753717",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0xa00a7d8e63c96bfaa0d8794ae779f8079e9539b0bed2f630151578a4bdfed202",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/2.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 19 / 0xef00255460b9f8957df0b395e98773358b725e510970dfa183ddd5f30889c837\nState root: 0x88f7c2777f5619287d7ac0e1a43f44956f1b7ddd700484baa874f28c18ebf893\nCheckpoint time (Unix seconds): 1796753124\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 1; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753116 to 1796753717\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998990 wei; 1000000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x38179ebebffe1cade95333248cd583aa7bf5e0268f5862f459951f0d82a4ee28\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": "Observed local chain status; not Ethereum finality."
+    },
+    {
+      "id": "3",
+      "kind": "transfer",
+      "state": "reviewed",
+      "request": {
+        "epoch": "0",
+        "nonce": "2",
+        "validAfter": "1796753125",
+        "validUntil": "1796753726",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b",
+      "signers": [],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 22 / 0x2a92c13bef815a494249c60d5c805877aa1733d0f3f23b48ae382be5684cf02e\nState root: 0x03ed95ddc6251210488c584bc859da63e5bddd7c5aa4af94117eb7b34c41f281\nCheckpoint time (Unix seconds): 1796753127\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 2; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753125 to 1796753726\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998980 wei; 999000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "3",
+      "kind": "transfer",
+      "state": "partially_signed",
+      "request": {
+        "epoch": "0",
+        "nonce": "2",
+        "validAfter": "1796753125",
+        "validUntil": "1796753726",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b",
+      "signers": [
+        0
+      ],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 23 / 0xd5370f1e8ffef1c21b8cc24ad892f5534fdc84551b924ff2241190192ee83654\nState root: 0x03ed95ddc6251210488c584bc859da63e5bddd7c5aa4af94117eb7b34c41f281\nCheckpoint time (Unix seconds): 1796753128\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 2; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753125 to 1796753726\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998980 wei; 999000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "3",
+      "kind": "transfer",
+      "state": "signed",
+      "request": {
+        "epoch": "0",
+        "nonce": "2",
+        "validAfter": "1796753125",
+        "validUntil": "1796753726",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 24 / 0x350349f5b3d70f1b28bfbba89280bacea4c6cccea91041b263f1e049f608a779\nState root: 0x03ed95ddc6251210488c584bc859da63e5bddd7c5aa4af94117eb7b34c41f281\nCheckpoint time (Unix seconds): 1796753131\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 2; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753125 to 1796753726\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998980 wei; 999000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "3",
+      "kind": "transfer",
+      "state": "submitted",
+      "request": {
+        "epoch": "0",
+        "nonce": "2",
+        "validAfter": "1796753125",
+        "validUntil": "1796753726",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0x42f5c5198f6a7c77237d1e1551b452317c8ff36bd3c0f7a686758f7b9bc98688",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/3.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 25 / 0xc313e6fc3189759d6c0a4d4c6a50058f2508eb081ad71cc30be862e0fdcfbeb4\nState root: 0x03ed95ddc6251210488c584bc859da63e5bddd7c5aa4af94117eb7b34c41f281\nCheckpoint time (Unix seconds): 1796753134\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 2; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753125 to 1796753726\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998980 wei; 999000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": null
+    },
+    {
+      "id": "3",
+      "kind": "transfer",
+      "state": "confirmed_failed_local",
+      "request": {
+        "epoch": "0",
+        "nonce": "2",
+        "validAfter": "1796753125",
+        "validUntil": "1796753726",
+        "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0x42f5c5198f6a7c77237d1e1551b452317c8ff36bd3c0f7a686758f7b9bc98688",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/3.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 25 / 0xc313e6fc3189759d6c0a4d4c6a50058f2508eb081ad71cc30be862e0fdcfbeb4\nState root: 0x03ed95ddc6251210488c584bc859da63e5bddd7c5aa4af94117eb7b34c41f281\nCheckpoint time (Unix seconds): 1796753134\nAction: transfer pinned lab ERC-20\nAsset address: 0x5fbdb2315678afecb367f032d93f642f64180aa3\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw token units): 1000\nRelay fee (wei): 10\nFee beneficiary: 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 2; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753125 to 1796753726\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998980 wei; 999000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0x1984ff1d9e28c496b07aa579527503d2973bb23e59b5c553fa17adbf513fde0b\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": "Observed local chain status; not Ethereum finality."
+    },
+    {
+      "id": "4",
+      "kind": "transfer",
+      "state": "submission_unknown",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753138",
+        "validUntil": "1796753739",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0xaa9f716c31fcf8a75dd02017841a238966466fd3529d1944f7a59a40c9455f98",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0x6cb89eb87cdb8c0fe74485a7f0f3ee7cdafe0532ae6aabab49a2b95f2fef1ebf",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/4.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 33 / 0x06bf3ce18ded55a9c7856c6e8412115b57effd2b9f94f246ba6b96aa6743241c\nState root: 0x3c2ec2d7002918488bd8dfb515a88caec09b02b22ffb790a7361c0697fb5e15a\nCheckpoint time (Unix seconds): 1796753145\nAction: transfer ETH\nAsset address: 0x0000000000000000000000000000000000000000\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw wei): 1000\nAmount (ETH): 0.000000000000001\nRelay fee (wei): 10\nFee beneficiary: 0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 3; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753138 to 1796753739\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998980 wei; 999000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0xaa9f716c31fcf8a75dd02017841a238966466fd3529d1944f7a59a40c9455f98\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": "Submission uncertain; reconcile the known hash before any retry."
+    },
+    {
+      "id": "4",
+      "kind": "transfer",
+      "state": "reverted_local",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753138",
+        "validUntil": "1796753739",
+        "asset": "0x0000000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "amount": "1000",
+        "feeRecipient": "0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6",
+        "fee": "10",
+        "assetGas": "200000",
+        "feeGas": "50000"
+      },
+      "digest": "0xaa9f716c31fcf8a75dd02017841a238966466fd3529d1944f7a59a40c9455f98",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0x6cb89eb87cdb8c0fe74485a7f0f3ee7cdafe0532ae6aabab49a2b95f2fef1ebf",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/4.json",
+      "display": "PHIL — LOCAL LAB TRANSFER REVIEW\nProofs checked against a separately trusted checkpoint; not a mainnet finality check.\nNetwork: local lab (31337)\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nCheckpoint: 33 / 0x06bf3ce18ded55a9c7856c6e8412115b57effd2b9f94f246ba6b96aa6743241c\nState root: 0x3c2ec2d7002918488bd8dfb515a88caec09b02b22ffb790a7361c0697fb5e15a\nCheckpoint time (Unix seconds): 1796753145\nAction: transfer ETH\nAsset address: 0x0000000000000000000000000000000000000000\nRecipient: 0x70997970c51812dc3a010c7d01b50e0d17dc79c8\nAmount (raw wei): 1000\nAmount (ETH): 0.000000000000001\nRelay fee (wei): 10\nFee beneficiary: 0x2279b7a0a67db372996a5fab50d91eaa73d2ebe6\nSigned call gas: asset 200000, fee 50000\nEpoch: 0; spending nonce: 3; control nonce: 0\nAcceptance window (Unix seconds, inclusive): 1796753138 to 1796753739\nPending control change: none\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nAccount codehash: 0xa2cccae0133d0bca3f86a6b5397d7d5435fe818f62d7bb47211d8b3759dd89d5\nToken codehash: 0xa683b3db4c040cd28c7fa5cf430b2af52e37ece2ff24a0256fd53d1b351ddf63\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nProven balances: 9999999999999998980 wei; 999000 raw token units\nSigning context: Phil.PQ.Transfer.v1\nDigest: 0xaa9f716c31fcf8a75dd02017841a238966466fd3529d1944f7a59a40c9455f98\nAsset failure consumes spending nonce and pays no fee. Fee failure reverts the whole operation.\nControl nonce invalidation does not revoke this spending request.\nReview approval is NOT a signature or a submitted transaction.",
+      "outcome": "Observed local chain status; not Ethereum finality."
+    },
+    {
+      "id": "5",
+      "kind": "revoke",
+      "state": "reviewed",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753147",
+        "validUntil": "1796753748"
+      },
+      "digest": "0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025",
+      "signers": [],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB SPENDING REVOCATION\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nNetwork: local lab (31337)\nCheckpoint: 37 / 0x4ab0ef0fd938063abb5864f765d151e92bcc5d21eafb8a232ea6f476c54a3223\nState root: 0x892591c2f4e1cb218998310856859a8475335494b12b802e52a5875887a8a01a\nAction: invalidate all transfers signed for the current spending nonce\nEpoch: 0\nSpending nonce: 3 -> 4\nControl nonce unchanged: 0\nPending control change preserved: 0x0000000000000000000000000000000000000000000000000000000000000000\nPending activation time preserved: 0\nAcceptance window (Unix seconds): 1796753147 to 1796753748\nNo asset movement. No wallet-paid relay fee. Submitter pays network gas.\nTwo distinct current keys are required. This does not cancel a key-change proposal.\nRevocation only takes effect when included on-chain. An earlier transfer can win the race.\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nSigning context: Phil.PQ.SpendRevoke.v1\nDigest: 0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025\nReview approval is NOT a signature or completed revocation.",
+      "outcome": null
+    },
+    {
+      "id": "5",
+      "kind": "revoke",
+      "state": "partially_signed",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753147",
+        "validUntil": "1796753748"
+      },
+      "digest": "0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025",
+      "signers": [
+        0
+      ],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB SPENDING REVOCATION\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nNetwork: local lab (31337)\nCheckpoint: 38 / 0x858d7e5e4d7470e24c51ff69454485f728cd72c7c0c92b8b73223d0fe9c5c8bd\nState root: 0x892591c2f4e1cb218998310856859a8475335494b12b802e52a5875887a8a01a\nAction: invalidate all transfers signed for the current spending nonce\nEpoch: 0\nSpending nonce: 3 -> 4\nControl nonce unchanged: 0\nPending control change preserved: 0x0000000000000000000000000000000000000000000000000000000000000000\nPending activation time preserved: 0\nAcceptance window (Unix seconds): 1796753147 to 1796753748\nNo asset movement. No wallet-paid relay fee. Submitter pays network gas.\nTwo distinct current keys are required. This does not cancel a key-change proposal.\nRevocation only takes effect when included on-chain. An earlier transfer can win the race.\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nSigning context: Phil.PQ.SpendRevoke.v1\nDigest: 0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025\nReview approval is NOT a signature or completed revocation.",
+      "outcome": null
+    },
+    {
+      "id": "5",
+      "kind": "revoke",
+      "state": "signed",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753147",
+        "validUntil": "1796753748"
+      },
+      "digest": "0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": null,
+      "journal": null,
+      "display": "PHIL — LOCAL LAB SPENDING REVOCATION\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nNetwork: local lab (31337)\nCheckpoint: 39 / 0x2acc53eae0b08bbc46c4881437d42fd53a44780a670f4daad08d2a224e44d426\nState root: 0x892591c2f4e1cb218998310856859a8475335494b12b802e52a5875887a8a01a\nAction: invalidate all transfers signed for the current spending nonce\nEpoch: 0\nSpending nonce: 3 -> 4\nControl nonce unchanged: 0\nPending control change preserved: 0x0000000000000000000000000000000000000000000000000000000000000000\nPending activation time preserved: 0\nAcceptance window (Unix seconds): 1796753147 to 1796753748\nNo asset movement. No wallet-paid relay fee. Submitter pays network gas.\nTwo distinct current keys are required. This does not cancel a key-change proposal.\nRevocation only takes effect when included on-chain. An earlier transfer can win the race.\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nSigning context: Phil.PQ.SpendRevoke.v1\nDigest: 0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025\nReview approval is NOT a signature or completed revocation.",
+      "outcome": null
+    },
+    {
+      "id": "5",
+      "kind": "revoke",
+      "state": "submitted",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753147",
+        "validUntil": "1796753748"
+      },
+      "digest": "0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0xc8706eb0f6127d6e623d0a0bebdcafd6523dfda654c45f6c9eda4eae3877bb75",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/5.json",
+      "display": "PHIL — LOCAL LAB SPENDING REVOCATION\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nNetwork: local lab (31337)\nCheckpoint: 40 / 0xb7d9e38f211387bfb7f05e2cc193937455a49db4797dbe05451573dff01f841d\nState root: 0x892591c2f4e1cb218998310856859a8475335494b12b802e52a5875887a8a01a\nAction: invalidate all transfers signed for the current spending nonce\nEpoch: 0\nSpending nonce: 3 -> 4\nControl nonce unchanged: 0\nPending control change preserved: 0x0000000000000000000000000000000000000000000000000000000000000000\nPending activation time preserved: 0\nAcceptance window (Unix seconds): 1796753147 to 1796753748\nNo asset movement. No wallet-paid relay fee. Submitter pays network gas.\nTwo distinct current keys are required. This does not cancel a key-change proposal.\nRevocation only takes effect when included on-chain. An earlier transfer can win the race.\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nSigning context: Phil.PQ.SpendRevoke.v1\nDigest: 0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025\nReview approval is NOT a signature or completed revocation.",
+      "outcome": null
+    },
+    {
+      "id": "5",
+      "kind": "revoke",
+      "state": "confirmed_local",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753147",
+        "validUntil": "1796753748"
+      },
+      "digest": "0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0xc8706eb0f6127d6e623d0a0bebdcafd6523dfda654c45f6c9eda4eae3877bb75",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/5.json",
+      "display": "PHIL — LOCAL LAB SPENDING REVOCATION\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nNetwork: local lab (31337)\nCheckpoint: 40 / 0xb7d9e38f211387bfb7f05e2cc193937455a49db4797dbe05451573dff01f841d\nState root: 0x892591c2f4e1cb218998310856859a8475335494b12b802e52a5875887a8a01a\nAction: invalidate all transfers signed for the current spending nonce\nEpoch: 0\nSpending nonce: 3 -> 4\nControl nonce unchanged: 0\nPending control change preserved: 0x0000000000000000000000000000000000000000000000000000000000000000\nPending activation time preserved: 0\nAcceptance window (Unix seconds): 1796753147 to 1796753748\nNo asset movement. No wallet-paid relay fee. Submitter pays network gas.\nTwo distinct current keys are required. This does not cancel a key-change proposal.\nRevocation only takes effect when included on-chain. An earlier transfer can win the race.\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nSigning context: Phil.PQ.SpendRevoke.v1\nDigest: 0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025\nReview approval is NOT a signature or completed revocation.",
+      "outcome": "Observed local chain status; not Ethereum finality."
+    },
+    {
+      "id": "5",
+      "kind": "revoke",
+      "state": "reorged",
+      "request": {
+        "epoch": "0",
+        "nonce": "3",
+        "validAfter": "1796753147",
+        "validUntil": "1796753748"
+      },
+      "digest": "0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025",
+      "signers": [
+        0,
+        2
+      ],
+      "hash": "0xc8706eb0f6127d6e623d0a0bebdcafd6523dfda654c45f6c9eda4eae3877bb75",
+      "journal": "/var/folders/jg/z255ptr57zgg1yf_rhpvj8hw0000gn/T/phil-pq11-regression-Okq25X/5.json",
+      "display": "PHIL — LOCAL LAB SPENDING REVOCATION\nAccount: 0x9fe46736679d2d9a65f0992f2272de9f3c7fa6e0\nNetwork: local lab (31337)\nCheckpoint: 40 / 0xb7d9e38f211387bfb7f05e2cc193937455a49db4797dbe05451573dff01f841d\nState root: 0x892591c2f4e1cb218998310856859a8475335494b12b802e52a5875887a8a01a\nAction: invalidate all transfers signed for the current spending nonce\nEpoch: 0\nSpending nonce: 3 -> 4\nControl nonce unchanged: 0\nPending control change preserved: 0x0000000000000000000000000000000000000000000000000000000000000000\nPending activation time preserved: 0\nAcceptance window (Unix seconds): 1796753147 to 1796753748\nNo asset movement. No wallet-paid relay fee. Submitter pays network gas.\nTwo distinct current keys are required. This does not cancel a key-change proposal.\nRevocation only takes effect when included on-chain. An earlier transfer can win the race.\nProfile: 0x2ce8086ca483409cdfa0aa6d41cef8b47984fb82e4f026e3ab6d332fcf83e0a2\nVerifier: 0xe7f1725e7734ce288f8367e1bb143e90bb3f0512\nVerifier codehash: 0x5fea7c668a249d08611652a1db47bcf5809c19dffe49f4c9e844b448c54e990c\nEnrolled key 0: 0xd278c02a7e0d285515b0bb75bf1abefd474d8f9c0fdde241b809764b46f1d89b\nEnrolled key 1: 0xcfb1f6351635f25e0ddf96ba736b53892bfa1edc7cb31b6b7f6fd232613d0deb\nEnrolled key 2: 0x264a118c8b26bafde6cb21a40ce5d9862e26c5b2606c19f5f098b4bc25a243b3\nSigning context: Phil.PQ.SpendRevoke.v1\nDigest: 0x4e556397cd35306709feceb13ddd6169fca7ea044e093f0e68c1e731c28a5025\nReview approval is NOT a signature or completed revocation.",
+      "outcome": "Observed local chain status; not Ethereum finality."
+    }
+  ],
+  "scope": "Local single-process test; synthetic keys and publisher. Not independent security review or Ethereum finality."
+}

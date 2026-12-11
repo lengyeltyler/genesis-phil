@@ -1,0 +1,68 @@
+{
+  "schema": "Phil.PQ17.RecoveryTests.v1",
+  "node": "v22.23.5",
+  "platform": "linux/arm64",
+  "passed": 11,
+  "checks": [
+    {
+      "id": "R0 consistent PQ-16-format session, no locks: nothing to do",
+      "kind": "observed"
+    },
+    {
+      "id": "R1 crash holding journal writer lock: owner-complete, proven stale, quarantined; later writes succeed; wallet bytes unchanged",
+      "kind": "observed (hook-positioned exit)",
+      "detail": {
+        "moved": [
+          "journal/1.json.lock"
+        ]
+      }
+    },
+    {
+      "id": "R2 crash holding signer lock: recovered by confirmed quarantine; signer usable; bytes unchanged",
+      "kind": "observed (hook-positioned exit)"
+    },
+    {
+      "id": "R3 crash during service start: start/inspect refuse, guard takeover after exact confirmation, service lock quarantined, restart succeeds",
+      "kind": "observed (hook-positioned exit)"
+    },
+    {
+      "id": "R4 foreign-host owner (PID invisible here) is refused and preserved",
+      "kind": "simulated owner record",
+      "detail": {
+        "issues": [
+          "LOCK_OWNER_FOREIGN:foreign"
+        ]
+      }
+    },
+    {
+      "id": "R5 legacy empty / bare-PID / PQ-11 action owners refused (no PID-only clearance)",
+      "kind": "simulated legacy files"
+    },
+    {
+      "id": "R6 active owner refused; after real SIGKILL the same lock is proven stale and recoverable",
+      "kind": "observed"
+    },
+    {
+      "id": "R7 quarantine interrupted mid-way: evidence marks it incomplete; guard takeover; fresh plan finishes the rest",
+      "kind": "observed (hook-positioned exit)",
+      "detail": {
+        "firstPlanLocks": 2
+      }
+    },
+    {
+      "id": "R8 repeated recovery no-op; wrong confirmation and changed session (stale plan) refused",
+      "kind": "observed"
+    },
+    {
+      "id": "R9 PQ-16 and PQ-17 service starts exclude each other; PQ-16 owner seen as legacy, not cleared",
+      "kind": "observed"
+    },
+    {
+      "id": "R10 all vault/key/operation/index/signer/witness/journal bytes identical after every recovery; evidence holds only locks and manifests",
+      "kind": "observed",
+      "detail": {
+        "evidenceFiles": 24
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+# Next disconnected step: authenticated journal persistence
+
+Status: a disconnected per-operation sealed store and authenticated scanner read path are now implemented; see SEALED-JOURNAL-STORE.md. Independent review and source adoption remain pending. Unsealed observation journals remain refused. The requirements below remain the design baseline, not a claim that all durability/adoption gaps are closed.
+
+The writer must accept only a new journal initialized from never-observed legacy metadata or a transition produced from correctly scoped collector observations. Saved envelopes must authenticate source session, authoritative store identity, original transaction, operation identity, format version, revision and the entire inclusion/state payload under the session storage key. Authenticated data must be checked before exposure to the scanner or decision model. Never treat decryption success alone as evidence of a valid transition.
+
+Persistence needs bounded record/index/stage sizes, monotonic transition checks and explicit recovery after interruption. Recovery must verify authentication and bindings before rolling forward. Missing/torn/altered data must be preserved and refused; it must not fall back to an unsealed format. No legacy observed journal migration or reconstruction of lost inclusions. No source-key vault access, signing or broadcasting.
+
+Tests must cover wrong keys/session/store/operation, altered ciphertext and authenticated fields, wrong revision/previous record, invalid history transitions, unknown versions, quota refusal and actual process exits at each commit boundary. Tests must distinguish live acquisition from stand-ins. A supported session-key seal provides keyed integrity, not consensus proof, independent custody or general rollback protection. A versioned session/adoption policy and independent review are required before any live source integration.

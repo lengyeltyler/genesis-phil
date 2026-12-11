@@ -1,0 +1,9 @@
+solc 0.8.28+commit.7893614a.Emscripten.clang
+  ControlStudy 5285 runtime bytes
+  IV3Verifier 0 runtime bytes
+  MockV3Verifier 459 runtime bytes
+  SLH128sScratchStudy 2531 runtime bytes
+  SLH128sStressStudy 2418 runtime bytes
+  SLH128sVectorStudy 2574 runtime bytes
+  IStress 0 runtime bytes
+  StressBatchStudy 711 runtime bytes

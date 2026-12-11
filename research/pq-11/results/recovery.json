@@ -1,0 +1,138 @@
+{
+  "schema": "Phil.PQ11.RecoveryEvidence.v1",
+  "checks": [
+    "interruption after durable write prevents initial send",
+    "journal precedes network submission and uses private file permissions",
+    "new process recovers hash without relay or wallet private keys",
+    "retry requires exact hash confirmation",
+    "process terminated after accepted broadcast before status save",
+    "abandoned action lock fails closed",
+    "after explicit dead-worker lock clearance a fresh process finds the original receipt",
+    "confirmed transaction cannot be rebroadcast",
+    "display intent tampering rejected against signed calldata",
+    "transaction hash tampering rejected",
+    "wrong enrollment binding refused",
+    "truncated journal fails closed",
+    "symlink journal refused",
+    "different chain identity rejected",
+    "restarted observer distinguishes asset failure from successful outer receipt",
+    "confirmation history survives process exit and detects removed revocation",
+    "reorged revocation cannot auto-rebroadcast"
+  ],
+  "processEvidence": [
+    {
+      "process": 54390,
+      "result": {
+        "hash": "0xc476e6fabcda46fd7dd6077ccbc3377fb4ddd01af5b46396caf00587d879cf8a",
+        "state": "submission_unknown",
+        "method": "transfer",
+        "request": {
+          "epoch": "0",
+          "nonce": "0",
+          "validAfter": "1796753056",
+          "validUntil": "1796753657",
+          "asset": "0x0000000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "amount": "1000",
+          "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+          "fee": "10",
+          "assetGas": "200000",
+          "feeGas": "50000"
+        },
+        "digest": "0x0179d544d24845f38be8e4158a25ec68b91805239f3f46b772617e5008f6869a",
+        "receipt": null
+      }
+    },
+    {
+      "process": 54394,
+      "result": {
+        "hash": "0xc476e6fabcda46fd7dd6077ccbc3377fb4ddd01af5b46396caf00587d879cf8a",
+        "state": "confirmed_local",
+        "method": "transfer",
+        "request": {
+          "epoch": "0",
+          "nonce": "0",
+          "validAfter": "1796753056",
+          "validUntil": "1796753657",
+          "asset": "0x0000000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "amount": "1000",
+          "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+          "fee": "10",
+          "assetGas": "200000",
+          "feeGas": "50000"
+        },
+        "digest": "0x0179d544d24845f38be8e4158a25ec68b91805239f3f46b772617e5008f6869a",
+        "receipt": {
+          "blockHash": "0xc5950ecc8f916fc43acf043c7e2be0af73bb4fe615a16377764e1f4b96bb7c16",
+          "blockNumber": "0xc",
+          "status": "0x1"
+        }
+      }
+    },
+    {
+      "process": 54403,
+      "result": {
+        "hash": "0x94f4f1b55d62b1d25d6d280bbe853b5297ec4b40c1d3b9a85cda84b4dcf0475d",
+        "state": "confirmed_failed_local",
+        "method": "transfer",
+        "request": {
+          "epoch": "0",
+          "nonce": "1",
+          "validAfter": "1796753065",
+          "validUntil": "1796753666",
+          "asset": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "amount": "1000",
+          "feeRecipient": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+          "fee": "10",
+          "assetGas": "200000",
+          "feeGas": "50000"
+        },
+        "digest": "0x9b1aba95c21126ac947b93857793c4147f375935574cd72715ff1e4f5c8d274f",
+        "receipt": {
+          "blockHash": "0x1f192f2fb8504cb860bb6a6bb7287ba103bcf0dab875032051c3ef430f200f01",
+          "blockNumber": "0x12",
+          "status": "0x1"
+        }
+      }
+    },
+    {
+      "process": 54404,
+      "result": {
+        "hash": "0x3b0000b34490a47d9cb1d4055abf5c344385e2724cb7383f3350959e7e8830e4",
+        "state": "confirmed_local",
+        "method": "revokeSpend",
+        "request": {
+          "epoch": "0",
+          "nonce": "2",
+          "validAfter": "1796753075",
+          "validUntil": "1796753676"
+        },
+        "digest": "0x430e7da50ae1c69f9bd388464430f6e53c7a8ec60e9b8b08bf5a0c7849b7af66",
+        "receipt": {
+          "blockHash": "0x453ede01b5a1178c38cd3ea0ff171c1308b8997b11f8944414306aaad994c551",
+          "blockNumber": "0x18",
+          "status": "0x1"
+        }
+      }
+    },
+    {
+      "process": 54405,
+      "result": {
+        "hash": "0x3b0000b34490a47d9cb1d4055abf5c344385e2724cb7383f3350959e7e8830e4",
+        "state": "reorged",
+        "method": "revokeSpend",
+        "request": {
+          "epoch": "0",
+          "nonce": "2",
+          "validAfter": "1796753075",
+          "validUntil": "1796753676"
+        },
+        "digest": "0x430e7da50ae1c69f9bd388464430f6e53c7a8ec60e9b8b08bf5a0c7849b7af66",
+        "receipt": null
+      }
+    }
+  ],
+  "limits": "Disposable local chain survives worker termination; not full wallet/chain restart or power-loss validation. Abandoned lock cleared only after confirmed child exit."
+}

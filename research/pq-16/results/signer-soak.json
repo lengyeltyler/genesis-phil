@@ -1,0 +1,9 @@
+{
+  "realSignatures": 500,
+  "uniqueDigests": 500,
+  "maxSignerBytes": 36863,
+  "intentsRetained": 1,
+  "cachedRetryIdentical": true,
+  "currentNonceTransferBlocked": true,
+  "scope": "Actual signer/SLH-DSA with real account proofs. Frozen logical clock and one proven nonce; 500 distinct windows test bounded revocation renewal. Consumed-nonce compaction is covered by coordinator soak and floor tests."
+}

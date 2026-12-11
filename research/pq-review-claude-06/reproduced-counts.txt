@@ -1,0 +1,6 @@
+isolated-tests 60 linux v22.23.5
+evidence-tests 33 linux v22.23.5
+plan-tests 47 linux v22.23.5
+plan-crash-tests 27 linux v22.23.5
+assembler-tests 24 linux v22.23.5
+assembler-flow-tests 14 linux v22.23.5

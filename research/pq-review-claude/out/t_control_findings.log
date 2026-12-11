@@ -1,0 +1,19 @@
+== R1: one honest key cannot stop a 2-key compromise; delay gives detection, not remedy
+  honest single-key cancel [2, 2] -> quorum
+  honest single-key cancel [2, 0] -> signature
+  after 48h permissionless finalize installs attacker keys: True -> PASS
+== R2: symmetric quorum (copied keys) => unbounded replace/cancel race, transfers frozen throughout
+  rounds=20, elapsed days=80.0, still frozen=True, nonce=61, finalizations=0 -> PASS
+== R3: signed approval bundles have no on-chain lifetime cap and no cheap revocation
+  bundle signed with validUntil=2^64-1 accepted after 5 years: True
+  state-changing methods: ['cancel((uint256,uint256,uint64,uint64,bytes32),uint8[2],bytes[2])', 'finalize(bytes32,bytes32[3])', 'propose((uint256,uint256,uint64,uint64,bytes32),bytes32[3],uint8[2],bytes[2],bytes[3])']
+  -> no nonce-invalidation action; cancel needs a pending proposal; PASS
+== R4: account can be created pinned to a verifier address with no code (codehash 0) => bricked
+  deploy with code-less verifier succeeded: True
+  pinned codehash: 0x0000000000000000…
+  propose before verifier exists -> False 0x
+  propose after verifier is deployed later -> False codehash -> PASS (permanent)
+== R5: verifier codehash change while pending => neither cancel nor finalize possible
+  cancel -> codehash ; finalize -> codehash ; frozen forever -> PASS (lab-only trigger, see report)
+== R6: possession-proof message does not repeat the key, binding is via the proposal digest only
+  same proofs reused for slot-permuted next keys -> signature (rejected: digest binds order) -> OK, no defect

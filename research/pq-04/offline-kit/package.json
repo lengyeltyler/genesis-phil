@@ -1,0 +1,1 @@
+{"name":"phil-offline-rehearsal-preflight","version":"0.1.0","private":true,"type":"module","description":"Public-data preflight only; not a wallet or signer","engines":{"node":">=22.14.0"},"scripts":{"test":"node preflight.mjs"},"dependencies":{"@noble/post-quantum":"0.7.1","@noble/hashes":"2.4.0"}}

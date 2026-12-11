@@ -1,0 +1,10 @@
+{
+  "independent_python_abi_keccak_matches": 4,
+  "actions": [
+    "propose",
+    "invalidate",
+    "replace",
+    "cancel"
+  ],
+  "scope": "valid public vector encodings, not adversarial ABI parser validation"
+}

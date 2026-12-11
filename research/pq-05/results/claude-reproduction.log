@@ -1,0 +1,92 @@
+solc 0.8.28+commit.7893614a.Emscripten.clang
+  ControlStudy 5285 runtime bytes
+  IV3Verifier 0 runtime bytes
+  MockV3Verifier 459 runtime bytes
+  SLH128sScratchStudy 2531 runtime bytes
+  SLH128sStressStudy 2418 runtime bytes
+  SLH128sVectorStudy 2574 runtime bytes
+  IStress 0 runtime bytes
+  StressBatchStudy 711 runtime bytes
+keccak ok
+== t_slh_selftest
+253 expected False got False
+254 expected False got False
+255 expected False got False
+256 expected False got False
+257 expected False got False
+258 expected True got True
+259 expected False got False
+260 expected False got False
+261 expected False got False
+262 expected False got False
+263 expected True got True
+264 expected False got False
+265 expected False got False
+266 expected False got False
+NIST pure 128s: 14 / 14
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+pq-01 fixture {} True
+own keygen 0.3s sign 2.7s verify True wrong ctx False
+NIST internal-interface 128s (clean-room only): 14 / 14
+== t_evm_verifier
+NIST pure vectors on compiled SLH128sVectorStudy: 14/14 (3s)
+genuine baseline     accepted=True receipt_gas=1694192 recorded=1694192 diff=+0
+synthetic 525 steps  accepted=False receipt_gas=2593644 recorded=2593644 diff=+0
+five synthetic       receipt_gas=12889344 recorded=12889344 diff=+0
+fixture 0 scratch accepts True
+fixture 1 scratch accepts True
+fixture 2 scratch accepts True
+fixture 3 scratch accepts True
+fixture 4 scratch accepts True
+fixture 5 scratch accepts True
+== t_diff_fuzz
+verifier runtime state/call-related opcodes: {'GAS': 5, 'STATICCALL': 5}
+  ctx255 evm True python True
+  ctx256 evm False python False
+  empty-ctx evm True python True
+  genuine evm True python True
+differential cases: 154 agree, 0 disagree; mutated inputs accepted: 0
+== t_control_real
+vector propose independent encoder matches: True
+vector replace independent encoder matches: True
+vector cancel independent encoder matches: True
+signed 5 with clean-room signer in 15s
+approval under wrong context rejected: True signature
+possession proofs swapped between slots rejected: True signature
+7855- and 7857-byte approvals rejected: True
+propose ok=True gas=8422644 (PQ-03 recorded 8,337,540 with different random signatures)
+finalize ok=True gas=132766 (PQ-03 recorded 132,766)
+retired old keys: [1, 1, 1]
+replay after activation rejected: True
+== t_control_findings
+== R1: one honest key cannot stop a 2-key compromise; delay gives detection, not remedy
+  honest single-key cancel [2, 2] -> quorum
+  honest single-key cancel [2, 0] -> signature
+  after 48h permissionless finalize installs attacker keys: True -> PASS
+== R2: symmetric quorum (copied keys) => unbounded replace/cancel race, transfers frozen throughout
+  rounds=20, elapsed days=80.0, still frozen=True, nonce=61, finalizations=0 -> PASS
+== R3: signed approval bundles have no on-chain lifetime cap and no cheap revocation
+  bundle signed with validUntil=2^64-1 accepted after 5 years: True
+  state-changing methods: ['cancel((uint256,uint256,uint64,uint64,bytes32),uint8[2],bytes[2])', 'finalize(bytes32,bytes32[3])', 'propose((uint256,uint256,uint64,uint64,bytes32),bytes32[3],uint8[2],bytes[2],bytes[3])']
+  -> no nonce-invalidation action; cancel needs a pending proposal; PASS
+== R4: account can be created pinned to a verifier address with no code (codehash 0) => bricked
+  deploy with code-less verifier succeeded: True
+  pinned codehash: 0x0000000000000000…
+  propose before verifier exists -> False 0x
+  propose after verifier is deployed later -> False codehash -> PASS (permanent)
+== R5: verifier codehash change while pending => neither cancel nor finalize possible
+  cancel -> codehash ; finalize -> codehash ; frozen forever -> PASS (lab-only trigger, see report)
+== R6: possession-proof message does not repeat the key, binding is via the proposal digest only
+  same proofs reused for slot-permuted next keys -> signature (rejected: digest binds order) -> OK, no defect
+== t_gas_bound
+samples 10 steps range 1710 1995
+execution gas = 462790.4 + 568.5553 * steps   (max residual 230.2 gas)
+one verification, execution only: observed max 1596962; at 3570 steps (max possible) 2492533
+per-step marginal gas ~568.6; synthetic PQ-02 used 3675 steps/verification (> 3570 max)
+real proposal gas 8293065, calldata 40068 bytes (825 zero), total WOTS steps 9150 (max 17850)
+worst-case proposal bound ~= 13251546 gas  (EIP-7825 cap 16,777,216; headroom 3525670)
+honest-signature model: mean steps/verification 1870, 99.99th pct 2190

@@ -1,0 +1,91 @@
+{
+  "schema": "Phil.ClaudeReview02.Http.v1",
+  "scope": "Actual pq-15/server.cjs routing; workflow stubbed; no crypto/chain claim.",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "id": "H1 malformed/fuzzed credentials never crash the service; only the exact token is accepted",
+      "kind": "executed (stubbed workflow)",
+      "ok": true,
+      "observed": {
+        "statuses": {
+          "400": 144,
+          "403": 56,
+          "token with trailing space": 200,
+          "token lowercase scheme": 403,
+          "token uppercase hex": 403,
+          "token + NBSP": 403,
+          "token prefix only": 403,
+          "64 x 0xff": 403,
+          "duplicate Authorization (valid first)": 200
+        },
+        "aliveAfter": 200,
+        "childExit": null
+      }
+    },
+    {
+      "id": "H2 malformed bodies with a valid token are rejected without crashing",
+      "kind": "executed (stubbed workflow)",
+      "ok": true,
+      "observed": {
+        "statuses": {
+          "invalid JSON": 400,
+          "JSON null": 400,
+          "JSON array": 400,
+          "proto pollution": 400,
+          "wrong session": 400,
+          "unknown action": 400,
+          "oversize 16385": 400,
+          "invalid UTF-8": 400,
+          "stop wrong approval": 400,
+          "sign bad slot": 400,
+          "test action in non-test": 400,
+          "chunked 32 KiB": 400,
+          "client reset mid-headers": "reset-mid-request"
+        },
+        "aliveAfter": 200,
+        "childExit": null
+      }
+    },
+    {
+      "id": "H3 one token (read from connection.json) drives prepare→both signers→submit with machine-computed approvals",
+      "kind": "executed (stubbed workflow)",
+      "ok": true,
+      "observed": {
+        "httpStatuses": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "workflowCalls": [
+          "unlock",
+          "prepare",
+          "sign:0",
+          "sign:2",
+          "submit"
+        ],
+        "approvalsPassedThrough": [
+          "APPROVE 0xababab…",
+          "APPROVE 0xababab…"
+        ]
+      }
+    },
+    {
+      "id": "H4 no unhandled rejections; clean stop releases service lock",
+      "kind": "executed (stubbed workflow)",
+      "ok": true,
+      "observed": {
+        "unhandled": [],
+        "stop": 200,
+        "exit": {
+          "code": 0,
+          "signal": null
+        },
+        "serviceLockLeft": false
+      }
+    }
+  ]
+}

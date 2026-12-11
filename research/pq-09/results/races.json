@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "label": "revocation first blocks transfer",
+      "reason": "spend sequence"
+    },
+    {
+      "label": "revocation replay",
+      "reason": "spend sequence"
+    },
+    {
+      "label": "transfer first invalidates revocation",
+      "reason": "spend sequence"
+    },
+    {
+      "label": "single key duplicated",
+      "reason": "quorum"
+    },
+    {
+      "label": "transfer context cannot revoke",
+      "reason": "signature"
+    },
+    {
+      "label": "transfer approvals cannot revoke",
+      "reason": "signature"
+    },
+    {
+      "label": "revocation approvals cannot spend",
+      "reason": "signature"
+    },
+    {
+      "label": "epoch rejected",
+      "reason": "spend sequence"
+    },
+    {
+      "label": "nonce rejected",
+      "reason": "spend sequence"
+    },
+    {
+      "label": "validAfter rejected",
+      "reason": "window"
+    },
+    {
+      "label": "validUntil rejected",
+      "reason": "window"
+    },
+    {
+      "label": "validUntil rejected",
+      "reason": "window too wide"
+    },
+    {
+      "label": "different account replay",
+      "reason": "signature"
+    }
+  ],
+  "cases": [
+    "revocation first: no asset movement",
+    "transfer first: transfer remains final in local chain",
+    "revocation during freeze preserves pending ID, configuration, deadline, control nonce",
+    "authorized callback cannot revoke during transfer"
+  ]
+}

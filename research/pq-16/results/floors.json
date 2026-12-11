@@ -1,0 +1,14 @@
+{
+  "checks": [
+    "identical current intent returns cached signature",
+    "changed current-nonce intent refused",
+    "verified storage proof advances floor and removes consumed intent",
+    "current-nonce equivocation still refused after pruning",
+    "fresh higher-block proof with regressed nonce is refused",
+    "unproven claims cannot advance floor or delete history",
+    "valid next proof still compacts after rejected proof",
+    "revocation latch blocks even a cached transfer at current nonce",
+    "proven consumed revocation releases only the next nonce"
+  ],
+  "scope": "Real signer, SLH-DSA and trie proofs; test-only direct local storage changes supply adversarial nonce transitions, not actual contract transfers."
+}
