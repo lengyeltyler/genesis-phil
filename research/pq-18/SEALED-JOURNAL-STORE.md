@@ -14,9 +14,9 @@ This proves integrity under the session password, not independent writer attesta
 
 `initialize({directory,scope,password,legacy})` creates a fresh store with revision 1. Scope is `{sourceSessionId,authorityStoreId,operationId,binding}`.
 
-`open({directory,scope,password})` checks metadata and authenticates the current record before returning a handle. `read()` returns an authenticated frozen record; `envelope()` exports the sealed snapshot only when no pending stage exists. `advance({trusted,observation})` derives the next journal internally, checks transitions, seals it, then commits. Reads and writes use a single cooperative journal lock, acquired through a recovery guard. Multiple handles serialize through that lock; handles themselves hold no lifetime lease.
+`open({directory,scope,password,storeId})` checks metadata and authenticates the current record before returning a handle. `read()` returns an authenticated frozen record; `envelope()` exports the sealed snapshot only when no pending stage exists. `advance({trusted,observation})` derives the next journal internally, checks transitions, seals it, then commits. Reads and writes use a single cooperative journal lock, acquired through a recovery guard. Multiple handles serialize through that lock; handles themselves hold no lifetime lease.
 
-Limits per operation: sealed record 512 KiB, sealed stage 3 MiB, metadata 32 KiB, maximum revision 64. Record schema is `Phil.PQ18.SealedJournalRecord.v1`; envelope is `Phil.PQ18.SealedJournal.v1`. A stage contains the complete sealed before/after records inside an authenticated `Phil.PQ18.SealedJournalStage.v1` envelope. Limits are per store; no global disk reservation or session-wide collection quota is implemented. Exhaustion refuses without eviction.
+Limits per operation: sealed record 512 KiB, sealed stage 3 MiB, metadata 64 KiB, maximum revision 64. Record schema is `Phil.PQ18.SealedJournalRecord.v2`; envelope is `Phil.PQ18.SealedJournal.v2`. A stage contains the complete sealed before/after records inside an authenticated `Phil.PQ18.SealedJournalStage.v2` envelope. Limits are per store; no global disk reservation or session-wide collection quota is implemented. Exhaustion refuses without eviction.
 
 ## Commit and recovery
 
@@ -43,3 +43,11 @@ No live adoption/export transaction is wired; tests explicitly write snapshots t
 36 sealed-store checks cover wrong password and scope, altered ciphertext, unknown/unsealed formats, scoped updates, retained inclusion, scanner authentication, controlled interruption at four durable boundaries, invalid authenticated transitions, torn stages, revision/size limits, live/unknown lock refusal and absence of execution APIs. Some tests construct authenticated malformed fixtures to exercise validation; they do not imply a real writer produces them.
 
 Four separate child-process exits cover after-stage, after-temp, after-record and after-stage-removal boundaries. Each preserves the stopped-owner lock evidence and ends with an authenticated revision-2 inclusion after explicit recovery where required. These do not cover physical power loss, real reboot, live RPC or interrupted recovery itself.
+
+## Review 09 identity binding
+
+Initialization generates a random 256-bit store ID. Authenticated v2 metadata, records and transition stages carry that ID; source registration pins it and the scanner requires it on every open. Omitting the expected ID is reserved for initial registration bootstrap. Old unbound formats are refused without migration. Metadata bytes are rechecked on handle use.
+
+This rejects an ordinarily initialized replacement store at the registered path, even with a matching replacement snapshot. It does not stop a password holder from constructing ciphertext under the old ID, coordinated registry/store/snapshot replacement, or rollback of the complete original store. There is no external monotonic witness. Metadata authentication adds one scrypt run per open: the scanner now performs six per registered operation per scan, twelve for two scans. This is a code-path count, not a throughput benchmark; optimization remains open.
+
+Thirteen additional store-identity/scanner checks cover fresh-store replacement, store-only rollback, missing/extra evidence, pending stages and changes between reads. See SNAPSHOT-EXPORT-DESIGN.md for the proposed export contract; no source export writer is implemented.

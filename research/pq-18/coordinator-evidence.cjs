@@ -53,7 +53,7 @@ async function inspectEvidence({directory,password,binding,epoch=null,nonce=null
             J.validateLegacy(disk,binding.trusted);let material=disk,journalFingerprint=fingerprints.get('journal/'+file).hash;
             if(registered.includes(file)){
               const registration=read(Registration.REGISTRY+'/'+file,4096),directory=Registration.validate(registration,{root,binding,authority:registeredAuthority,operationId:op.id});
-              const options={directory,password,scope:{sourceSessionId:binding.sessionId,authorityStoreId:registeredAuthority.storeId,operationId:op.id,binding:binding.trusted}};
+              const options={directory,password,storeId:registration.storeId,scope:{sourceSessionId:binding.sessionId,authorityStoreId:registeredAuthority.storeId,operationId:op.id,binding:binding.trusted}};
               const store=Sealed.open(options);let current;try{current=store.snapshot();}finally{store.close();}
               const exported=read(Registration.SNAPSHOTS+'/'+file,Sealed.limits.MAX_RECORD);assert.deepEqual(exported,current.envelope,'journal snapshot is not authoritative current revision');
               assert.equal(current.record.journal.hash,disk.hash,'registered original transaction differs from legacy journal');material=current.record.journal;

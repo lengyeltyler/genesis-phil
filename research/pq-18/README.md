@@ -142,3 +142,7 @@ Implemented scoped sealed persistence and scanner authentication with a separate
 ## Review 08: authoritative current journal and isolated snapshots
 
 The scanner now resolves each sealed store through source registration and requires snapshots to match its current authenticated record. Research snapshots/registrations are separate from the unchanged legacy journal directory. Unchanged observations no longer consume revisions. 151 relevant checks pass; the full recorded total is 311, including prior results. See REVIEW08-RESPONSE.md and JOURNAL-REGISTRATION.md. Live adoption and execution remain blocked pending review and the remaining gates.
+
+## Review 09 follow-up
+
+The v2 sealed store has a generated identity authenticated in metadata, records and stages, pinned by registration and required by the scanner. Run `node research/pq-18/store-identity-tests.cjs` from the repository root for 13 additional checks. See REVIEW09-RESPONSE.md and the design-only SNAPSHOT-EXPORT-DESIGN.md. No source export writer or migration is implemented.

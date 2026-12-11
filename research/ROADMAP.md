@@ -160,3 +160,7 @@ No real source migration/export writer or execution connection was added. Latest
 Verified all 68 reviewed hashes. Added registered authoritative-current journal checks, a separate research registry/snapshot directory and unchanged-observation no-op behavior. Added rollback, misplaced-operation and transition-gap tests. 151 relevant checks pass; 160 earlier unchanged results yield 311 recorded checks. Latest fixes await independent review. KDF cost, shared AAD, guard recovery, whole-store rollback, live adoption and F1/F2/F02-06 remain open.
 
 Publishing the research and progress on `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`; no main merge or deployment. See `pq-18/REVIEW08-RESPONSE.md` and `ROADMAP-STATUS.md`.
+
+## December 11: review 09 follow-up
+
+Authenticated store identity and pinned registration now reject fresh-store substitution. Added 13 identity/scanner checks and a design-only snapshot export contract. Recorded total 324 (164 fresh relevant, 160 prior unchanged). Independent review pending; live execution/adoption and unlock optimization remain deferred. See pq-18/REVIEW09-RESPONSE.md and ROADMAP-STATUS.md.

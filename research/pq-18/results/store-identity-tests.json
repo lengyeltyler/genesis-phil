@@ -1,0 +1,21 @@
+{
+  "passed": 13,
+  "checks": [
+    "random identity is pinned in registration and authenticated metadata/record",
+    "current registered identity permits conservative assessment",
+    "wrong required identity refuses open and decode",
+    "fresh same-scope store at registered path is refused even with matching snapshot",
+    "rolling back only registered store is refused by current snapshot",
+    "missing registration refuses entire scan",
+    "missing snapshot refuses entire scan",
+    "extra registration refuses entire scan",
+    "extra snapshot refuses entire scan",
+    "store change between initial read and recheck refuses scan",
+    "pending stage refuses scanner and binds store identity",
+    "old unbound store metadata is refused without migration",
+    "registration identity change cannot redirect scanner to current store"
+  ],
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "scope": "Disposable v2 stores, real scanner/collector; one private dependency wrapper deterministically changes store between scanner reads. No live migration, export implementation, signing or broadcasting."
+}
