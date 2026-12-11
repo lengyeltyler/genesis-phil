@@ -168,3 +168,7 @@ Authenticated store identity and pinned registration now reject fresh-store subs
 ## December 11: review 10 follow-up
 
 Read-only authenticated snapshot classification now distinguishes five states and provides specific scanner refusals. Export recovery decisions are design-only. Recorded total 340 (144 fresh relevant and 196 prior unchanged); independent review pending. No writer, migration, execution connection or unlock optimization. See pq-18/REVIEW10-RESPONSE.md.
+
+## December 11: review 11 follow-up
+
+Added forward-compatible export-state refusal and missing snapshot regression cases. Proposed v3 ancestry and revised recovery/quota ownership for review; no format change or writer. Recorded total 346: 100 fresh relevant checks, 246 prior unchanged. See pq-18/REVIEW11-RESPONSE.md.

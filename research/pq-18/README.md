@@ -150,3 +150,7 @@ The v2 sealed store has a generated identity authenticated in metadata, records 
 ## Review 10 follow-up
 
 Read-only snapshot classification now supplies specific scanner refusal reasons; only current passes. Run `node research/pq-18/snapshot-classifier-tests.cjs` for 16 checks. See REVIEW10-RESPONSE.md and SNAPSHOT-EXPORT-DESIGN.md for scope and remaining gates. No export writer exists.
+
+## Review 11 follow-up
+
+Scanner refuses any `pq18-export-state` object before inspection and before success. Classifier suite now has 22 checks, including three previously missing cases. JOURNAL-V3-PROPOSAL.md is design-only; no record-format change or export writer. See REVIEW11-RESPONSE.md.

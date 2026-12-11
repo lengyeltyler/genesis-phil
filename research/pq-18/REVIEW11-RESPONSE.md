@@ -1,0 +1,13 @@
+# Claude review 11 response
+
+December 11, 2026. Verified all 81 reviewed hashes before editing. Claude independently reproduced all 340 checks on Linux at commit 2021153, finding no correctness or safety bugs in that checkpoint. This update has not yet received independent review.
+
+- R11-1 implemented: under source locks, refuse any object named pq18-export-state using lstat, before inspection and again before successful return. Direct scanner reason is export_state_present; assembler remains generically unavailable. No artifacts are removed. Empty directory, stage and unknown-file cases are tested. This is a conservative forward-compatibility refusal, not a stage-aware recovery implementation.
+- R11-2 proposed only: JOURNAL-V3-PROPOSAL.md specifies a new version with authenticated bounded ancestor-envelope digests, transition/recovery prefix checks, divergence diagnostics and no migration. Current v2 behavior is unchanged; forked older envelopes still report export_pending and are unusable. No writer may rely on that diagnostic as ancestry proof.
+- R11-3 deferred: KDF counts remain eight per successful registered-operation scan, sixteen per two-scan round. Passing an already-authenticated record safely needs an explicit provenance boundary; no optimization was mixed into this patch.
+- R11-4 covered: a sealed malformed original digest is refused after independently passing structural decoding; an invalid non-selected registered operation blocks the whole scan (after a positive two-operation scan); an independently re-sealed older envelope documents the v2 fork limitation. These are synthetic fixtures, not evidence that real writers produce malformed records.
+- R11-5 design revised: use a single source-guard takeover dispatcher based on the existing PQ-17 serialization, with explicit purpose routing required before export support. Existing PQ-17 code is unchanged and does not yet implement that routing. The quota proposal bounds directory depth, names, counts, sizes and reservations. Nested takeover and physical durability remain unresolved.
+
+Fresh Mac checks: snapshot classifier 22, offline evidence 33, assembler 32, store identity 13 = 100. Unchanged prior results: sealed journal 36, stand-in flow 14, sealed crash 4, inclusion 32, observation/model 66, authority 13, plan store 54, plan crash 27 = 246. Total recorded 346 across twelve suites. The fork limitation is an expected-result test, not a fixed vulnerability claim.
+
+No store format change, export writer, live migration, signing/broadcasting connection or unlock optimization. R7-1 adoption, F1/F2, F02-06, ancestry implementation, export recovery, KDF cost, shared AAD, whole-store rollback, custody and physical durability remain open.

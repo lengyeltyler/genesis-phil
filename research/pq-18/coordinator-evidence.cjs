@@ -9,7 +9,7 @@ const Snapshot=require('./snapshot-classifier.cjs');
 const MAX=10000,MAX_MATCHES=64;
 const knownStates=new Set(['prepared','reviewed','partially_signed','signed','submission_unknown','submitted','confirmed_local','confirmed_failed_local','reverted_local','reorged']);
 async function inspectEvidence({directory,password,binding,epoch=null,nonce=null,operationId=null,authority=null,signerPasswords,maxRecords=MAX}){
-  const held=[];let result,snapshotState=null;
+  const held=[];let result,snapshotState=null,exportStatePresent=false;
   try{
     if(operationId===null){uint(epoch);uint(nonce);}else assert(typeof operationId==='string'&&/^[1-9][0-9]*$/.test(operationId)&&BigInt(operationId)<=10000n);assert(Number.isSafeInteger(maxRecords)&&maxRecords>=0&&maxRecords<=MAX);assert(typeof password==='string'&&password.length>=16&&password.length<=1024);
     authority=structuredClone(authority);if(authority!==null){assert(authority&&typeof authority==='object'&&!Array.isArray(authority));assert.deepEqual(Object.keys(authority).sort(),['storeDirectory','storeId']);}binding=structuredClone(binding);signerPasswords=structuredClone(signerPasswords);assert.equal(binding.schema,'Phil.PQ16.Session.v1');assert(/^[0-9a-f]{64}$/.test(binding.sessionId));
@@ -19,6 +19,8 @@ async function inspectEvidence({directory,password,binding,epoch=null,nonce=null
     // No stale-lock clearance. Holding both prevents service startup and offline recovery.
     held.push(L.acquire(path.join(root,'recovery.guard'),'read-only-coordinator-evidence'));
     held.push(L.acquire(path.join(root,'service.lock'),'read-only-coordinator-evidence'));
+    const refuseExportState=()=>{try{fs.lstatSync(path.join(root,'pq18-export-state'));exportStatePresent=true;}catch(e){if(e.code!=='ENOENT')throw e;}assert(!exportStatePresent,'export state present');};
+    refuseExportState();
     const fingerprints=new Map(),read=(rel,max=4*1024*1024)=>{const b=F.read(path.join(root,rel),max);fingerprints.set(rel,{hash:F.sha(b),max});return JSON.parse(b);};
     assert.deepEqual(read('metadata.json'),binding);let registeredAuthority=null;
     if(authority!==null||fs.existsSync(path.join(root,Authority.FILE))){const marker=read(Authority.FILE,4096);registeredAuthority=Authority.validate(marker,{...(authority??{storeDirectory:marker.storeDirectory,storeId:marker.storeId}),directory:root,binding});}
@@ -89,13 +91,14 @@ async function inspectEvidence({directory,password,binding,epoch=null,nonce=null
       assert.deepEqual(F.inventory(od,MAX),[...names].sort());assert.deepEqual(F.inventory(jd,MAX),journals);
       assert.deepEqual(fs.existsSync(rd)?F.inventory(rd,MAX):[],registered);assert.deepEqual(fs.existsSync(sd)?F.inventory(sd,MAX):[],snapshots);
       for(const check of sealedChecks){const store=Sealed.open(check.options);try{assert.equal(store.snapshot().fingerprint,check.fingerprint,'authoritative journal changed during scan');}finally{store.close();}}
+      refuseExportState();
       for(const [rel,v]of fingerprints)assert.equal(F.sha(F.read(path.join(root,rel),v.max)),v.hash,'evidence changed');
       attempts.sort((a,b)=>BigInt(a.relayNonce)<BigInt(b.relayNonce)?-1:BigInt(a.relayNonce)>BigInt(b.relayNonce)?1:0);
       // Query scope and signer revisions/bytes are part of the snapshot, not just coordinator files.
       const token=F.sha(Buffer.from(JSON.stringify({sessionId:binding.sessionId,epoch,nonce,operationId,files:[...fingerprints].sort(),signers})));
       return freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'ok',executable:false,...(operationId===null?{}:{selected}),sessionId:binding.sessionId,epoch,nonce,coordinatorComplete:true,cancellation,signers,matches,attempts,recordsScanned:names.length,indexLag:names.length-index.count,snapshotFingerprint:token,serviceInstance:held[1].instance,limits:'Offline cooperative snapshot; no freshness/finality or rollback guarantee; no pending-pool or signature-authority conclusion.'});
     });
-  }catch{result=freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'unavailable',executable:false,epoch,nonce,coordinatorComplete:false,reason:snapshotState?'snapshot_'+snapshotState:'evidence_unavailable_or_inconsistent'});}
+  }catch{result=freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'unavailable',executable:false,epoch,nonce,coordinatorComplete:false,reason:exportStatePresent?'export_state_present':snapshotState?'snapshot_'+snapshotState:'evidence_unavailable_or_inconsistent'});}
   finally{let failed=false;for(const h of held.reverse()){try{L.release(h);}catch{failed=true;}}if(failed)result=freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'unavailable',executable:false,coordinatorComplete:false,reason:'lock_release_unconfirmed'});}
   return result;
 }

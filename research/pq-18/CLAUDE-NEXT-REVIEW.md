@@ -1,11 +1,13 @@
-# Review request 11: read-only snapshot classification
+# Review request 12: export-state refusal and ancestry proposal
 
-Review research/pq18-recovery-progress without modifying code or original results. Use a disposable copy for tests; no live wallets, secrets, signing, broadcasting, export writing or migration.
+Review the latest research/pq18-recovery-progress checkpoint. Preserve implementation files and original results. Use disposable copies for reruns; no live wallets, secrets, signing, broadcasting, migration or export writer.
 
-Start with REVIEW10-RESPONSE.md and SNAPSHOT-EXPORT-DESIGN.md. Compare against ../pq-review-claude-10/pq18-reviewed.sha256. Current code/docs and roadmap are pinned in results/current-revision-review.sha256.
+Read REVIEW11-RESPONSE.md, JOURNAL-V3-PROPOSAL.md, SNAPSHOT-EXPORT-DESIGN.md and ../ROADMAP-STATUS.md. Compare with ../pq-review-claude-11/pq18-reviewed.sha256. Current code/docs are pinned in results/current-revision-review.sha256.
 
-Check snapshot-classifier.cjs and scanner integration: authentication under the registered ID, immutable transaction agreement, exact-envelope current, revision-order diagnostics, missing versus malformed evidence, specific refusals and no use of non-current data. Revision order is not ancestry or permission to export. Review proposed stage location, quotas, first export, concurrent advancement and guard recovery limitations before any writer is built. Existing mutable dependencies remain trusted within the process.
+Check the blanket lstat refusal before scan and before success, specific reason, locks and non-mutating behavior. Check the three new regression cases, especially the positive two-operation scan before invalidating the non-selected snapshot. The fork test intentionally records the unchanged v2 limitation. Store, classifier and registration formats have not changed.
 
-Fresh Mac checks: classifier 16, identity 13, sealed 36, evidence 33, assembler 32, stand-in flow 14 = 144. Prior unchanged 196: sealed crash 4, inclusion 32, model 66, authority 13, plan 54, plan crash 27. Recorded total 340 across twelve suites. Review 10 reproduced the prior 324. Rerun all twelve if practical, preserving original results; distinguish stand-ins from real acquisition.
+Review the v3 digest-history proposal before implementation: envelope hashing, bounded prefix transitions, stage/recovery checks, current/ahead/diverged states, no migration, and explicit password-holder/coordinated rollback limits. Review single-owner source guard recovery routing and bounded quota walk; those are proposals, not implemented recovery guarantees. No writer exists.
 
-Record exact hashes, actual counts, findings and smallest next disconnected step in ../pq-review-claude-11/REVIEW.md. All live-adoption, execution and physical-durability gates remain open.
+Fresh Mac tests: classifier 22, evidence 33, assembler 32, identity 13 = 100. Prior unchanged 246: sealed 36, flow 14, sealed crash 4, inclusion 32, model 66, authority 13, plan 54, plan crash 27. Recorded total 346; review 11 independently reproduced the preceding 340. Rerun all twelve if practical, distinguishing fabricated ready-flow from actual acquisition.
+
+Record exact reviewed hashes, actual counts, findings and smallest next disconnected step in ../pq-review-claude-12/REVIEW.md. All adoption, execution and physical-durability gates remain open.
