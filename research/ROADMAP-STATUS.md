@@ -14,9 +14,9 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude review 11 reproduced all 340 preceding checks on Linux, with no correctness/safety bugs found in that checkpoint. The latest patch refuses any reserved export-state object and adds six checks. A v3 authenticated ancestry design and single-owner guard/quota rules are proposed for review; no format change or writer is implemented.
+Claude review 12 independently reproduced the preceding 346 checks on Linux. The latest scanner patch refuses unknown reserved research names, including temporary names, mixed-case names and symlinks. The v3 proposal now specifies exact stored-byte hashing and prohibits re-sealing an existing revision; no v3 code or export writer exists.
 
-Fresh relevant macOS checks: 100. Prior unchanged results: 246. Recorded total: 346. Independent review of this patch and the new proposals is pending; counts are not production-readiness percentages.
+Fresh relevant Mac checks: 103. Prior unchanged results: 246. Recorded total: 349. Independent review of this patch and the proposal amendments is pending. Counts do not measure production readiness.
 
 ## Next sequence
 
@@ -31,4 +31,4 @@ Fresh relevant macOS checks: 100. Prior unchanged results: 246. Recorded total: 
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW11-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW12-RESPONSE.md for this checkpoint.

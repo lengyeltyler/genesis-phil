@@ -3,7 +3,7 @@
   "pq-18/assembler-flow-tests.cjs": "29024d974534d22304917d9f0216bd18865c09dbf2d1b3b2e40ee444bd6e952b",
   "pq-18/assembler-tests.cjs": "4e48351381377e100d0e54a81b941bf325f62c587e024683004a5b014f55f440",
   "pq-18/authority-tests.cjs": "c81bd4678518fa1c8a2b6150b9d8191470beafffa15c3538e0abba748c2e1af4",
-  "pq-18/coordinator-evidence.cjs": "5fe8c4423df0103e7dc226d111379d202bc30901e9b8cb88bc0a2dede3d4bc48",
+  "pq-18/coordinator-evidence.cjs": "47ffbe002bc71f8e04d331dee40ed168dbfcc1a6b56fb2ea08b20dab537a1f7a",
   "pq-18/decision.cjs": "2c95b63716d3ca771c59c59ac0c0752e4de08d981608be6a46e384bda5ee1753",
   "pq-18/evidence-encoding.cjs": "f00d58e191d58f9423688f173eeda71766a056818ed86d94ec81d0b1ab039d1d",
   "pq-18/evidence-files.cjs": "31289f0eb68a42907d675eca817d1bf26b79a9615c74184de6a145dc48ad0642",
@@ -29,7 +29,7 @@
   "pq-18/sealed-journal-tests.cjs": "85f7e9417e1cf9551e41d204a641da881caba58079c70c963ddbbef2650bc0ac",
   "pq-18/signer-codec.cjs": "6f62a5db2194c1d9c7a983f5bf28b429d7dc80f47d712dc2c0219838babce5bb",
   "pq-18/signer-intent.cjs": "8eb6e449b5b043d14dbd75e9b09a906e4b933d5c8474d8977bbc594a1edd332e",
-  "pq-18/snapshot-classifier-tests.cjs": "cbc43267ed8859214164644e0aa4d6572f80a3a7455a6f3a897ef9301ef34756",
+  "pq-18/snapshot-classifier-tests.cjs": "cca12d5d5cfcaf8849dd452b5daa34ba94ccaad6813b5577d71a5a6af572cb62",
   "pq-18/snapshot-classifier.cjs": "9559f133dc0c5c1b0b2bc7c9c28d16785b92e564515e0763d8414c75c1ae0352",
   "pq-18/store-identity-tests.cjs": "34dcd9808e0f3b1e093ff62a8adc74d94b79cce20010f31308386c130cb708eb",
   "pq-18/tests.cjs": "b04513b8daa682ce8df41fe6d10b4dab6c7ddcc2fcedd202187a170c3e0cd3aa"

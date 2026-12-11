@@ -6,7 +6,7 @@ December 11, 2026. No format change, migration or export writer is implemented. 
 
 Propose new v3 metadata, record, stage and registration schemas, with no v1/v2 migration or fallback. A new store still starts only from never-observed legacy input and receives a fresh random ID. Keep the revision cap at 64. Each sealed record carries `ancestorEnvelopeHashes`, an ordered array of exactly `revision - 1` lowercase 64-hex digests. Revision 1 requires an empty array and null previousHash. At revision r > 1, previousHash equals the final array entry.
 
-Hash the complete sealed envelope using the store's existing JSON serialization digest convention, explicitly versioned and tested. The hashes refer to envelopes, not plaintext records. Authentication covers the entire array. No duplicates, holes, reordering, truncation or extra entries are permitted. The maximum array is 63 digests; existing record/stage byte caps still apply.
+Define the v3 digest as SHA-256 of the exact complete bytes stored in record.json (including any whitespace or final newline), encoded as lowercase hexadecimal. Read a bounded byte buffer once, hash that buffer before parsing, then authenticate and validate the parsed envelope. Never reconstruct bytes with JSON.stringify for comparison or hashing. The hashes refer to stored envelopes, not plaintext records. Authentication covers the entire array. No duplicates, holes, reordering, truncation or extra entries are permitted. The maximum array is 63 digests; existing record/stage byte caps still apply.
 
 A transition from r to r+1 must preserve the old array exactly and append the digest of the old envelope. Scope, random store identity and original transaction remain immutable. Retained inclusion cannot disappear. Stage authentication and recovery must check the same transition before every durable commit/recovery point. No public API accepts caller-supplied ancestry. Initialization, collector-derived advance and reviewed recovery are the only proposed writers.
 
@@ -14,7 +14,7 @@ A transition from r to r+1 must preserve the old array exactly and append the di
 
 Authenticate both records under the pinned v3 ID and validate array structure before comparing them.
 
-- Equal revision: only exact envelope equality is `current`; other valid same-revision records are `snapshot_diverged`.
+- Equal revision: only exact stored-byte equality is `current`; other valid same-revision records are `snapshot_diverged`.
 - Lower snapshot revision s: require its envelope digest at current.ancestorEnvelopeHashes[s-1], and require the snapshot's own history to equal the current history prefix of length s-1. Only then report `export_pending`; otherwise `snapshot_diverged`.
 - Higher snapshot revision: report `snapshot_ahead` only if the snapshot history contains the current envelope at the corresponding index with a matching prefix; otherwise `snapshot_diverged`.
 - Missing and foreign/invalid retain their current meanings. Invalid ancestry shape/authentication is invalid, not divergence.
@@ -26,3 +26,13 @@ Only `current` remains usable by the scanner. Divergence and ahead states must p
 A password holder can forge a consistent history, and a coordinated rollback can restore matching old records. This local history is not independent attestation, consensus finality or an external monotonic witness. It can detect an ordinary forked copied store when the conflicting snapshot survives; it cannot detect history that has been removed everywhere.
 
 Before implementation, independently review serialization, array limits, transition/recovery invariants and classification. Required future tests: 1/64 revision boundaries, genuine ancestor, forked older/current/newer records, invalid prefix/order/length/digest, attempted history removal at each staged commit point and recovery, v2 refusal, wrong scope/ID, unchanged observation no-op, and scanner refusal of all non-current states. No writer is authorized by this proposal alone.
+
+## Exact bytes, stages and re-sealing — review 12 amendment
+
+The future writer must serialize a newly sealed record exactly once, keep that immutable byte buffer, and use those same bytes for hashing, staging, record installation and snapshot export. The stage must carry the complete before/after record bytes as canonical base64 strings, validate strict round-trip decoding and decoded size limits, and preserve them without parsing/re-serialization during recovery. Account for base64 expansion in the existing stage cap. Snapshot classification receives raw bounded bytes, not merely parsed objects. Metadata, registration and stage schemas must explicitly identify this exact-byte digest version.
+
+Whitespace or key-order changes are byte changes, even if the JSON means the same thing. Required future vectors must include different property order, whitespace and trailing newline, plus stage byte round-trip and crash recovery installing identical bytes. These vectors are implementation prerequisites; none is claimed as executed here.
+
+Re-sealing an existing revision is forbidden. A no-op observation must return the existing stored bytes. The proposed first v3 implementation does not support password change, key rotation, administrative re-encryption or reseal-only revisions. Any later support requires a separately reviewed new-revision transition that appends the old exact-byte digest and updates snapshots through the reviewed export protocol; it must never silently replace ciphertext at an existing revision. Retain the current revision cap and refusal at exhaustion.
+
+An export-enabled source must have a new, explicit source metadata schema that legacy PQ-16/PQ-17 readers reject. Before such a format is implemented, test rejection through every old unlock/recovery entry point; low-level guard tools may not read that schema, so a version label alone is insufficient. Single-purpose recovery dispatch and format gating require a new reviewed baseline rather than editing pinned PQ-17 modules in place. No export-enabled source format or routing is implemented by this amendment.

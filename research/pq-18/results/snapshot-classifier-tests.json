@@ -1,5 +1,5 @@
 {
-  "passed": 22,
+  "passed": 25,
   "checks": [
     "classifier current is read-only and non-executable",
     "classifier export_pending is read-only and non-executable",
@@ -20,6 +20,9 @@
     "export-state empty blocks scan without modifying artifacts",
     "export-state stage blocks scan without modifying artifacts",
     "export-state unknown blocks scan without modifying artifacts",
+    "unknown reserved source entry pq18-export-state.tmp refuses without removal",
+    "unknown reserved source entry PQ18-Future-State refuses without removal",
+    "unknown reserved source entry pq18-future-link refuses without removal",
     "authenticated malformed original digest differs from head and is refused",
     "v2 limitation: forked older authenticated envelope reports export pending",
     "bad snapshot on non-selected registered operation blocks entire scan"

@@ -172,3 +172,7 @@ Read-only authenticated snapshot classification now distinguishes five states an
 ## December 11: review 11 follow-up
 
 Added forward-compatible export-state refusal and missing snapshot regression cases. Proposed v3 ancestry and revised recovery/quota ownership for review; no format change or writer. Recorded total 346: 100 fresh relevant checks, 246 prior unchanged. See pq-18/REVIEW11-RESPONSE.md.
+
+## December 11: review 12 follow-up
+
+Reserved-name root guard now refuses unknown pq18-* artifacts. Added three checks and amended design-only v3 hashing/re-sealing and source-version gates. Recorded total 349: 103 fresh relevant, 246 prior unchanged. No v3 or writer implementation. See pq-18/REVIEW12-RESPONSE.md.

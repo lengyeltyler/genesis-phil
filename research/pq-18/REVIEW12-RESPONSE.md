@@ -1,0 +1,12 @@
+# Claude review 12 response
+
+December 11, 2026. All 83 reviewed hashes matched before editing. Claude independently reproduced all 346 checks on Linux at commit 7b411e0 and found no correctness/safety bugs in the implemented changes. This update awaits independent review.
+
+- R12-1 implemented: bounded source-root iteration under the source locks, before scanning and before success. ASCII case-insensitive pq18-* names are reserved; only the three exact known names are allowed. Unknown artifacts refuse without being followed or removed. Exact pq18-export-state keeps export_state_present; others report unknown_pq18_artifact. Root capacity is 10,032 entries; enumeration errors and exhaustion refuse. Existing validation of the allowed entries remains in place.
+- Added tests for a sibling temporary name, distinct mixed-case reserved name and dangling symlink, including artifact preservation and lock release. The first mixed-case fixture collided with the existing snapshot directory on macOS's case-insensitive filesystem; it was replaced with a distinct mixed-case name before the successful rerun.
+- R12-2 proposal amended: v3 would hash exact stored record bytes with SHA-256, never parsed/re-serialized JSON. Stage before/after bytes are preserved as strict canonical base64; classification uses exact bytes. Serialization, whitespace and stage round-trip vectors remain prerequisites for future implementation.
+- R12-3 proposal amended: no re-sealing of an existing revision, and no password-change/re-encryption support in the initial v3. Any later support needs a separately reviewed new-revision transition.
+- R12-4 proposal amended: export-enabled sources require a new source schema and tested refusal by legacy entry points, including low-level tools that may ignore metadata. Guard routing requires a new reviewed baseline; all pinned PQ-16/PQ-17 files remain unchanged.
+- R12-5 remains open: eight scrypt calls per successful registered-operation scan, sixteen per two-scan round. No optimization in this change.
+
+Fresh Mac checks: classifier 25, evidence 33, assembler 32, identity 13 = 103. Prior unchanged: sealed journal 36, stand-in flow 14, sealed crash 4, inclusion 32, observation/model 66, authority 13, plan store 54, plan crash 27 = 246. Recorded total 349. No v3 format code, migration, export writer, signing/broadcasting connection or unlock optimization. All adoption, execution and physical-durability gates remain open.

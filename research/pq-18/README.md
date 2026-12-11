@@ -154,3 +154,7 @@ Read-only snapshot classification now supplies specific scanner refusal reasons;
 ## Review 11 follow-up
 
 Scanner refuses any `pq18-export-state` object before inspection and before success. Classifier suite now has 22 checks, including three previously missing cases. JOURNAL-V3-PROPOSAL.md is design-only; no record-format change or export writer. See REVIEW11-RESPONSE.md.
+
+## Review 12 follow-up
+
+The scanner now refuses unknown reserved pq18-* source entries using a bounded root walk, including mixed-case names and symlinks. Classifier suite: 25 checks. Exact-byte ancestry and no-resealing rules remain design-only. See REVIEW12-RESPONSE.md and JOURNAL-V3-PROPOSAL.md.

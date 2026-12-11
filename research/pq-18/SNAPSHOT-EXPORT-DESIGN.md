@@ -62,3 +62,9 @@ Propose at most 256 operation directories in `pq18-export-state`, with canonical
 Under the source service lock, sum file sizes with checked integer arithmetic, enforce the 64 MiB source cap, 32 MiB per-operation archive cap and per-file limits, and reserve the full worst-case upcoming stage/temp/archive bytes before any write. Recheck identities/sizes on open; same-user hostile mutation remains outside cooperative lock guarantees. Refuse on any read error, race, unknown artifact or exhausted count/byte quota. No automatic pruning. These inventory and reservation rules need tests before any implementation.
 
 See JOURNAL-V3-PROPOSAL.md for the required authenticated ancestry proposal. Current v2 export_pending does not establish ancestry and cannot authorize an export writer.
+
+## Review 12 forward-compatibility amendment
+
+The current scanner now enumerates the source root before inspection and before success. It permits only the exact known research names pq18-plan-authority.json, pq18-journal-registry and pq18-journal-snapshots; other ASCII case-insensitive pq18-* entries refuse, including symlinks and sibling temporary names. Root enumeration is bounded to 10,032 entries and does not follow unknown entries. Existing validation still checks the allowed artifacts. Exact pq18-export-state retains its existing refusal reason; other reserved names report unknown_pq18_artifact. This remains a cooperative snapshot check, not protection from transient hostile edits between observations.
+
+A future export-enabled source needs a new source version plus tested refusal by legacy tools and reviewed recovery dispatch; purpose routing requires a new baseline. Exact-byte digest and no-reseal requirements are in JOURNAL-V3-PROPOSAL.md. None of these proposed format changes is implemented.

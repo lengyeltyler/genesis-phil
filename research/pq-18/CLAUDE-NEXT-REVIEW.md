@@ -1,13 +1,13 @@
-# Review request 12: export-state refusal and ancestry proposal
+# Review request 13: reserved source names and exact-byte ancestry amendment
 
-Review the latest research/pq18-recovery-progress checkpoint. Preserve implementation files and original results. Use disposable copies for reruns; no live wallets, secrets, signing, broadcasting, migration or export writer.
+Review the latest research/pq18-recovery-progress checkpoint. Preserve code and original results; use disposable copies for tests. No live wallets, secrets, signing, broadcasting, migration or export writer.
 
-Read REVIEW11-RESPONSE.md, JOURNAL-V3-PROPOSAL.md, SNAPSHOT-EXPORT-DESIGN.md and ../ROADMAP-STATUS.md. Compare with ../pq-review-claude-11/pq18-reviewed.sha256. Current code/docs are pinned in results/current-revision-review.sha256.
+Read REVIEW12-RESPONSE.md, JOURNAL-V3-PROPOSAL.md, SNAPSHOT-EXPORT-DESIGN.md and ../ROADMAP-STATUS.md. Compare with ../pq-review-claude-12/pq18-reviewed.sha256. Current code/docs are pinned in results/current-revision-review.sha256.
 
-Check the blanket lstat refusal before scan and before success, specific reason, locks and non-mutating behavior. Check the three new regression cases, especially the positive two-operation scan before invalidating the non-selected snapshot. The fork test intentionally records the unchanged v2 limitation. Store, classifier and registration formats have not changed.
+Check bounded root iteration, exact allowlist with case-insensitive reserved prefix, specific refusals, no symlink following, artifact preservation and lock release. Existing scanner validation still owns the three known names. Tests use a distinct mixed-case name to work on both case-sensitive and case-insensitive filesystems.
 
-Review the v3 digest-history proposal before implementation: envelope hashing, bounded prefix transitions, stage/recovery checks, current/ahead/diverged states, no migration, and explicit password-holder/coordinated rollback limits. Review single-owner source guard recovery routing and bounded quota walk; those are proposals, not implemented recovery guarantees. No writer exists.
+Review exact stored-byte hashing, stage base64 byte preservation, re-sealing prohibition, and future source-version/legacy-tool gating before any v3 code. These are proposals, not implemented guarantees. Pinned modules, sealed-store and classifier format remain unchanged; no export writer exists.
 
-Fresh Mac tests: classifier 22, evidence 33, assembler 32, identity 13 = 100. Prior unchanged 246: sealed 36, flow 14, sealed crash 4, inclusion 32, model 66, authority 13, plan 54, plan crash 27. Recorded total 346; review 11 independently reproduced the preceding 340. Rerun all twelve if practical, distinguishing fabricated ready-flow from actual acquisition.
+Fresh Mac checks: classifier 25, evidence 33, assembler 32, identity 13 = 103. Prior unchanged 246: sealed 36, flow 14, sealed crash 4, inclusion 32, model 66, authority 13, plan 54, plan crash 27. Recorded total 349; review 12 reproduced the prior 346. Rerun all twelve if practical, distinguishing stand-in ready-flow from actual acquisition.
 
-Record exact reviewed hashes, actual counts, findings and smallest next disconnected step in ../pq-review-claude-12/REVIEW.md. All adoption, execution and physical-durability gates remain open.
+Record hashes, actual rerun counts, findings and the smallest next disconnected step in ../pq-review-claude-13/REVIEW.md. All live-adoption, execution and physical-durability gates remain open.
