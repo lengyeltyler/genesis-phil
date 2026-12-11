@@ -1,0 +1,73 @@
+{
+  "scope": "Standalone byte vectors; expected hashes and base64 generated with Python hashlib/base64 independently of the JS helper. Empty is valid at primitive level, not a valid journal.",
+  "valid": [
+    {
+      "name": "empty",
+      "hex": "",
+      "base64": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "abc",
+      "hex": "616263",
+      "base64": "YWJj",
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "name": "json",
+      "hex": "7b2261223a312c2262223a327d",
+      "base64": "eyJhIjoxLCJiIjoyfQ==",
+      "sha256": "43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777"
+    },
+    {
+      "name": "order",
+      "hex": "7b2262223a322c2261223a317d",
+      "base64": "eyJiIjoyLCJhIjoxfQ==",
+      "sha256": "3fb75453225c732a76b7899ea2096dda1455189c89817239732182f73fe5a09f"
+    },
+    {
+      "name": "space",
+      "hex": "7b202261223a312c2262223a327d",
+      "base64": "eyAiYSI6MSwiYiI6Mn0=",
+      "sha256": "b29eceaf002fe08f316f40f51c667164574cc64c161ff95fa345090898709d8b"
+    },
+    {
+      "name": "newline",
+      "hex": "7b2261223a312c2262223a327d0a",
+      "base64": "eyJhIjoxLCJiIjoyfQo=",
+      "sha256": "e8d38819d39f705646bfb643368eca78f7db476c16471dbc33b941b27326410d"
+    },
+    {
+      "name": "binary",
+      "hex": "00ff800a",
+      "base64": "AP+ACg==",
+      "sha256": "6d6f7836f1e146dc0204afb5133dae52fdc05603d8ac2dc793b481b0e0829fd1"
+    },
+    {
+      "name": "one",
+      "hex": "66",
+      "base64": "Zg==",
+      "sha256": "252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111"
+    },
+    {
+      "name": "two",
+      "hex": "666f",
+      "base64": "Zm8=",
+      "sha256": "9c3aee7110b787f0fb5f81633a36392bd277ea945d44c874a9a23601aefe20cf"
+    }
+  ],
+  "invalidBase64": [
+    "Zg==\n",
+    "Zg==junk",
+    "Zg",
+    "Zm8",
+    "Z g==",
+    "Zg===",
+    "Zg==\r\n",
+    "_w==",
+    "/x==",
+    "Zm9=",
+    "\u00e9===",
+    "=Zg="
+  ]
+}

@@ -176,3 +176,7 @@ Added forward-compatible export-state refusal and missing snapshot regression ca
 ## December 11: review 12 follow-up
 
 Reserved-name root guard now refuses unknown pq18-* artifacts. Added three checks and amended design-only v3 hashing/re-sealing and source-version gates. Recorded total 349: 103 fresh relevant, 246 prior unchanged. No v3 or writer implementation. See pq-18/REVIEW12-RESPONSE.md.
+
+## December 11: review 13 follow-up
+
+Added standalone exact-byte digest/strict-base64 helpers with vectors, plus the mid-scan reserved-name regression. Runtime store/scanner code unchanged. Recorded total 376: 52 fresh, 324 prior unchanged. No v3 format or export writer. See pq-18/REVIEW13-RESPONSE.md.

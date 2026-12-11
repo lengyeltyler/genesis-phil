@@ -8,6 +8,8 @@
   "pq-18/evidence-encoding.cjs": "f00d58e191d58f9423688f173eeda71766a056818ed86d94ec81d0b1ab039d1d",
   "pq-18/evidence-files.cjs": "31289f0eb68a42907d675eca817d1bf26b79a9615c74184de6a145dc48ad0642",
   "pq-18/evidence-tests.cjs": "456dbfafa931db98e40bf9c282f6738cdc99f573a03fe7bcfd4bab172779cd82",
+  "pq-18/exact-bytes-tests.cjs": "a75816717e7451e97817a3ce24ca4ef74fc714edf018a0b62fd7a8b288ae6508",
+  "pq-18/exact-bytes.cjs": "9e502fc1e7476be5c8a8bd00acc8d51ff25cfbd3c5a89aaeca2c78e848519762",
   "pq-18/fixtures.cjs": "67111e1d23f9f8e7759ffa0d55aa00612b3ea0cdf18de70c04718c2e009d16fc",
   "pq-18/inclusion-journal.cjs": "905f8328b3ec3ace50a2db74d5de4462017c847265f213086015dff6600bb0b0",
   "pq-18/inclusion-tests.cjs": "220d6e5475b29cb778ae76740b8e71bb0d38a63ab7282c51284c7ac3c62b278c",
@@ -29,7 +31,7 @@
   "pq-18/sealed-journal-tests.cjs": "85f7e9417e1cf9551e41d204a641da881caba58079c70c963ddbbef2650bc0ac",
   "pq-18/signer-codec.cjs": "6f62a5db2194c1d9c7a983f5bf28b429d7dc80f47d712dc2c0219838babce5bb",
   "pq-18/signer-intent.cjs": "8eb6e449b5b043d14dbd75e9b09a906e4b933d5c8474d8977bbc594a1edd332e",
-  "pq-18/snapshot-classifier-tests.cjs": "cca12d5d5cfcaf8849dd452b5daa34ba94ccaad6813b5577d71a5a6af572cb62",
+  "pq-18/snapshot-classifier-tests.cjs": "a456e97143d6cefa4c518e945fc67378a2313dc402a7a02d1d0482854cdf1bd9",
   "pq-18/snapshot-classifier.cjs": "9559f133dc0c5c1b0b2bc7c9c28d16785b92e564515e0763d8414c75c1ae0352",
   "pq-18/store-identity-tests.cjs": "34dcd9808e0f3b1e093ff62a8adc74d94b79cce20010f31308386c130cb708eb",
   "pq-18/tests.cjs": "b04513b8daa682ce8df41fe6d10b4dab6c7ddcc2fcedd202187a170c3e0cd3aa"

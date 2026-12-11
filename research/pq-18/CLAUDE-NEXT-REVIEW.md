@@ -1,13 +1,11 @@
-# Review request 13: reserved source names and exact-byte ancestry amendment
+# Review request 14: standalone exact-byte helpers and final scanner guard test
 
-Review the latest research/pq18-recovery-progress checkpoint. Preserve code and original results; use disposable copies for tests. No live wallets, secrets, signing, broadcasting, migration or export writer.
+Review the latest research/pq18-recovery-progress checkpoint. Preserve code/results; run tests in disposable copies. No live wallets, secrets, migration, signing/broadcasting or export writer.
 
-Read REVIEW12-RESPONSE.md, JOURNAL-V3-PROPOSAL.md, SNAPSHOT-EXPORT-DESIGN.md and ../ROADMAP-STATUS.md. Compare with ../pq-review-claude-12/pq18-reviewed.sha256. Current code/docs are pinned in results/current-revision-review.sha256.
+Read REVIEW13-RESPONSE.md, exact-bytes.cjs, exact-bytes-vectors.json, exact-bytes-tests.cjs, snapshot-classifier-tests.cjs and the updated proposals. Compare with ../pq-review-claude-13/pq18-reviewed.sha256. Current manifest includes the vector file and roadmap.
 
-Check bounded root iteration, exact allowlist with case-insensitive reserved prefix, specific refusals, no symlink following, artifact preservation and lock release. Existing scanner validation still owns the three known names. Tests use a distinct mixed-case name to work on both case-sensitive and case-insensitive filesystems.
+Check exact-byte Buffer semantics, encoded/decoded bounds, full-string pattern, decode/re-encode canonicality, pad-bit rejection and independent expected vectors. Verify no runtime store/scanner/classifier import the helper. Review empty-input scope and the absence of a format API. Check the private-load mid-scan test really reaches the second root check without changing shared exports. Runtime scanner/store/classifier code is unchanged.
 
-Review exact stored-byte hashing, stage base64 byte preservation, re-sealing prohibition, and future source-version/legacy-tool gating before any v3 code. These are proposals, not implemented guarantees. Pinned modules, sealed-store and classifier format remain unchanged; no export writer exists.
+Fresh Mac suites: exact bytes 26, classifier/scanner 26 = 52. Other eleven unchanged suites total 324. Recorded total 376 across thirteen suites. Review 13 reproduced the preceding 349. Rerun all thirteen if practical; keep stand-in ready-flow coverage distinct from real acquisition.
 
-Fresh Mac checks: classifier 25, evidence 33, assembler 32, identity 13 = 103. Prior unchanged 246: sealed 36, flow 14, sealed crash 4, inclusion 32, model 66, authority 13, plan 54, plan crash 27. Recorded total 349; review 12 reproduced the prior 346. Rerun all twelve if practical, distinguishing stand-in ready-flow from actual acquisition.
-
-Record hashes, actual rerun counts, findings and the smallest next disconnected step in ../pq-review-claude-13/REVIEW.md. All live-adoption, execution and physical-durability gates remain open.
+Record hashes, actual counts, findings and the smallest next disconnected step in ../pq-review-claude-14/REVIEW.md. v3/store/export integration and all adoption/execution/physical-durability gates remain open.

@@ -158,3 +158,7 @@ Scanner refuses any `pq18-export-state` object before inspection and before succ
 ## Review 12 follow-up
 
 The scanner now refuses unknown reserved pq18-* source entries using a bounded root walk, including mixed-case names and symlinks. Classifier suite: 25 checks. Exact-byte ancestry and no-resealing rules remain design-only. See REVIEW12-RESPONSE.md and JOURNAL-V3-PROPOSAL.md.
+
+## Review 13 follow-up
+
+Standalone byte primitives and published vectors are tested by `node research/pq-18/exact-bytes-tests.cjs` (26 checks). They are not integrated into any runtime store/scanner. Classifier suite now has 26 checks including a private-load final root-guard test. See REVIEW13-RESPONSE.md.

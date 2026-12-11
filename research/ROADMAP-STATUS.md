@@ -14,9 +14,9 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude review 12 independently reproduced the preceding 346 checks on Linux. The latest scanner patch refuses unknown reserved research names, including temporary names, mixed-case names and symlinks. The v3 proposal now specifies exact stored-byte hashing and prohibits re-sealing an existing revision; no v3 code or export writer exists.
+Claude review 13 independently reproduced all 349 preceding checks. New standalone exact-byte and strict-base64 helpers have published vectors; they are disconnected from runtime storage. The scanner test now verifies reserved-name refusal on its second root check. The export design requires all new writer artifacts to use the reserved namespace.
 
-Fresh relevant Mac checks: 103. Prior unchanged results: 246. Recorded total: 349. Independent review of this patch and the proposal amendments is pending. Counts do not measure production readiness.
+Fresh Mac checks: 52. Prior unchanged results: 324. Recorded total: 376 across thirteen suites. This update awaits independent review. No v3 record format or export writer is implemented.
 
 ## Next sequence
 
@@ -31,4 +31,4 @@ Fresh relevant Mac checks: 103. Prior unchanged results: 246. Recorded total: 34
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW12-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW13-RESPONSE.md for this checkpoint.
