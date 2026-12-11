@@ -7,20 +7,20 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 | Cryptographic wallet baseline | Local direct SLH-DSA-SHA2-128s verification and 2-of-3 authorization prototype | Independent cryptographic/implementation assurance, gas/fee work and genuinely separated signer custody |
 | Storage and locking (PQ-16/17) | Bounded records, signer floors and host/process-aware locks; local transfer/signature exercises and Mac/Linux evidence recorded | Whole-directory rollback, physical power-loss/reboot evidence and operational recovery |
 | Reorg handling (PQ-18) | Read-only collection, decision model, signer/coordinator evidence, one-use plans, source authority and retained attempts implemented | Account-wide action gate, live provider/ancestry/pending policy, source execution lease and F02-06 closure |
-| Authenticated inclusion journals — just added | Sealed per-operation records, scanner authentication and staged recovery; four actual process-exit cases pass | Independent review of snapshot classification and export/recovery design, live source adoption and remaining interruption recovery |
+| Authenticated inclusion journals | Sealed per-operation records, scanner authentication and staged recovery; four actual process-exit cases pass | Independent review of snapshot classification and export/recovery design, live source adoption and remaining interruption recovery |
 | Physical offline signer | Software-only work continues with disposable fixtures | Separate device, isolation rehearsal, real reboot and power-loss exercises |
 | Privacy and future Ethereum compatibility | Research direction recorded; transfers in the current prototype are public | Separate reviewed proof/privacy implementation and compatibility study; no leanPCS/leanSPHINCS integration claim |
 | Release | No production-readiness certification | Complete execution integration and review, operator recovery/backup procedures, broader audit and controlled release validation |
 
 ## What changed in this step
 
-Claude review 13 independently reproduced all 349 preceding checks. New standalone exact-byte and strict-base64 helpers have published vectors; they are disconnected from runtime storage. The scanner test now verifies reserved-name refusal on its second root check. The export design requires all new writer artifacts to use the reserved namespace.
+Claude review 14 reproduced all 376 earlier checks on Linux at 68533db. A standalone v3 codec now tests private envelope bytes, authenticated ancestry and fork classification through revision 64. Runtime storage and scanning remain v2. No stage or export writer exists for v3.
 
-Fresh Mac checks: 52. Prior unchanged results: 324. Recorded total: 376 across thirteen suites. This update awaits independent review. No v3 record format or export writer is implemented.
+Fresh Mac passes total 127 across three suites. Eleven reruns did not complete, leaving 284 prior checks and 411 recorded across fourteen suites. See [review response](pq-18/REVIEW14-RESPONSE.md) for the process inspection restriction and evidence breakdown.
 
 ## Next sequence
 
-1. Claude review of the latest boundary fixes and sealed-store implementation; resolve concrete findings.
+1. Obtain [independent codec review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before a disconnected stage experiment.
 2. Define a new source-session format and authoritative journal revision/export policy. Keep old observed journals unmigrated when their inclusion history is missing. Extend interrupted initialization/registration/recovery handling and quotas.
 3. Validate read-only behavior against a real provider; settle ancestry and pending-transaction evidence, inner signature validation, account-wide dependencies and the execution lease. Keep action recommendations non-executable until these gates are reviewed.
 4. Revisit the execution bridge only after those checks. Unlock reconciliation optimization stays deferred until reorg handling is sound.
@@ -31,4 +31,4 @@ Fresh Mac checks: 52. Prior unchanged results: 324. Recorded total: 376 across t
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW13-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW14-RESPONSE.md for this checkpoint.

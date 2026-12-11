@@ -162,3 +162,7 @@ The scanner now refuses unknown reserved pq18-* source entries using a bounded r
 ## Review 13 follow-up
 
 Standalone byte primitives and published vectors are tested by `node research/pq-18/exact-bytes-tests.cjs` (26 checks). They are not integrated into any runtime store/scanner. Classifier suite now has 26 checks including a private-load final root-guard test. See REVIEW13-RESPONSE.md.
+
+## Review 14 follow-up
+
+Run `node research/pq-18/journal-v3-codec-tests.cjs` from the repository root with PQ-01 and PQ-07 dependencies installed. The 35 checks exercise the isolated codec with disposable fixtures. Runtime journals remain v2. See [review response](REVIEW14-RESPONSE.md) for rerun limits and [proposal](JOURNAL-V3-PROPOSAL.md) for scope.

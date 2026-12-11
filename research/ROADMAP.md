@@ -180,3 +180,7 @@ Reserved-name root guard now refuses unknown pq18-* artifacts. Added three check
 ## December 11: review 13 follow-up
 
 Added standalone exact-byte digest/strict-base64 helpers with vectors, plus the mid-scan reserved-name regression. Runtime store/scanner code unchanged. Recorded total 376: 52 fresh, 324 prior unchanged. No v3 format or export writer. See pq-18/REVIEW13-RESPONSE.md.
+
+## December 11 review 14 follow-up
+
+Claude reproduced 376 checks at 68533db on Linux. The new isolated v3 codec exercises authenticated ancestry, exact bytes and fork diagnostics through revision 64. Fresh Mac passes total 127 including 35 codec checks. Eleven incomplete reruns leave 284 prior results, for 411 recorded across fourteen suites. See [review response](pq-18/REVIEW14-RESPONSE.md). Independent codec review precedes any stage experiment. Storage, recovery routing, export and execution remain disconnected from v3.
