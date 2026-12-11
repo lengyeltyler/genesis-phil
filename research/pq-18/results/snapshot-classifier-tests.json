@@ -1,0 +1,24 @@
+{
+  "passed": 16,
+  "checks": [
+    "classifier current is read-only and non-executable",
+    "classifier export_pending is read-only and non-executable",
+    "classifier snapshot_ahead is read-only and non-executable",
+    "classifier missing is read-only and non-executable",
+    "wrong pinned identity is foreign or invalid",
+    "malformed ciphertext is foreign or invalid",
+    "invalid current cannot report missing",
+    "same revision with different authenticated envelope is not current",
+    "foreign operation is refused",
+    "real scanner reports current without persistent writes",
+    "real scanner reports export_pending without persistent writes",
+    "real scanner reports snapshot_ahead without persistent writes",
+    "real scanner reports missing without persistent writes",
+    "real scanner reports foreign_or_invalid without persistent writes",
+    "present JSON null is invalid rather than missing",
+    "scanner classifies malformed JSON as invalid"
+  ],
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "scope": "Read-only classifier and real offline scanner on disposable stores; no export writer or execution."
+}

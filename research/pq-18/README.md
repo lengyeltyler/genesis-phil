@@ -146,3 +146,7 @@ The scanner now resolves each sealed store through source registration and requi
 ## Review 09 follow-up
 
 The v2 sealed store has a generated identity authenticated in metadata, records and stages, pinned by registration and required by the scanner. Run `node research/pq-18/store-identity-tests.cjs` from the repository root for 13 additional checks. See REVIEW09-RESPONSE.md and the design-only SNAPSHOT-EXPORT-DESIGN.md. No source export writer or migration is implemented.
+
+## Review 10 follow-up
+
+Read-only snapshot classification now supplies specific scanner refusal reasons; only current passes. Run `node research/pq-18/snapshot-classifier-tests.cjs` for 16 checks. See REVIEW10-RESPONSE.md and SNAPSHOT-EXPORT-DESIGN.md for scope and remaining gates. No export writer exists.

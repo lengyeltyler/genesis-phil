@@ -5,10 +5,11 @@ const L=require('../pq-17/lock.cjs'),D=require('../pq-16/storage.cjs'),E=require
 const F=require('./evidence-files.cjs'),{withSignerQueries}=require('./signer-intent.cjs'),J=require('./journal-check.cjs');
 const {uint,word,freeze}=require('./proofs.cjs');
 const Authority=require('./plan-authority.cjs'),Sealed=require('./sealed-journal-store.cjs'),Registration=require('./journal-registration.cjs');
+const Snapshot=require('./snapshot-classifier.cjs');
 const MAX=10000,MAX_MATCHES=64;
 const knownStates=new Set(['prepared','reviewed','partially_signed','signed','submission_unknown','submitted','confirmed_local','confirmed_failed_local','reverted_local','reorged']);
 async function inspectEvidence({directory,password,binding,epoch=null,nonce=null,operationId=null,authority=null,signerPasswords,maxRecords=MAX}){
-  const held=[];let result;
+  const held=[];let result,snapshotState=null;
   try{
     if(operationId===null){uint(epoch);uint(nonce);}else assert(typeof operationId==='string'&&/^[1-9][0-9]*$/.test(operationId)&&BigInt(operationId)<=10000n);assert(Number.isSafeInteger(maxRecords)&&maxRecords>=0&&maxRecords<=MAX);assert(typeof password==='string'&&password.length>=16&&password.length<=1024);
     authority=structuredClone(authority);if(authority!==null){assert(authority&&typeof authority==='object'&&!Array.isArray(authority));assert.deepEqual(Object.keys(authority).sort(),['storeDirectory','storeId']);}binding=structuredClone(binding);signerPasswords=structuredClone(signerPasswords);assert.equal(binding.schema,'Phil.PQ16.Session.v1');assert(/^[0-9a-f]{64}$/.test(binding.sessionId));
@@ -25,7 +26,7 @@ async function inspectEvidence({directory,password,binding,epoch=null,nonce=null
     const od=path.join(root,'operations'),jd=path.join(root,'journal'),names=F.inventory(od,MAX),journals=F.inventory(jd,MAX),journalNames=new Set(journals);
     const rd=path.join(root,Registration.REGISTRY),sd=path.join(root,Registration.SNAPSHOTS);
     const registered=fs.existsSync(rd)?F.inventory(rd,MAX):[],snapshots=fs.existsSync(sd)?F.inventory(sd,MAX):[];
-    assert.deepEqual(registered,snapshots,'registered journal snapshot inventory mismatch');assert(registered.every(n=>/^[1-9][0-9]*\.json$/.test(n)&&journalNames.has(n)),'unmatched registered journal');
+    assert(snapshots.every(n=>registered.includes(n)),'unregistered journal snapshot');assert(registered.every(n=>/^[1-9][0-9]*\.json$/.test(n)&&journalNames.has(n)),'unmatched registered journal');
     if(registered.length)assert(registeredAuthority,'journal registry needs source authority');
     assert(names.every(n=>/^[1-9][0-9]*\.json$/.test(n)),'operation staging/unknown file requires review');assert(journals.every(n=>/^[1-9][0-9]*\.json$/.test(n)),'journal lock/staging/unknown file requires review');
     assert(names.length<=maxRecords&&journals.length<=maxRecords,'scan budget exceeded');assert(names.length>=index.count,'missing indexed operations');
@@ -55,7 +56,10 @@ async function inspectEvidence({directory,password,binding,epoch=null,nonce=null
               const registration=read(Registration.REGISTRY+'/'+file,4096),directory=Registration.validate(registration,{root,binding,authority:registeredAuthority,operationId:op.id});
               const options={directory,password,storeId:registration.storeId,scope:{sourceSessionId:binding.sessionId,authorityStoreId:registeredAuthority.storeId,operationId:op.id,binding:binding.trusted}};
               const store=Sealed.open(options);let current;try{current=store.snapshot();}finally{store.close();}
-              const exported=read(Registration.SNAPSHOTS+'/'+file,Sealed.limits.MAX_RECORD);assert.deepEqual(exported,current.envelope,'journal snapshot is not authoritative current revision');
+              let exported=null;
+              if(snapshots.includes(file)){try{exported=read(Registration.SNAPSHOTS+'/'+file,Sealed.limits.MAX_RECORD);assert(exported!==null,'null snapshot');}catch{snapshotState='foreign_or_invalid';throw Error('snapshot unreadable');}}
+              const classification=Snapshot.classify({snapshot:exported,current:current.envelope,password,scope:options.scope,storeId:options.storeId});
+              if(classification.state!=='current'){snapshotState=classification.state;throw Error('snapshot not current');}
               assert.equal(current.record.journal.hash,disk.hash,'registered original transaction differs from legacy journal');material=current.record.journal;
               sealedChecks.push({options,fingerprint:current.fingerprint});journalFingerprint=F.sha(Buffer.from(JSON.stringify({legacy:journalFingerprint,current:current.fingerprint,registration:fingerprints.get(Registration.REGISTRY+'/'+file).hash,snapshot:fingerprints.get(Registration.SNAPSHOTS+'/'+file).hash})));
             }
@@ -91,7 +95,7 @@ async function inspectEvidence({directory,password,binding,epoch=null,nonce=null
       const token=F.sha(Buffer.from(JSON.stringify({sessionId:binding.sessionId,epoch,nonce,operationId,files:[...fingerprints].sort(),signers})));
       return freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'ok',executable:false,...(operationId===null?{}:{selected}),sessionId:binding.sessionId,epoch,nonce,coordinatorComplete:true,cancellation,signers,matches,attempts,recordsScanned:names.length,indexLag:names.length-index.count,snapshotFingerprint:token,serviceInstance:held[1].instance,limits:'Offline cooperative snapshot; no freshness/finality or rollback guarantee; no pending-pool or signature-authority conclusion.'});
     });
-  }catch{result=freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'unavailable',executable:false,epoch,nonce,coordinatorComplete:false,reason:'evidence_unavailable_or_inconsistent'});}
+  }catch{result=freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'unavailable',executable:false,epoch,nonce,coordinatorComplete:false,reason:snapshotState?'snapshot_'+snapshotState:'evidence_unavailable_or_inconsistent'});}
   finally{let failed=false;for(const h of held.reverse()){try{L.release(h);}catch{failed=true;}}if(failed)result=freeze({schema:'Phil.PQ18.CoordinatorEvidence.v1',status:'unavailable',executable:false,coordinatorComplete:false,reason:'lock_release_unconfirmed'});}
   return result;
 }

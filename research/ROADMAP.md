@@ -164,3 +164,7 @@ Publishing the research and progress on `research/pq18-recovery-progress` in `le
 ## December 11: review 09 follow-up
 
 Authenticated store identity and pinned registration now reject fresh-store substitution. Added 13 identity/scanner checks and a design-only snapshot export contract. Recorded total 324 (164 fresh relevant, 160 prior unchanged). Independent review pending; live execution/adoption and unlock optimization remain deferred. See pq-18/REVIEW09-RESPONSE.md and ROADMAP-STATUS.md.
+
+## December 11: review 10 follow-up
+
+Read-only authenticated snapshot classification now distinguishes five states and provides specific scanner refusals. Export recovery decisions are design-only. Recorded total 340 (144 fresh relevant and 196 prior unchanged); independent review pending. No writer, migration, execution connection or unlock optimization. See pq-18/REVIEW10-RESPONSE.md.

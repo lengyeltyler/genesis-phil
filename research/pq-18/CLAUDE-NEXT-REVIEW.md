@@ -1,11 +1,11 @@
-# Review request 10: sealed store identity and snapshot export contract
+# Review request 11: read-only snapshot classification
 
-Review the latest research/pq18-recovery-progress checkpoint. Preserve code and original results; rerun only in a disposable copy. No live wallet registration, secrets, signing, broadcasting or migration.
+Review research/pq18-recovery-progress without modifying code or original results. Use a disposable copy for tests; no live wallets, secrets, signing, broadcasting, export writing or migration.
 
-Read REVIEW09-RESPONSE.md, SEALED-JOURNAL-STORE.md, JOURNAL-REGISTRATION.md, SNAPSHOT-EXPORT-DESIGN.md and ../ROADMAP-STATUS.md. Compare with ../pq-review-claude-09/pq18-reviewed.sha256. Current manifest results/current-revision-review.sha256 includes the roadmap status.
+Start with REVIEW10-RESPONSE.md and SNAPSHOT-EXPORT-DESIGN.md. Compare against ../pq-review-claude-10/pq18-reviewed.sha256. Current code/docs and roadmap are pinned in results/current-revision-review.sha256.
 
-Check generated store ID binding across metadata, records, stages, registration and scanner; refusal of fresh store substitution; single-side rollback detection; missing/extra evidence and mid-scan changes. Review v1 refusal and confirm no migration/export writer exists. Assess the proposed export contract and its explicit unsolved interruption policies. Identity is not an external rollback witness or protection from a password holder.
+Check snapshot-classifier.cjs and scanner integration: authentication under the registered ID, immutable transaction agreement, exact-envelope current, revision-order diagnostics, missing versus malformed evidence, specific refusals and no use of non-current data. Revision order is not ancestry or permission to export. Review proposed stage location, quotas, first export, concurrent advancement and guard recovery limitations before any writer is built. Existing mutable dependencies remain trusted within the process.
 
-Fresh macOS checks: sealed 36, identity 13, sealed crash 4, evidence 33, assembler 32, inclusion 32, stand-in flow 14 = 164. Prior unchanged observation/model 66, authority 13, plan 54, plan crash 27 = 160. Total recorded 324; review 09 independently reran the preceding 311. Rerun all eleven suites if practical and distinguish real acquisition from stand-in ready flow.
+Fresh Mac checks: classifier 16, identity 13, sealed 36, evidence 33, assembler 32, stand-in flow 14 = 144. Prior unchanged 196: sealed crash 4, inclusion 32, model 66, authority 13, plan 54, plan crash 27. Recorded total 340 across twelve suites. Review 10 reproduced the prior 324. Rerun all twelve if practical, preserving original results; distinguish stand-ins from real acquisition.
 
-Record exact hashes, actual counts, findings and the next smallest disconnected step in ../pq-review-claude-10/REVIEW.md. All adoption/execution and physical durability gates remain open.
+Record exact hashes, actual counts, findings and smallest next disconnected step in ../pq-review-claude-11/REVIEW.md. All live-adoption, execution and physical-durability gates remain open.
