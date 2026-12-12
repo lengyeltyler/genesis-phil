@@ -204,3 +204,7 @@ Claude reproduced 470 prior checks on Linux at 37a22a8. The disconnected v3 mode
 ## December 12 UTC review 19 follow-up
 
 Claude reproduced 487 prior checks on Linux at 72a9d5d. A disconnected one-shot session now binds public context and compares fresh evidence with its own private review. It cannot detect a change restored between observations or provide actual locking. Fresh Mac passes total 218 plus 284 prior, for 502 recorded across fifteen suites. [Review 20](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further recovery work. No runtime adoption or execution integration.
+
+## December 12 UTC review 20 follow-up
+
+Claude reproduced 502 prior checks on Linux at 41cea9f. A separate in-memory review bundle now binds the source, registration, owner records, hold generation, sorted inventory, stage evidence and snapshot classification to one confirmation. Fresh Mac passes total 259 plus 284 prior, for 543 recorded across sixteen suites. [Review 21](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further work. No real locks, recovery execution or runtime adoption.

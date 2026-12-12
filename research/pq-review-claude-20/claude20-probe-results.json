@@ -1,0 +1,320 @@
+{
+  "exports": {
+    "frozenE": true,
+    "frozenC": true,
+    "DOMAIN": "Phil.PQ18.Encrypted.v3",
+    "envelope": "Phil.PQ18.SealedJournal.v3",
+    "record": "Phil.PQ18.SealedJournalRecord.v3",
+    "stage": "Phil.PQ18.SealedJournalStage.v3",
+    "stageExports": [
+      "build",
+      "decode",
+      "assessInstall",
+      "assessWithTemp",
+      "snapshotEvidence",
+      "recheck",
+      "openReviewSession"
+    ]
+  },
+  "context_inputs": {
+    "scope": {
+      "sourceSessionId": "c3f6fcfccd4da95a3082c070c97beebe22e6909d653246a9f849f9d5e304b4ea",
+      "authorityStoreId": "8888888888888888888888888888888888888888888888888888888888888888",
+      "operationId": "1",
+      "binding": {
+        "chainId": "31337",
+        "genesisHash": "0x000000000000000000000000000000000000000000000000000000000000012c",
+        "account": "0x0000000000000000000000000000000000000064",
+        "accountCodehash": "0x00000000000000000000000000000000000000000000000000000000000000c9",
+        "relay": "0x55d3397ab8c6922c9de8cf34116f7893af303c29",
+        "abi": [
+          {
+            "type": "event",
+            "anonymous": false,
+            "name": "TransferResult",
+            "inputs": [
+              {
+                "type": "bytes32",
+                "name": "digest",
+                "indexed": true
+              },
+              {
+                "type": "uint256",
+                "name": "nonce",
+                "indexed": true
+              },
+              {
+                "type": "bool",
+                "name": "success"
+              }
+            ]
+          },
+          {
+            "type": "event",
+            "anonymous": false,
+            "name": "SpendRevoked",
+            "inputs": [
+              {
+                "type": "bytes32",
+                "name": "digest",
+                "indexed": true
+              },
+              {
+                "type": "uint256",
+                "name": "oldNonce",
+                "indexed": true
+              },
+              {
+                "type": "uint256",
+                "name": "newNonce"
+              }
+            ]
+          },
+          {
+            "type": "function",
+            "name": "transfer",
+            "constant": false,
+            "payable": false,
+            "inputs": [
+              {
+                "type": "tuple",
+                "name": "s",
+                "components": [
+                  {
+                    "type": "uint256",
+                    "name": "epoch"
+                  },
+                  {
+                    "type": "uint256",
+                    "name": "nonce"
+                  },
+                  {
+                    "type": "uint64",
+                    "name": "validAfter"
+                  },
+                  {
+                    "type": "uint64",
+                    "name": "validUntil"
+                  },
+                  {
+                    "type": "address",
+                    "name": "asset"
+                  },
+                  {
+                    "type": "address",
+                    "name": "recipient"
+                  },
+                  {
+                    "type": "uint256",
+                    "name": "amount"
+                  },
+                  {
+                    "type": "address",
+                    "name": "feeRecipient"
+                  },
+                  {
+                    "type": "uint256",
+                    "name": "fee"
+                  },
+                  {
+                    "type": "uint32",
+                    "name": "assetGas"
+                  },
+                  {
+                    "type": "uint32",
+                    "name": "feeGas"
+                  }
+                ]
+              },
+              {
+                "type": "uint8[2]",
+                "name": "slots"
+              },
+              {
+                "type": "bytes[2]",
+                "name": "sigs"
+              }
+            ],
+            "outputs": [
+              {
+                "type": "bool",
+                "name": ""
+              }
+            ]
+          },
+          {
+            "type": "function",
+            "name": "revokeSpend",
+            "constant": false,
+            "payable": false,
+            "inputs": [
+              {
+                "type": "tuple",
+                "name": "s",
+                "components": [
+                  {
+                    "type": "uint256",
+                    "name": "epoch"
+                  },
+                  {
+                    "type": "uint256",
+                    "name": "nonce"
+                  },
+                  {
+                    "type": "uint64",
+                    "name": "validAfter"
+                  },
+                  {
+                    "type": "uint64",
+                    "name": "validUntil"
+                  }
+                ]
+              },
+              {
+                "type": "uint8[2]",
+                "name": "slots"
+              },
+              {
+                "type": "bytes[2]",
+                "name": "sigs"
+              }
+            ],
+            "outputs": []
+          }
+        ]
+      }
+    },
+    "storeId": "4db4bf30f1bb089a9b9f100aba9b61fd53867519925b593cfd48522503af50ab",
+    "contextDigest": "c62f43f0f7935a23b535e6a420a6b77b3942099a0be62acd1dcb1cc61d4ef9a5",
+    "weirdScope": {
+      "｡": 1,
+      "😀": 2,
+      "a": {
+        "z": [
+          1,
+          {
+            "y": "é",
+            "b": null
+          }
+        ],
+        "A": true
+      },
+      "é": "x"
+    },
+    "weirdStoreId": "abababababababababababababababababababababababababababababababab",
+    "weirdDigest": "2f7a241da24e909c6cb0891cb61f1821758141fef24b036ecea6f548200d6819"
+  },
+  "context_boundaries": {
+    "noPassword": true,
+    "otherPassword": true,
+    "extraContextField": true,
+    "reorderedScope": true,
+    "nestedReorder": true,
+    "scopeValueChange": true,
+    "numberVsString": true,
+    "storeIdUpper": "threw",
+    "storeId63": "threw",
+    "storeIdNumber": "threw",
+    "nullContext": "threw",
+    "dateVsEmptyObject": true,
+    "undefinedVsMissing": false,
+    "oversizeScope": "threw",
+    "recheckBadStoreId": {
+      "status": "stale",
+      "changed": [
+        "contextDigest"
+      ]
+    },
+    "recheckPasswordOnly": {
+      "status": "stale",
+      "changed": [
+        "before",
+        "after",
+        "label",
+        "currentRelation",
+        "tempRelation"
+      ]
+    },
+    "recheckPasswordOnlyAndUndefinedTemp": {
+      "status": "stale",
+      "changed": [
+        "temp"
+      ]
+    }
+  },
+  "exact_bytes_vs_72a9d5d": {
+    "snapshotsIdenticalExceptContextDigest": true,
+    "cases": 11,
+    "rechecksIdentical": "121/121",
+    "unsupportedIdentical": true,
+    "oldLowLevelForgedStillAccepted": "unchanged"
+  },
+  "session": {
+    "fresh": "roll_forward_eligible",
+    "cachedSourceIgnoresDiskChange": "roll_forward_eligible",
+    "twoConcurrentSessions": [
+      "roll_forward_eligible",
+      "roll_forward_eligible"
+    ],
+    "getterReadsPerField": {
+      "result": "roll_forward_eligible",
+      "reads": {
+        "stage": 2,
+        "current": 2,
+        "temp": 2,
+        "context": 2
+      }
+    },
+    "getterReentry": {
+      "outer": "roll_forward_eligible",
+      "inner": "stale"
+    },
+    "symbolKeyAtOpen": "threw",
+    "symbolKeyAtDecide": "stale",
+    "asyncObserver": "threw",
+    "inheritedKeys": "threw",
+    "arrayObserved": "threw",
+    "throwingObserverAtOpen": "threw",
+    "badStoreIdAtOpen": "threw",
+    "badStoreIdAtDecide": "stale",
+    "passwordChangeAtDecide": "stale",
+    "reorderedScopeAtDecide": "roll_forward_eligible",
+    "extraContextFieldAtDecide": "roll_forward_eligible",
+    "detachedDecide": "roll_forward_eligible",
+    "decideUndefinedArg": [
+      "stale",
+      "stale"
+    ],
+    "handle": {
+      "frozen": true,
+      "keys": [
+        "decide"
+      ],
+      "proto": true,
+      "decideNonEnumerableProps": [
+        "length",
+        "name"
+      ]
+    },
+    "extraArgOpen": "threw",
+    "labels": {
+      "parent": "roll_forward_eligible",
+      "child": "already_installed_clear_stage",
+      "descendant": "foreign_preserve",
+      "missing": "foreign_preserve",
+      "tempChild": "roll_forward_eligible",
+      "tempTorn": "foreign_preserve",
+      "invalid": "stale"
+    },
+    "contextRestoreInvisible": "roll_forward_eligible"
+  },
+  "kdf": {
+    "contextDigestOnly": 0,
+    "openParent": 3,
+    "decideParent": 3,
+    "openDescendant": 5,
+    "decideDescendant": 5,
+    "openDamaged": 1,
+    "consumedDecide": 0
+  }
+}

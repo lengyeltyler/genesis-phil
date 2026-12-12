@@ -186,3 +186,7 @@ Run `node research/pq-18/journal-v3-stage-tests.cjs` for 75 checks including sta
 ## Review 19 follow-up
 
 Run `node research/pq-18/journal-v3-stage-tests.cjs` for 90 checks including context identity and a one-shot session that holds its own review. The in-memory observer models no real exclusion. See [review response](REVIEW19-RESPONSE.md) and [session contract](JOURNAL-V3-PROPOSAL.md).
+
+## Review 20 follow-up
+
+Run `node research/pq-18/journal-v3-bundle-tests.cjs` for 41 checks of the single-operation [evidence bundle model](JOURNAL-V3-PROPOSAL.md). The new model simulates owner records and hold generations entirely in memory. It has no real locking or recovery authority. See [review response](REVIEW20-RESPONSE.md).

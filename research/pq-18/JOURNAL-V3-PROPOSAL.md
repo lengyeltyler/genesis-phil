@@ -128,3 +128,35 @@ The lower-level recheck remains a value comparison on trusted data. A matching c
 ### Before any real recovery procedure
 
 Verify source authority, registration, metadata and store identity under source guard and service locks followed by store guard and journal locks. Require continuous exclusion across observation, decision and action and fresh inspection immediately before durable changes. Enforce complete bounded inventories, unknown-artifact refusal, safe reads and exact hashes including the exported snapshot and its classification. Route stopped-owner evidence through one reviewed dispatcher. Require explicit confirmation bound to the entire reviewed evidence. Test interrupted recovery and directory synchronization at each durable boundary. Reboot and physical power-loss evidence remain separate gates.
+
+## Review 20 experiment — single-operation evidence bundle
+
+`journal-v3-bundle.cjs` introduces a separate `Phil.PQ18.ReviewBundle.v1` research boundary. The v3 envelope, authenticated data, stage format and earlier callback experiments are unchanged. This is an in-memory model with synthetic file observations. It has no filesystem reader, live owner check, recovery writer or action API.
+
+### Input and identity
+
+`createModel(roots, state)` takes three distinct pinned, single-component virtual absolute paths (source, authority, store) and a mutable in-memory state with exactly context and inventory. The context contains scope, storeId and password. The public scope must be a bounded plain JSON tree before the bundle calls either v3 fingerprinting or authenticated decryption. The model rejects exotic prototypes, proxies, accessor or hidden properties, symbols, undefined, sparse arrays, cycles, non-finite numbers, negative zero and malformed Unicode. Depth is limited to 64, with a 512 KiB traversal budget and canonical encoding cap. Existing v3 callers do not acquire that restriction implicitly.
+
+The complete modeled inventory is a flat list of 13 named observations for one operation. Directory prefixes are virtual namespaces. Additional operations, archives, setup artifacts and extra files refuse. Each expected name appears exactly once. Enumeration order has no significance.
+
+| Virtual entries | Required evidence |
+|---|---|
+| source/metadata.json | PQ-16 session schema, matching session ID and trusted binding |
+| source/pq18-plan-authority.json and authority/metadata.json | Plan authority v1 and disconnected plan session v2 matching source, pinned paths and authority store ID |
+| source/pq18-journal-registry/&lt;operation&gt;.json | Registration v2 identity, pinned journal path, operation and registered store ID matching context |
+| store/metadata.json | Synthetic Phil.PQ18.ModelStore.v1 fixture binding operation, source, authority and journal store IDs |
+| source/recovery.guard, source/service.lock, store/recovery.guard, store/journal.lock | Four distinct PQ-17-shaped owners in that logical lock order, with one process identity and model-only purpose pq18-review-model |
+| store/transaction.staging, store/record.json, store/record.json.staging | Exact stage, current and temporary observations |
+| source/pq18-journal-snapshots/&lt;operation&gt;.json | Exact exported image and v3 classification against current |
+
+The v2 registration shape is used only to exercise identity matching. It does not enable v3 adoption or fallback. The source and owner checks establish structural consistency only. Trusted enrollment, owner liveness, directory placement and authority provenance require separate validation.
+
+Each row contains name, type and value. Regular rows carry a Node Buffer. The model derives byte length and SHA-256 from private copies. Metadata and owner fixtures use compact UTF-8 JSON with at most one final newline. Limits are 4,096 bytes for small metadata and owners, 524,288 for source metadata and record images and 2,796,479 for the stage. An error row with ENOENT means confirmed absence only for current, temp or exported snapshot. Such a row has type absent, zero size and null digest in the review. Empty regular files retain their own digest. Every other error is unavailable. No symlinks, directories, unknown names, duplicate paths, missing observations or supplied digest substitutions are accepted.
+
+### Simulated hold and confirmation
+
+A frozen review contains a frozen bundle and bundleDigest. The digest is lowercase SHA-256 over the canonical UTF-8 JSON of schema, generation, sorted inventory, evidence (including contextDigest, five digests and three diagnostics) and exported snapshot classification. No credentials or file contents appear in the review. Only the exact confirmation string `REVIEW-PQ18 <bundleDigest>` can request a decision.
+
+Calling acquire creates one session per simulated hold. A WeakMap tracks the active token for each source object. Generation numbers increase across this module instance. A second wrapper cannot open a concurrent session over the same object. Release invalidates the old token. An expired handle cannot release its replacement. The first decide attempt consumes the session, checks generation and confirmation, reconstructs the whole bundle, checks generation again and requires digest equality. A successful recheck returns unchanged plus a diagnostic label. Only a current export can retain a positive stage label. Any other snapshot classification forces foreign_preserve. A refusal returns stale and a reason with no label. A valid changed inventory names the first changed path in sorted order. Reasons and the older recheck changed list can be partial when several failures coincide.
+
+The supplied memory state can be cached or cloned. A generation is neither durable nor globally unique across module instances. Changes restored between observations remain invisible. Confirmation tests digest binding only and cannot establish operator consent. Filesystem adoption still requires an internal reader under continuously held real locks, source version gates, complete directory and descriptor checks, generation and owner verification, recovery dispatch, interruption tests and explicit operator confirmation.
