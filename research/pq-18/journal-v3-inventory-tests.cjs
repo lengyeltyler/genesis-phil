@@ -38,7 +38,7 @@ function privateReader(target,mutate,phase='afterStat',modeBit=0) {
       const targetClosed=fd===watched;
       if(targetClosed) watched=undefined;
       fs.closeSync(fd);
-      if(targetClosed && phase==='afterSecond' && opens===2 && !hit) { hit=true; mutate(); }
+      if(targetClosed && !hit && (phase==='finalClose' || (phase==='afterSecond' && opens===2))) { hit=true; mutate(); }
     },
     lstatSync(file,options) {
       if(modeBit && file===target) {
@@ -108,7 +108,7 @@ async function run(root) {
       const refuse=()=>assert.throws(read,{message:'unavailable'});
       fn({handle,file,read,refuse});
       checks.push(name); console.log('PASS',name);
-    } finally { disposeDisposable(handle); assert(!fs.existsSync(handle.root)); }
+    } finally { disposeDisposable(handle); assert(!fs.existsSync(handle.root)); assert(!fs.existsSync(handle.root+'.lock')); }
   }
   test('clean fixture has identical tree and exact rows and feeds model once',({handle,file})=>{
     const initial=tree(handle.root);
@@ -365,6 +365,143 @@ async function run(root) {
       assert.equal(reader.opens(),0);
       modeEvidence[bit.toString(8)]='simulated lstat (filesystem cleared bit)';
     }
+  });
+  test('sibling lock is private and excludes a second process',({handle,read})=>{
+    const lock=handle.root+'.lock', bytes=fs.readFileSync(lock);
+    assert.equal(bytes.length,16);
+    assert.equal(fs.lstatSync(lock).mode & 0o7777,0o600);
+    const result=execFileSync(process.execPath,['-e',`
+      try { require('fs').openSync(process.argv[1],'wx+',0o600); }
+      catch(e) { process.stdout.write(e.code); }
+    `,lock],{encoding:'utf8'});
+    assert.equal(result,'EEXIST');
+    assert.deepEqual(Object.keys(read()),['rows','identities']);
+    assert.deepEqual(fs.readFileSync(lock),bytes);
+  });
+  test('exited holder leaves a stale sibling until explicit test cleanup',()=>{
+    const dir=fs.mkdtempSync(path.join(root,'exit-'));
+    try {
+      const child=require('node:child_process').spawnSync(process.execPath,['-e',`
+        require(process.argv[1]).createDisposable();
+        process.exit(23);
+      `,require.resolve('./journal-v3-disposable.cjs')],{
+        env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir}
+      });
+      assert.equal(child.status,23);
+      const names=fs.readdirSync(dir);
+      assert.equal(names.length,2);
+      const lock=path.join(dir,names.find(n=>n.endsWith('.lock')));
+      assert.equal(fs.statSync(lock).size,16);
+      assert.throws(()=>fs.openSync(lock,'wx+',0o600),{code:'EEXIST'});
+      assert(fs.existsSync(lock));
+    } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+  });
+  for(const kind of ['deleted','replaced with same nonce','reacquired','nonce changed','extra link','wrong mode']) {
+    test('lock loss at final descriptor close: '+kind,()=>{
+      const h=createDisposable(), lock=h.root+'.lock', alias=lock+'.alias';
+      try {
+        for(const r of rows) if(r.type==='regular')
+          fs.writeFileSync(path.join(h.root,r.name),r.value,{flag:'wx',mode:0o600});
+        const original=fs.readFileSync(lock), initial=tree(h.root);
+        const changed=crypto.randomBytes(16);
+        let completed=false;
+        const reader=privateReader(h.root,()=>{
+          if(kind==='nonce changed') fs.writeFileSync(lock,changed);
+          else if(kind==='extra link') fs.linkSync(lock,alias);
+          else if(kind==='wrong mode') fs.chmodSync(lock,0o644);
+          else {
+            fs.unlinkSync(lock);
+            if(kind!=='deleted') fs.writeFileSync(lock,kind==='reacquired'?changed:original,{flag:'wx',mode:0o600});
+          }
+          completed=true;
+        },'finalClose');
+        assert.throws(()=>reader.read(h,'1'),{message:'unavailable'});
+        assert(completed);
+        if(kind==='nonce changed') fs.writeFileSync(lock,original);
+        assert.throws(()=>observeInventory(h,'1'),/unavailable/);
+        assert.throws(()=>withFixtureWriteSync(h,()=>assert.fail()),/unavailable/);
+        assert.throws(()=>disposeDisposable(h),/unavailable/);
+        assert.equal(pinsFor(h),undefined);
+        assert.deepEqual(tree(h.root),initial);
+        if(kind==='deleted') assert(!fs.existsSync(lock));
+        else assert.deepEqual(fs.readFileSync(lock),kind==='reacquired'?changed:original);
+      } finally {
+        if(pinsFor(h)) { try { disposeDisposable(h); } catch {} }
+        for(const file of [lock,alias]) fs.rmSync(file,{force:true});
+        fs.rmSync(h.root,{recursive:true,force:true});
+      }
+    });
+  }
+  test('unobserved nonce change and restoration cannot be detected',({handle,read})=>{
+    const lock=handle.root+'.lock', bytes=fs.readFileSync(lock);
+    fs.writeFileSync(lock,crypto.randomBytes(16));
+    fs.writeFileSync(lock,bytes);
+    assert.equal(read().rows.length,13);
+  });
+  test('missing lock refuses before the first file open',()=>{
+    const h=createDisposable();
+    try {
+      fs.unlinkSync(h.root+'.lock');
+      const reader=privateReader(h.root,()=>{},'beforeOpen');
+      assert.throws(()=>reader.read(h,'1'),/unavailable/);
+      assert.equal(reader.opens(),0);
+      assert.throws(()=>disposeDisposable(h),/unavailable/);
+    } finally { fs.rmSync(h.root,{recursive:true,force:true}); }
+  });
+  test('failed tree removal revokes handle and leaves explicit fixture cleanup',()=>{
+    const filename=require.resolve('./journal-v3-disposable.cjs');
+    const m=new Module(filename,module), original=Module.createRequire(filename);
+    const mock={...fs,rmSync(){throw Error('injected removal failure');}};
+    m.filename=filename;
+    m.require=id=>id==='node:fs'?mock:original(id);
+    m._compile(fs.readFileSync(filename,'utf8'),filename);
+    const h=m.exports.createDisposable();
+    try {
+      assert.throws(()=>m.exports.disposeDisposable(h),{message:'unavailable'});
+      assert.equal(m.exports.pinsFor(h),undefined);
+      assert(fs.existsSync(h.root));
+      assert(!fs.existsSync(h.root+'.lock'));
+    } finally { fs.rmSync(h.root,{recursive:true,force:true}); }
+  });
+  for(const value of [1,Promise.resolve()]) test('return contract cannot undo '+typeof value+' callback effects',({handle,file,read})=>{
+    assert.throws(()=>withFixtureWriteSync(handle,()=>{
+      fs.writeFileSync(file(current),after);
+      return value;
+    }),/unavailable/);
+    assert.deepEqual(read().rows.find(r=>r.name===current).value,after);
+  });
+  {
+    const h=createDisposable(), name='deferred microtask writes after the wrapper returns';
+    try {
+      for(const r of rows) if(r.type==='regular')
+        fs.writeFileSync(path.join(h.root,r.name),r.value,{flag:'wx',mode:0o600});
+      let deferred;
+      withFixtureWriteSync(h,()=>{
+        deferred=Promise.resolve().then(()=>fs.writeFileSync(path.join(h.root,current),after));
+      });
+      const observed=()=>observeInventory(h,'1').rows.find(r=>r.name===current).value;
+      assert.deepEqual(observed(),before);
+      await deferred;
+      assert.deepEqual(observed(),after);
+      checks.push(name); console.log('PASS',name);
+    } finally { disposeDisposable(h); }
+  }
+  test('wrong-handle callback can leave stale bytes despite sibling lock',({handle,file})=>{
+    const other=createDisposable(), changed=Buffer.from(before);
+    changed[0]^=1;
+    try {
+      const reader=privateReader(file(current),()=>withFixtureWriteSync(other,()=>{
+        fs.writeFileSync(file(current),changed);
+      }),'afterSecond');
+      assert.deepEqual(reader.read(handle,'1').rows.find(r=>r.name===current).value,before);
+      assert.deepEqual(fs.readFileSync(file(current)),changed);
+    } finally { disposeDisposable(other); }
+  });
+  test('direct child writer ignores sibling lock after final close',({handle,file})=>{
+    const reader=privateReader(handle.root,()=>execFileSync(process.execPath,['-e',
+      "require('fs').writeFileSync(process.argv[1],'changed')",file(current)]),'finalClose');
+    assert.deepEqual(reader.read(handle,'1').rows.find(r=>r.name===current).value,before);
+    assert.equal(fs.readFileSync(file(current),'utf8'),'changed');
   });
   test('refusal preserves the entire fixture',({file,refuse,handle})=>{
     fs.writeFileSync(file('store/unknown'),'unexpected');

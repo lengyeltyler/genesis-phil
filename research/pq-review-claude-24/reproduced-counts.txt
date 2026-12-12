@@ -1,0 +1,22 @@
+# Claude review 24 reproduced counts (Linux aarch64, uid 1001, kernel 6.8.0-149, ext4, Node v22.23.5)
+# Code: 27895922b4d09d7b2b9fcbf6ee1751b33d9c0b54; 169 runnable .cjs files verified (sorted aggregate dc781e71...be6a); run from repository root
+journal-v3-inventory rc=0 pass=68 fail=0
+journal-v3-bundle rc=0 pass=44 fail=0 skipword=0
+journal-v3-stage rc=0 pass=90 fail=0 skipword=2
+journal-v3-codec rc=0 pass=36 fail=0 skipword=0
+exact-bytes rc=0 pass=26 fail=0 skipword=0
+tests rc=0 pass=66 fail=0 skipword=0
+snapshot-classifier rc=0 pass=26 fail=0 skipword=0
+evidence rc=0 pass=33 fail=0 skipword=0
+store-identity rc=0 pass=13 fail=0 skipword=0
+sealed-crash rc=0 pass=4 fail=0 skipword=0
+assembler rc=0 pass=32 fail=0 skipword=0
+sealed-journal rc=0 pass=36 fail=0 skipword=0
+authority rc=0 pass=13 fail=0 skipword=0
+inclusion rc=0 pass=32 fail=0 skipword=0
+plan rc=0 pass=54 fail=0 skipword=1
+plan-crash rc=0 pass=27 fail=0 skipword=0
+assembler-flow rc=0 pass=14 fail=0 skipword=0
+TOTAL 614 (fresh-on-Mac suites 330; prior suites 284 including synthetic assembler-flow 14)
+TOTAL excluding synthetic assembler-flow: 600
+Skipped: none. skipword matches are test names: stage x2 ('...skipped transition...'), plan x1 ('...refuses skipped generation').

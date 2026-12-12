@@ -193,3 +193,13 @@ The test harness associates a BigInt generation with each issued handle. Call `w
 This is in-process instrumentation for controlled synchronous tests. The callback must use the corresponding fixture. Deferred work, direct writes, other processes and changes after return are outside the guarantee. It provides no writer exclusion or continuity through a decision. The generation stays outside rows, identities, bundles and confirmations. The reader remains read-only.
 
 Regular files also require zero setuid, setgid and sticky bits. Retained directory descriptors provide identity while open. Birth time is supplementary and can coincide on ext4. Disposal normalizes filesystem errors to unavailable and revokes the handle even if the original root has moved. The caller that moved it must clean up the renamed tree.
+
+## Review 24 — sibling lock in disposable fixtures
+
+The harness exclusively creates `<root>.lock` beside each new private tree and retains the descriptor through disposal. The file contains exactly 16 random bytes with mode 0600. The lock never occupies an inventory slot. A second cooperative creator encounters EEXIST. There is no takeover, expiry, automatic stale-file removal or live path API.
+
+The reader samples the even BigInt writeEpoch and checks the lock before scanning and after closing scan descriptors. Check the retained descriptor and current path against acquisition device, inode and birth time. Require a regular file, one link, current user, exact mode, length and original nonce. A failed lock check permanently invalidates that hold. No nonce, descriptor, lock identity or writeEpoch enters rows, returned identities or the simulated confirmation. The unrelated bundle generation is unchanged.
+
+Disposal revokes the handle and checks ownership before removing the fixture and again before unlinking the sibling. Close all descriptors even on refusal. Lost ownership preserves the remaining artifacts. Failed tree removal can leave a partial tree with no retry handle. The test that created it must independently verify ownership before cleaning up its own leftovers. The harness never sweeps the temporary directory. An exited holder can leave both tree and sibling.
+
+This protocol relies on cooperating callers and controlled fixtures. Path checks and unlink are separate operations. A change restored between checks can escape detection. Direct writers can ignore the file. No kernel lock, durable lease, authenticated owner, decision-time check or recovery authority is provided.

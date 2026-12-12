@@ -1,0 +1,40 @@
+{
+ "method": "strace -f -y -e trace=openat,pread64,pwrite64,close,newfstatat,statx; one direct trial per position; marker is stat(\"/claude24-marker-<position>\") issued immediately before the injected write. R-open = reader openat with O_NOFOLLOW|O_NONBLOCK; R-read = reader pread64 on that fd; WRITE = probe pwrite64 on the target.",
+ "trials": {
+  "start": {
+   "accepted": true,
+   "returned": "post",
+   "scanFdsUnderRootAtInjection": 6,
+   "readerTargetOpensAtInjection": 0,
+   "syscallOrder": "MARK WRITE R-open R-read R-open R-read"
+  },
+  "beforeBoth": {
+   "accepted": false,
+   "returned": null,
+   "scanFdsUnderRootAtInjection": 12,
+   "readerTargetOpensAtInjection": 1,
+   "syscallOrder": "MARK WRITE R-open"
+  },
+  "betweenReads": {
+   "accepted": false,
+   "returned": null,
+   "scanFdsUnderRootAtInjection": 12,
+   "readerTargetOpensAtInjection": 2,
+   "syscallOrder": "R-open R-read MARK WRITE R-open"
+  },
+  "afterSecond": {
+   "accepted": false,
+   "returned": null,
+   "scanFdsUnderRootAtInjection": 12,
+   "readerTargetOpensAtInjection": 2,
+   "syscallOrder": "R-open R-read R-open R-read MARK WRITE"
+  },
+  "finalClose": {
+   "accepted": true,
+   "returned": "pre",
+   "scanFdsUnderRootAtInjection": 6,
+   "readerTargetOpensAtInjection": 2,
+   "syscallOrder": "R-open R-read R-open R-read MARK WRITE"
+  }
+ }
+}

@@ -220,3 +220,7 @@ Claude reproduced 589 checks on non-root Linux at 24d4468. The disposable harnes
 ## December 12 UTC review 23 follow-up
 
 Claude reproduced 603 checks on non-root Linux at 2cfa88f. The disposable reader now detects overlapping cooperative writes during one scan. Direct writes can still pass. Fresh Mac passes total 330 plus 284 prior, for 614 recorded across seventeen suites. [Review 24](pq-18/CLAUDE-NEXT-REVIEW.md) precedes a fixture lock decision. Runtime adoption remains blocked.
+
+## December 12 UTC review 24 follow-up
+
+Claude reproduced 614 checks on non-root Linux at 2789592. The disposable harness now retains an exclusively created sibling lock and checks it around each scan. Direct writers can still ignore it. Fresh Mac passes total 346 plus 284 prior, for 630 recorded across seventeen suites. [Review 25](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any fixture decision integration. Runtime adoption stays blocked.

@@ -2,7 +2,7 @@
 // Read-only, single-operation disposable fixtures only. No hold or session API.
 const fs=require('node:fs'), path=require('node:path');
 const {layout}=require('./journal-v3-layout.cjs');
-const {pinsFor,stableGeneration}=require('./journal-v3-disposable.cjs');
+const {pinsFor,stableWriteEpoch}=require('./journal-v3-disposable.cjs');
 const {O_RDONLY,O_NOFOLLOW,O_NONBLOCK,O_DIRECTORY}=fs.constants;
 const big={bigint:true};
 const stat=file=>fs.lstatSync(file,big);
@@ -128,9 +128,9 @@ function scan(handle,op,fds) {
 }
 function observeInventory(handle,operationId) {
   const fds=[];
-  let result,generation;
+  let result,writeEpoch;
   try {
-    generation=stableGeneration(handle);
+    writeEpoch=stableWriteEpoch(handle);
     result=scan(handle,operationId,fds);
   }
   catch { result=null; }
@@ -139,7 +139,7 @@ function observeInventory(handle,operationId) {
       try { fs.closeSync(fd); } catch { result=null; }
     }
   }
-  check(result && stableGeneration(handle)===generation);
+  check(stableWriteEpoch(handle)===writeEpoch && result);
   return result;
 }
 module.exports=Object.freeze({observeInventory});

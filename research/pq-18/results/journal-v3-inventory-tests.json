@@ -1,5 +1,5 @@
 {
-  "passed": 68,
+  "passed": 84,
   "checks": [
     "clean fixture has identical tree and exact rows and feeds model once",
     "mutating returned bytes cannot change a subsequent read",
@@ -68,6 +68,22 @@
     "refuse special bit 4000",
     "refuse special bit 2000",
     "refuse special bit 1000",
+    "sibling lock is private and excludes a second process",
+    "exited holder leaves a stale sibling until explicit test cleanup",
+    "lock loss at final descriptor close: deleted",
+    "lock loss at final descriptor close: replaced with same nonce",
+    "lock loss at final descriptor close: reacquired",
+    "lock loss at final descriptor close: nonce changed",
+    "lock loss at final descriptor close: extra link",
+    "lock loss at final descriptor close: wrong mode",
+    "unobserved nonce change and restoration cannot be detected",
+    "missing lock refuses before the first file open",
+    "failed tree removal revokes handle and leaves explicit fixture cleanup",
+    "return contract cannot undo number callback effects",
+    "return contract cannot undo object callback effects",
+    "deferred microtask writes after the wrapper returns",
+    "wrong-handle callback can leave stale bytes despite sibling lock",
+    "direct child writer ignores sibling lock after final close",
     "refusal preserves the entire fixture"
   ],
   "skipped": [],
@@ -109,7 +125,7 @@
   "measurements": {
     "rewrites": 200,
     "unchangedTimes": 0,
-    "minPositiveCtimeDeltaNs": "37625",
+    "minPositiveCtimeDeltaNs": "34833",
     "unpinnedRecreations": 50,
     "fileReuse": 0,
     "dirReuse": 0

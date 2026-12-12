@@ -202,3 +202,7 @@ Run `node research/pq-18/journal-v3-inventory-tests.cjs` from the repository roo
 ## Review 23 follow-up
 
 Run `node research/pq-18/journal-v3-inventory-tests.cjs` from the repository root as a regular user. The suite distinguishes direct writes from cooperative writes, reports simulated file modes and records timing trials separately. See the [review response](REVIEW23-RESPONSE.md).
+
+## Review 24 follow-up
+
+Run `node research/pq-18/journal-v3-inventory-tests.cjs` as a regular user from the repository root. Each disposable fixture now owns a sibling lock file. Tests cover child processes and explicit cleanup. See the [review response](REVIEW24-RESPONSE.md).

@@ -14,13 +14,13 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude review 23 reproduced all 603 prior checks on non-root Linux at 2cfa88f. A per-fixture counter now detects cooperative writes during a disposable scan. Direct writes can still escape detection. The counter supplies no exclusion or authority to act.
+Claude review 24 reproduced all 614 prior checks on non-root Linux at 2789592. A sibling lock now identifies a disposable fixture holder before and after each scan. Direct writers can still bypass this cooperative protocol. No decision or recovery authority is connected.
 
-Fresh Mac passes total 330 across six suites. Eleven unchanged suites contribute 284 prior checks, for 614 recorded across seventeen suites. See the [review response](pq-18/REVIEW23-RESPONSE.md).
+Fresh Mac passes total 346 across six suites. Eleven unchanged suites contribute 284 prior checks, for 630 recorded across seventeen suites. See the [review response](pq-18/REVIEW24-RESPONSE.md).
 
 ## Next sequence
 
-1. Obtain [independent cooperative write review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before modelling lock continuity in disposable fixtures.
+1. Obtain [independent sibling lock review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before extending fixture checks through decision and release.
 2. Define a new source-session format and authoritative journal revision/export policy. Keep old observed journals unmigrated when their inclusion history is missing. Extend interrupted initialization/registration/recovery handling and quotas.
 3. Validate read-only behavior against a real provider; settle ancestry and pending-transaction evidence, inner signature validation, account-wide dependencies and the execution lease. Keep action recommendations non-executable until these gates are reviewed.
 4. Revisit the execution bridge only after those checks. Unlock reconciliation optimization stays deferred until reorg handling is sound.
@@ -31,4 +31,4 @@ Fresh Mac passes total 330 across six suites. Eleven unchanged suites contribute
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW23-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW24-RESPONSE.md for this checkpoint.
