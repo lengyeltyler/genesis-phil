@@ -105,3 +105,26 @@ Only explicit null represents confirmed absence. Empty bytes are present and hav
 `recheck(review, stage, current, temp, context)` derives a new observation and returns frozen status and changed fields. For comparable evidence it lists changed digests in stage, current, temp, before, after order followed by changed label and relations. Unsupported or oversized inputs short-circuit as stale with the unavailable input names. Identical validation failures still return stale with invalid_stage. Unchanged requires a verified pair and equality of all five digests and all three diagnostics. It can describe a repeated preserve outcome.
 
 This assumes a trusted in-memory review. It does not authenticate a supplied review, authorize recovery, detect a change restored between observations, prove elapsed freshness or prevent whole-store rollback. A future actor must independently review source identity, registrations, locks and inventory and re-observe under those locks. No filesystem or execution path consumes the result.
+
+## Review 19 experiment — private session and context identity
+
+Each snapshot now includes a public contextDigest. Compute scopeHash as lowercase SHA-256 of UTF-8 canonical scope JSON, using the same recursive UTF-16 key ordering as the envelope. Hash the UTF-8 canonical JSON of the following six fields with SHA-256 and encode as lowercase hex.
+
+| Field | Value |
+|---|---|
+| domain | Phil.PQ18.Encrypted.v3 |
+| envelope | Phil.PQ18.SealedJournal.v3 |
+| record | Phil.PQ18.SealedJournalRecord.v3 |
+| scopeHash | Canonical scope digest |
+| stage | Phil.PQ18.SealedJournalStage.v3 |
+| storeId | Trusted pinned store identity |
+
+No password or derived key participates. Recheck lists contextDigest first when it differs or cannot be computed. Password-only changes fail stage authentication. The five byte digests and three diagnostic fields still have to agree. This addition changes no record bytes or authenticated encryption format.
+
+The trusted synchronous observation callback passed to `openReviewSession(observe)` supplies exactly stage, current, temp and context. It must return fresh raw evidence from the same source on each call. Opening calls it once and holds a frozen review privately. The frozen handle exposes only `decide()`. The first attempt consumes the observation source before calling it again. It returns the original diagnostic label only on unchanged evidence. A supplied argument, unavailable second read, changed evidence, repeated invalid stage or repeated attempt gives stale. Invalid opening inputs can refuse construction. No outside review can set or replace the held snapshot.
+
+The lower-level recheck remains a value comparison on trusted data. A matching copy can compare equal there. It is unsuitable as a recovery authorization interface. The session cannot guarantee its observer is honest, that another observer is excluded or that evidence was unchanged between reads. A change restored before decision is invisible. No actual lock, elapsed-time assurance, confirmation, file installation, replay or cleanup is implemented.
+
+### Before any real recovery procedure
+
+Verify source authority, registration, metadata and store identity under source guard and service locks followed by store guard and journal locks. Require continuous exclusion across observation, decision and action and fresh inspection immediately before durable changes. Enforce complete bounded inventories, unknown-artifact refusal, safe reads and exact hashes including the exported snapshot and its classification. Route stopped-owner evidence through one reviewed dispatcher. Require explicit confirmation bound to the entire reviewed evidence. Test interrupted recovery and directory synchronization at each durable boundary. Reboot and physical power-loss evidence remain separate gates.

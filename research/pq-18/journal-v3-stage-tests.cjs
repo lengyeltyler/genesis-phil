@@ -268,7 +268,7 @@ async function run(root) {
   const unchanged = {status:'unchanged',changed:[]};
   const stale = (...changed) => ({status:'stale',changed});
   test('maximum-size snapshot binds all five exact byte images',()=>{
-    assert.deepEqual(review,{label:forward,currentRelation:'before',tempRelation:'after',
+    assert.deepEqual(review,{contextDigest:review.contextDigest,label:forward,currentRelation:'before',tempRelation:'after',
       digests:{stage:sha(stage),current:sha(before),temp:sha(after),before:sha(before),after:sha(after)}});
     assert(Object.isFrozen(review) && Object.isFrozen(review.digests));
   });
@@ -342,7 +342,7 @@ async function run(root) {
   });
   test('failure to reauthenticate cannot reproduce a valid review',()=>{
     assert.deepEqual(S.recheck(review,stage,before,after,{...ctx,storeId:'f'.repeat(64)}),
-      stale('before','after','label','currentRelation','tempRelation'));
+      stale('contextDigest','before','after','label','currentRelation','tempRelation'));
   });
   test('repeated invalid stage or absence cannot be unchanged',()=>{
     for(const bad of [null,Buffer.from('broken')]) {
@@ -365,8 +365,117 @@ async function run(root) {
     const altered={...review,label:installed,currentRelation:'after',tempRelation:'absent'};
     assert.deepEqual(S.recheck(altered,stage,before,after,ctx),stale('label','currentRelation','tempRelation'));
   });
+  const raw = () => ({stage,current:before,temp:after,context:ctx});
+  test('context fingerprint uses canonical public scope and all schema identifiers',()=>{
+    // Independent key ordering via JSON replacer, with explicit schema literals.
+    const sorted = (key,x) => x && typeof x==='object' && !Array.isArray(x)
+      ? Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])) : x;
+    const scopeHash=sha(Buffer.from(JSON.stringify(scope,sorted)));
+    const expected=sha(wire({domain:'Phil.PQ18.Encrypted.v3',envelope:'Phil.PQ18.SealedJournal.v3',
+      record:'Phil.PQ18.SealedJournalRecord.v3',scopeHash,stage:'Phil.PQ18.SealedJournalStage.v3',storeId:ctx.storeId}));
+    assert.equal(review.contextDigest,expected);
+    const reordered=Object.fromEntries(Object.entries(scope).reverse());
+    assert.deepEqual(S.recheck(review,stage,before,after,{...ctx,scope:reordered}),unchanged);
+  });
+  test('password change fails authentication without changing the public context digest',()=>{
+    const wrong={...ctx,password:crypto.randomBytes(32).toString('hex')};
+    assert.equal(S.snapshotEvidence(stage,before,after,wrong).contextDigest,review.contextDigest);
+    assert.deepEqual(S.recheck(review,stage,before,after,wrong),
+      stale('before','after','label','currentRelation','tempRelation'));
+  });
+  test('scope change is named even when another observation is unavailable',()=>{
+    const other={...ctx,scope:{...scope,operationId:'2'}};
+    assert.deepEqual(S.recheck(review,stage,before,after,other),
+      stale('contextDigest','before','after','label','currentRelation','tempRelation'));
+    assert.deepEqual(S.recheck(review,stage,before,undefined,other),stale('contextDigest','temp'));
+    assert.deepEqual(S.recheck(review,stage,before,after,null),stale('contextDigest'));
+  });
+  test('identical evidence with a missing or altered context digest is stale',()=>{
+    const {contextDigest,...old}=review;
+    assert.deepEqual(S.recheck(old,stage,before,after,ctx),stale('contextDigest'));
+    assert.deepEqual(S.recheck({...old,contextDigest:'wrong'},stage,before,after,ctx),stale('contextDigest'));
+  });
+  test('session privately captures once and decides once from a second observation',()=>{
+    let calls=0;
+    const session=S.openReviewSession(()=>{ calls++; return raw(); });
+    assert.equal(calls,1); assert(Object.isFrozen(session));
+    assert.deepEqual(Reflect.ownKeys(session),['decide']);
+    assert.equal(session.decide(),forward);
+    assert.equal(session.decide(),'stale');
+    assert.equal(calls,2);
+  });
+  test('unchanged child and preserve outcomes remain diagnostic only',()=>{
+    assert.equal(S.openReviewSession(()=>({...raw(),current:after})).decide(),installed);
+    assert.equal(S.openReviewSession(()=>({...raw(),temp:torn})).decide(),preserve);
+  });
+  test('session refuses a copied review at capture and decision',()=>{
+    const forged=structuredClone(review);
+    assert.throws(()=>S.openReviewSession(forged));
+    assert.throws(()=>S.openReviewSession(raw,forged));
+    assert.throws(()=>S.openReviewSession(()=>forged));
+    assert.throws(()=>S.openReviewSession(()=>({...raw(),review:forged})));
+    const session=S.openReviewSession(raw);
+    assert.equal(session.decide(forged),'stale');
+    assert.equal(session.decide(),'stale');
+  });
+  test('review substitution on second observation cannot replace private evidence',()=>{
+    let data=raw();
+    const session=S.openReviewSession(()=>data);
+    data=structuredClone(review);
+    assert.equal(session.decide(),'stale');
+  });
+  test('direct mutation between capture and decision consumes the attempt',()=>{
+    const data={...raw(),current:Buffer.from(before)};
+    const session=S.openReviewSession(()=>data);
+    data.current[0]^=1;
+    assert.equal(session.decide(),'stale');
+    data.current[0]^=1;
+    assert.equal(session.decide(),'stale');
+  });
+  test('a different stage with identical diagnostics cannot decide',()=>{
+    const data=raw();
+    const session=S.openReviewSession(()=>data);
+    data.stage=pack(pair);
+    assert.equal(session.decide(),'stale');
+  });
+  test('session observes context mutation in place',()=>{
+    const data={...raw(),context:structuredClone(ctx)};
+    const session=S.openReviewSession(()=>data);
+    data.context.scope.operationId='2';
+    assert.equal(session.decide(),'stale');
+  });
+  test('repeated invalid stage never produces a decision label',()=>{
+    const broken={...raw(),stage:Buffer.from('broken')};
+    const session=S.openReviewSession(()=>broken);
+    assert.equal(session.decide(),'stale'); assert.equal(session.decide(),'stale');
+  });
+  test('failed observation and unavailable evidence consume session',()=>{
+    for (const fail of [()=>{throw Error('unavailable');},()=>({...raw(),temp:undefined})]) {
+      let read=raw;
+      const session=S.openReviewSession(()=>read());
+      read=fail;
+      assert.equal(session.decide(),'stale');
+      read=raw;
+      assert.equal(session.decide(),'stale');
+    }
+  });
+  test('nested decision cannot reuse the session',()=>{
+    let session, nested;
+    session=S.openReviewSession(()=>{
+      if (session) nested=session.decide();
+      return raw();
+    });
+    assert.equal(session.decide(),forward);
+    assert.equal(nested,'stale');
+  });
+  test('known limitation: restoration before second observation is invisible',()=>{
+    const data={...raw(),temp:Buffer.from(after)};
+    const session=S.openReviewSession(()=>data);
+    data.temp[0]^=1; data.temp[0]^=1;
+    assert.equal(session.decide(),forward);
+  });
   const result={passed:checks.length,checks,platform:process.platform,node:process.version,
-    scope:'Disposable synthetic provider and encrypted fixtures. In-memory stage, temporary image and evidence recheck diagnostics only.'};
+    scope:'Disposable synthetic provider and encrypted fixtures. In-memory stage, evidence and one-shot review session diagnostics. No filesystem lock.'};
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-stage-tests.json'),JSON.stringify(result,null,2)+'\n');
 }
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'phil-stage-'));

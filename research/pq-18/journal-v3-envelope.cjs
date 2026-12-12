@@ -97,4 +97,4 @@ function unseal(type, bytes, context) {
     plain?.fill(0);
   }
 }
-module.exports = Object.freeze({RECORD,STAGE,RECORD_PLAIN,STAGE_PLAIN,STAGE_BYTES,seal,unseal});
+module.exports = Object.freeze({DOMAIN,RECORD,STAGE,RECORD_PLAIN,STAGE_PLAIN,STAGE_BYTES,seal,unseal});

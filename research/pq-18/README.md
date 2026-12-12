@@ -182,3 +182,7 @@ Run `node research/pq-18/journal-v3-stage-tests.cjs` for 58 checks including the
 ## Review 18 follow-up
 
 Run `node research/pq-18/journal-v3-stage-tests.cjs` for 75 checks including stale-review detection. The review compares exact stage, current, temporary and both staged record digests in memory. Unchanged can still mean preserve. See [review response](REVIEW18-RESPONSE.md).
+
+## Review 19 follow-up
+
+Run `node research/pq-18/journal-v3-stage-tests.cjs` for 90 checks including context identity and a one-shot session that holds its own review. The in-memory observer models no real exclusion. See [review response](REVIEW19-RESPONSE.md) and [session contract](JOURNAL-V3-PROPOSAL.md).

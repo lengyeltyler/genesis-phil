@@ -1,0 +1,84 @@
+{
+  "max_stage": {
+    "stageBytes": 2796479,
+    "STAGE_BYTES": 2796479,
+    "recordBytes": [
+      524288,
+      524288
+    ],
+    "snap": {
+      "label": "foreign_preserve",
+      "currentRelation": "adjacent_descendant_of_after",
+      "tempRelation": "after"
+    },
+    "deepFrozen": true
+  },
+  "recheck": {
+    "identical": "unchanged:",
+    "distinctStageSameRecords": "stale:stage",
+    "currentOneByte": "stale:current,label,currentRelation",
+    "currentToChild": "stale:current,label,currentRelation",
+    "nullToEmptyTemp": "stale:temp,label,tempRelation",
+    "absentToChildTemp": "stale:temp,tempRelation",
+    "childToTornTemp": "stale:temp,label,tempRelation",
+    "twoSealingsOfDescendant": {
+      "sameDiagnostics": true,
+      "relation": "adjacent_descendant_of_after",
+      "recheck": "stale:current"
+    },
+    "unsupportedU8Current": "stale:current",
+    "undefinedTemp": "stale:temp",
+    "oversizeStage": "stale:stage",
+    "changedContext": "stale:before,after,label,currentRelation,tempRelation",
+    "failedStage": "stale:stage,before,after,label,currentRelation,tempRelation",
+    "repeatedInvalidSameInputs": "stale:invalid_stage",
+    "nullReview": "stale:stage,current,temp,before,after,label,currentRelation,tempRelation",
+    "invalidReviewDigests": {
+      "stage": "73e64ddafd0af07992a761aa7e6bde3fb7e987f5bcda214c65c2220ae79ae3e9",
+      "current": "79e1a5bd3c285ba430dab6a6c4ad103b6f81ddca05afbde91a940d32fac81811",
+      "temp": null,
+      "before": null,
+      "after": null
+    }
+  },
+  "snapshot_refusals": {
+    "u8": "threw",
+    "undef": "threw",
+    "str": "threw",
+    "oversizeCurrent": "threw"
+  },
+  "mutation": {
+    "reviewUnchanged": true,
+    "recheckAfterMutation": "stale:current,label,currentRelation"
+  },
+  "review_trust": {
+    "handMadeReviewAccepted": "unchanged:"
+  },
+  "compat": {
+    "decodeParent": "decoded",
+    "decodeChild": "refused",
+    "assessInstall": [
+      "roll_forward_eligible",
+      "already_installed_clear_stage",
+      "foreign_preserve",
+      "foreign_preserve"
+    ],
+    "withTemp": [
+      "roll_forward_eligible|before|absent",
+      "roll_forward_eligible|before|after",
+      "already_installed_clear_stage|after|after",
+      "already_installed_clear_stage|after|absent",
+      "foreign_preserve|adjacent_descendant_of_after|absent",
+      "foreign_preserve|missing|absent",
+      "foreign_preserve|before|inconsistent"
+    ]
+  },
+  "kdf": {
+    "snapshotParent": 3,
+    "snapshotDescendant": 5,
+    "recheckParent": 3,
+    "recheckDescendant": 5,
+    "recheckDamaged": 1,
+    "recheckUnsupported": 0
+  }
+}

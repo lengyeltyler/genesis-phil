@@ -1,5 +1,5 @@
 {
-  "passed": 75,
+  "passed": 90,
   "checks": [
     "maximum pair at exact compact wire bound",
     "stage one byte over fails before parsing",
@@ -75,9 +75,24 @@
     "failure to reauthenticate cannot reproduce a valid review",
     "repeated invalid stage or absence cannot be unchanged",
     "unreadable inputs cannot collapse into confirmed absence",
-    "digests alone cannot bypass inconsistent recorded diagnostics"
+    "digests alone cannot bypass inconsistent recorded diagnostics",
+    "context fingerprint uses canonical public scope and all schema identifiers",
+    "password change fails authentication without changing the public context digest",
+    "scope change is named even when another observation is unavailable",
+    "identical evidence with a missing or altered context digest is stale",
+    "session privately captures once and decides once from a second observation",
+    "unchanged child and preserve outcomes remain diagnostic only",
+    "session refuses a copied review at capture and decision",
+    "review substitution on second observation cannot replace private evidence",
+    "direct mutation between capture and decision consumes the attempt",
+    "a different stage with identical diagnostics cannot decide",
+    "session observes context mutation in place",
+    "repeated invalid stage never produces a decision label",
+    "failed observation and unavailable evidence consume session",
+    "nested decision cannot reuse the session",
+    "known limitation: restoration before second observation is invisible"
   ],
   "platform": "darwin",
   "node": "v22.14.0",
-  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory stage, temporary image and evidence recheck diagnostics only."
+  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory stage, evidence and one-shot review session diagnostics. No filesystem lock."
 }

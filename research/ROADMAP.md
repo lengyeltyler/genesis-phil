@@ -200,3 +200,7 @@ Claude reproduced 447 prior checks on Linux at cdd5c35. The disconnected v3 mode
 ## December 12 UTC review 18 follow-up
 
 Claude reproduced 470 prior checks on Linux at 37a22a8. The disconnected v3 model now detects changed evidence even when diagnostic labels match. Fresh Mac passes total 203 plus 284 prior, for 487 recorded across fifteen suites. [Review 19](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further recovery work. No filesystem adoption or execution integration.
+
+## December 12 UTC review 19 follow-up
+
+Claude reproduced 487 prior checks on Linux at 72a9d5d. A disconnected one-shot session now binds public context and compares fresh evidence with its own private review. It cannot detect a change restored between observations or provide actual locking. Fresh Mac passes total 218 plus 284 prior, for 502 recorded across fifteen suites. [Review 20](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further recovery work. No runtime adoption or execution integration.

@@ -2,6 +2,7 @@
 // In-memory experiment. No installation, crash recovery or export authority.
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
+const {canonical} = require('./signer-codec.cjs');
 const B = require('./exact-bytes.cjs');
 const E = require('./journal-v3-envelope.cjs');
 const C = require('./journal-v3-codec.cjs');
@@ -96,8 +97,18 @@ function capture(value) {
 function digest(bytes) {
   return bytes === null ? null : createHash('sha256').update(bytes).digest('hex');
 }
+// Public identity only. Never include the password or a password-derived value.
+function fingerprint({scope,storeId}) {
+  assert(typeof storeId === 'string' && /^[0-9a-f]{64}$/.test(storeId));
+  const scopeHash = B.digest(Buffer.from(canonical(scope)));
+  return B.digest(Buffer.from(canonical({scopeHash,storeId,domain:E.DOMAIN,
+    envelope:E.RECORD,record:C.RECORD,stage:E.STAGE})));
+}
 function snapshotEvidence(input,current,temp,context) {
   assert.equal(unavailable(input,current,temp).length,0,'bounded Buffers or explicit null required');
+  return snapshot(input,current,temp,context,fingerprint(context));
+}
+function snapshot(input,current,temp,context,contextDigest) {
   const stage = capture(input), observed = capture(current), temporary = capture(temp);
   const hashes = {stage:digest(stage),current:digest(observed),temp:digest(temporary)};
   let pair;
@@ -105,11 +116,11 @@ function snapshotEvidence(input,current,temp,context) {
     pair = verifiedPair(stage,context);
   } catch {
     // No authenticated images, so even an identical failure cannot pass recheck.
-    return Object.freeze({label:'invalid_stage',currentRelation:'unchecked',tempRelation:'unchecked',
+    return Object.freeze({contextDigest,label:'invalid_stage',currentRelation:'unchecked',tempRelation:'unchecked',
       digests:Object.freeze({...hashes,before:null,after:null})});
   }
   const result = describe(pair,observed,temporary,context);
-  return Object.freeze({...result,digests:Object.freeze({...hashes,
+  return Object.freeze({...result,contextDigest,digests:Object.freeze({...hashes,
     before:B.digest(pair.before),after:B.digest(pair.after)})});
 }
 function comparison(changed) {
@@ -117,9 +128,15 @@ function comparison(changed) {
 }
 function recheck(review,input,current,temp,context) {
   const failures = unavailable(input,current,temp);
-  if (failures.length) return comparison(failures);
-  const fresh = snapshotEvidence(input,current,temp,context);
-  const changed = [];
+  let contextDigest;
+  try {
+    contextDigest = fingerprint(context);
+  } catch {
+    return comparison(['contextDigest',...failures]);
+  }
+  const changed = review?.contextDigest === contextDigest ? [] : ['contextDigest'];
+  if (failures.length) return comparison([...changed,...failures]);
+  const fresh = snapshot(input,current,temp,context,contextDigest);
   for (const name of Object.keys(fresh.digests)) {
     if (review?.digests?.[name] !== fresh.digests[name]) changed.push(name);
   }
@@ -129,4 +146,31 @@ function recheck(review,input,current,temp,context) {
   if (fresh.label === 'invalid_stage' && !changed.length) changed.push('invalid_stage');
   return comparison(changed);
 }
-module.exports = Object.freeze({build,decode,assessInstall,assessWithTemp,snapshotEvidence,recheck});
+
+// Simulates a single observation source, not a real lock. Only raw evidence
+// crosses this boundary. The low-level recheck remains a value comparison.
+function readEvidence(observe) {
+  const data = observe();
+  assert(data && typeof data === 'object' && !Array.isArray(data),'expected raw evidence');
+  assert.deepEqual(Reflect.ownKeys(data).sort(),['context','current','stage','temp'],'expected raw evidence');
+  return [data.stage,data.current,data.temp,data.context];
+}
+function openReviewSession(observe) {
+  assert(arguments.length === 1 && typeof observe === 'function','one observation source required');
+  const held = snapshotEvidence(...readEvidence(observe));
+  return Object.freeze({
+    decide() {
+      // Consume before re-observing, including stale, failed and reentrant calls.
+      const read = observe;
+      observe = null;
+      if (!read || arguments.length !== 0) return 'stale';
+      try {
+        const check = recheck(held,...readEvidence(read));
+        return check.status === 'unchanged' ? held.label : 'stale';
+      } catch {
+        return 'stale';
+      }
+    }
+  });
+}
+module.exports = Object.freeze({build,decode,assessInstall,assessWithTemp,snapshotEvidence,recheck,openReviewSession});

@@ -153,4 +153,4 @@ function classify(current, snapshot, context) {
   }
 }
 
-module.exports = Object.freeze({begin, advance, checkTransition, classify, relationToChild});
+module.exports = Object.freeze({RECORD, begin, advance, checkTransition, classify, relationToChild});
