@@ -178,3 +178,7 @@ The [stage suite](journal-v3-stage-tests.cjs) now covers four diagnostic outcome
 ## Review 17 follow-up
 
 Run `node research/pq-18/journal-v3-stage-tests.cjs` for 58 checks including the [temporary image matrix](JOURNAL-V3-PROPOSAL.md). The new diagnostic treats only explicit null as confirmed temporary absence. No result authorizes file changes. See the [review response](REVIEW17-RESPONSE.md).
+
+## Review 18 follow-up
+
+Run `node research/pq-18/journal-v3-stage-tests.cjs` for 75 checks including stale-review detection. The review compares exact stage, current, temporary and both staged record digests in memory. Unchanged can still mean preserve. See [review response](REVIEW18-RESPONSE.md).

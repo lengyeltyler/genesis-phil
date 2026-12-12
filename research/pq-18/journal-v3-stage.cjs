@@ -1,6 +1,7 @@
 'use strict';
 // In-memory experiment. No installation, crash recovery or export authority.
 const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
 const B = require('./exact-bytes.cjs');
 const E = require('./journal-v3-envelope.cjs');
 const C = require('./journal-v3-codec.cjs');
@@ -32,8 +33,9 @@ function decode(input, current, context) {
   });
 }
 function observation(value) {
+  if (value === null) return null;
   return Buffer.isBuffer(value) && value.length > 0 && value.length <= B.MAX_BYTES
-    ? copy(value) : null;
+    ? copy(value) : undefined;
 }
 function currentMatch(pair, observed) {
   if (observed?.equals(pair.before)) return 'roll_forward_eligible';
@@ -60,7 +62,10 @@ function assessWithTemp(input, current, temp, context) {
   } catch {
     return Object.freeze({label:'invalid_stage',currentRelation:'unchecked',tempRelation:'unchecked'});
   }
-  const tempRelation = temp === null ? 'absent'
+  return describe(pair,observed,temporary,context);
+}
+function describe(pair,observed,temporary,context) {
+  const tempRelation = temporary === null ? 'absent'
     : temporary?.equals(pair.after) ? 'after' : 'inconsistent';
   const match = currentMatch(pair,observed);
   const label = tempRelation === 'inconsistent' ? 'foreign_preserve' : match;
@@ -68,9 +73,60 @@ function assessWithTemp(input, current, temp, context) {
   let currentRelation;
   if (match === 'roll_forward_eligible') currentRelation = 'before';
   else if (match === 'already_installed_clear_stage') currentRelation = 'after';
-  else if (current === null) currentRelation = 'missing';
-  else if (!observed) currentRelation = 'unreadable';
+  else if (observed === null) currentRelation = 'missing';
+  else if (!observed?.length) currentRelation = 'unreadable';
   else currentRelation = C.relationToChild(pair.after,observed,context);
   return Object.freeze({label,currentRelation,tempRelation});
 }
-module.exports = Object.freeze({build,decode,assessInstall,assessWithTemp});
+
+// A present zero-length file has its own digest. Never coerce read failures
+// to absence. Stage bytes can exceed the record-only exact-bytes limit.
+const limits = {stage:E.STAGE_BYTES,current:B.MAX_BYTES,temp:B.MAX_BYTES};
+function unavailable(stage,current,temp) {
+  return Object.entries({stage,current,temp}).filter(([name,value]) =>
+    value !== null && (!Buffer.isBuffer(value) || value.length > limits[name])
+  ).map(([name]) => name);
+}
+function capture(value) {
+  if (value === null) return null;
+  const bytes = Buffer.alloc(value.length);
+  bytes.set(value);
+  return bytes;
+}
+function digest(bytes) {
+  return bytes === null ? null : createHash('sha256').update(bytes).digest('hex');
+}
+function snapshotEvidence(input,current,temp,context) {
+  assert.equal(unavailable(input,current,temp).length,0,'bounded Buffers or explicit null required');
+  const stage = capture(input), observed = capture(current), temporary = capture(temp);
+  const hashes = {stage:digest(stage),current:digest(observed),temp:digest(temporary)};
+  let pair;
+  try {
+    pair = verifiedPair(stage,context);
+  } catch {
+    // No authenticated images, so even an identical failure cannot pass recheck.
+    return Object.freeze({label:'invalid_stage',currentRelation:'unchecked',tempRelation:'unchecked',
+      digests:Object.freeze({...hashes,before:null,after:null})});
+  }
+  const result = describe(pair,observed,temporary,context);
+  return Object.freeze({...result,digests:Object.freeze({...hashes,
+    before:B.digest(pair.before),after:B.digest(pair.after)})});
+}
+function comparison(changed) {
+  return Object.freeze({status:changed.length ? 'stale' : 'unchanged',changed:Object.freeze(changed)});
+}
+function recheck(review,input,current,temp,context) {
+  const failures = unavailable(input,current,temp);
+  if (failures.length) return comparison(failures);
+  const fresh = snapshotEvidence(input,current,temp,context);
+  const changed = [];
+  for (const name of Object.keys(fresh.digests)) {
+    if (review?.digests?.[name] !== fresh.digests[name]) changed.push(name);
+  }
+  for (const name of ['label','currentRelation','tempRelation']) {
+    if (review?.[name] !== fresh[name]) changed.push(name);
+  }
+  if (fresh.label === 'invalid_stage' && !changed.length) changed.push('invalid_stage');
+  return comparison(changed);
+}
+module.exports = Object.freeze({build,decode,assessInstall,assessWithTemp,snapshotEvidence,recheck});

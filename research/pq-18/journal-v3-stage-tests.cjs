@@ -263,8 +263,110 @@ async function run(root) {
     assert.equal(assess(after),installed);
     assert.throws(()=>open(stage,after),/parent mismatch/);
   });
+  const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+  const review = S.snapshotEvidence(stage,before,after,ctx);
+  const unchanged = {status:'unchanged',changed:[]};
+  const stale = (...changed) => ({status:'stale',changed});
+  test('maximum-size snapshot binds all five exact byte images',()=>{
+    assert.deepEqual(review,{label:forward,currentRelation:'before',tempRelation:'after',
+      digests:{stage:sha(stage),current:sha(before),temp:sha(after),before:sha(before),after:sha(after)}});
+    assert(Object.isFrozen(review) && Object.isFrozen(review.digests));
+  });
+  test('new copies of identical inputs reproduce immutable review',()=>{
+    const result=S.recheck(review,Buffer.from(stage),Buffer.from(before),Buffer.from(after),ctx);
+    assert.deepEqual(result,unchanged);
+    assert(Object.isFrozen(result) && Object.isFrozen(result.changed));
+  });
+  test('one-byte stage damage invalidates both authenticated images',()=>{
+    const changed=Buffer.from(stage);
+    changed[0]^=1;
+    assert.deepEqual(S.recheck(review,changed,before,after,ctx),
+      stale('stage','before','after','label','currentRelation','tempRelation'));
+  });
+  test('one changed current whitespace byte invalidates exact match',()=>{
+    const changed=Buffer.from(before);
+    changed[changed.length-1]=10;
+    assert.deepEqual(S.recheck(review,stage,changed,after,ctx),stale('current','label','currentRelation'));
+  });
+  test('one changed temp whitespace byte invalidates exact match',()=>{
+    const changed=Buffer.from(after);
+    changed[changed.length-1]=10;
+    assert.deepEqual(S.recheck(review,stage,before,changed,ctx),stale('temp','label','tempRelation'));
+  });
+  test('valid temp exchanged for torn temp',()=>{
+    assert.deepEqual(S.recheck(review,stage,before,torn,ctx),stale('temp','label','tempRelation'));
+  });
+  test('two torn temps differ even with identical preserve diagnostics',()=>{
+    const original=S.snapshotEvidence(stage,before,torn,ctx);
+    const other=Buffer.from(torn);
+    other[0]^=1;
+    assert.deepEqual(S.recheck(original,stage,before,other,ctx),stale('temp'));
+  });
+  test('explicit absence and empty file differ in both directions',()=>{
+    const empty=Buffer.alloc(0);
+    const absent=S.snapshotEvidence(stage,null,null,ctx);
+    const present=S.snapshotEvidence(stage,null,empty,ctx);
+    assert.equal(absent.digests.current,null); assert.equal(absent.digests.temp,null);
+    assert.equal(present.digests.temp,sha(empty));
+    assert.deepEqual(S.recheck(absent,stage,null,null,ctx),unchanged);
+    assert.deepEqual(S.recheck(absent,stage,null,empty,ctx),stale('temp','tempRelation'));
+    assert.deepEqual(S.recheck(present,stage,null,null,ctx),stale('temp','tempRelation'));
+  });
+  test('distinct sealing of the same stage changes only the stage digest',()=>{
+    const replacement=pack(pair);
+    assert.deepEqual(S.recheck(review,replacement,before,after,ctx),stale('stage'));
+  });
+  test('resealed child in a new valid stage changes both stage and child identity',()=>{
+    // Test fixture only. Ordinary advance never reseals an existing revision.
+    const other=E.seal(E.RECORD,r2,ctx);
+    const absent=S.snapshotEvidence(stage,before,null,ctx);
+    assert.deepEqual(S.recheck(absent,S.build(before,other,ctx),before,null,ctx),stale('stage','after'));
+  });
+  test('two distinct adjacent descendants cannot share a review',()=>{
+    const later=S.snapshotEvidence(stage,third,null,ctx);
+    const other=E.seal(E.RECORD,E.unseal(E.RECORD,third,ctx),ctx);
+    assert.equal(later.currentRelation,'adjacent_descendant_of_after');
+    assert.deepEqual(S.recheck(later,stage,other,null,ctx),stale('current'));
+  });
+  test('advancing both stage images with identical preserve diagnostics',()=>{
+    const missing=S.snapshotEvidence(stage,null,null,ctx);
+    assert.deepEqual(S.recheck(missing,S.build(after,third,ctx),null,null,ctx),
+      stale('stage','before','after'));
+  });
+  test('review retains no caller-owned input references',()=>{
+    const inputs=[stage,before,after].map(x=>Buffer.from(x));
+    const snapshot=S.snapshotEvidence(...inputs,ctx);
+    assert.deepEqual(inputs,[stage,before,after]);
+    inputs.forEach(bytes=>bytes.fill(0));
+    assert.deepEqual(snapshot,review);
+  });
+  test('failure to reauthenticate cannot reproduce a valid review',()=>{
+    assert.deepEqual(S.recheck(review,stage,before,after,{...ctx,storeId:'f'.repeat(64)}),
+      stale('before','after','label','currentRelation','tempRelation'));
+  });
+  test('repeated invalid stage or absence cannot be unchanged',()=>{
+    for(const bad of [null,Buffer.from('broken')]) {
+      const invalid=S.snapshotEvidence(bad,null,null,ctx);
+      assert.equal(invalid.label,'invalid_stage');
+      assert.equal(invalid.digests.before,null); assert.equal(invalid.digests.after,null);
+      assert.deepEqual(S.recheck(invalid,bad,null,null,ctx),stale('invalid_stage'));
+    }
+  });
+  test('unreadable inputs cannot collapse into confirmed absence',()=>{
+    const absent=S.snapshotEvidence(stage,null,null,ctx);
+    for(const bad of [undefined,new Uint8Array(after),Buffer.alloc(B.MAX_BYTES+1)]) {
+      assert.throws(()=>S.snapshotEvidence(stage,null,bad,ctx),/bounded Buffers/);
+      assert.deepEqual(S.recheck(absent,stage,null,bad,ctx),stale('temp'));
+    }
+    assert.deepEqual(S.recheck(review,Buffer.alloc(E.STAGE_BYTES+1),undefined,undefined,ctx),
+      stale('stage','current','temp'));
+  });
+  test('digests alone cannot bypass inconsistent recorded diagnostics',()=>{
+    const altered={...review,label:installed,currentRelation:'after',tempRelation:'absent'};
+    assert.deepEqual(S.recheck(altered,stage,before,after,ctx),stale('label','currentRelation','tempRelation'));
+  });
   const result={passed:checks.length,checks,platform:process.platform,node:process.version,
-    scope:'Disposable synthetic provider and encrypted fixtures. In-memory journal stage, current and temporary image diagnostics only.'};
+    scope:'Disposable synthetic provider and encrypted fixtures. In-memory stage, temporary image and evidence recheck diagnostics only.'};
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-stage-tests.json'),JSON.stringify(result,null,2)+'\n');
 }
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'phil-stage-'));

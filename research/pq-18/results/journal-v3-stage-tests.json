@@ -1,5 +1,5 @@
 {
-  "passed": 58,
+  "passed": 75,
   "checks": [
     "maximum pair at exact compact wire bound",
     "stage one byte over fails before parsing",
@@ -58,9 +58,26 @@
     "genuine longer gap shows only endpoint consistency",
     "adjacent reseal cannot fall back to endpoint consistency",
     "stage validation takes precedence across all temp states",
-    "assessment preserves all three inputs and exposes strings only"
+    "assessment preserves all three inputs and exposes strings only",
+    "maximum-size snapshot binds all five exact byte images",
+    "new copies of identical inputs reproduce immutable review",
+    "one-byte stage damage invalidates both authenticated images",
+    "one changed current whitespace byte invalidates exact match",
+    "one changed temp whitespace byte invalidates exact match",
+    "valid temp exchanged for torn temp",
+    "two torn temps differ even with identical preserve diagnostics",
+    "explicit absence and empty file differ in both directions",
+    "distinct sealing of the same stage changes only the stage digest",
+    "resealed child in a new valid stage changes both stage and child identity",
+    "two distinct adjacent descendants cannot share a review",
+    "advancing both stage images with identical preserve diagnostics",
+    "review retains no caller-owned input references",
+    "failure to reauthenticate cannot reproduce a valid review",
+    "repeated invalid stage or absence cannot be unchanged",
+    "unreadable inputs cannot collapse into confirmed absence",
+    "digests alone cannot bypass inconsistent recorded diagnostics"
   ],
   "platform": "darwin",
   "node": "v22.14.0",
-  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory journal stage, current and temporary image diagnostics only."
+  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory stage, temporary image and evidence recheck diagnostics only."
 }

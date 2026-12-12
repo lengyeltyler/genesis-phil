@@ -196,3 +196,7 @@ Claude reproduced all 433 earlier checks on Linux at 324d763. The in-memory stag
 ## December 12 UTC review 17 follow-up
 
 Claude reproduced 447 prior checks on Linux at cdd5c35. The disconnected v3 model now checks temporary bytes alongside the current record and stage. It recognizes the two-child recovery interruption and preserves inconsistent evidence. Fresh Mac passes total 186 plus 284 prior, for 470 recorded across fifteen suites. [Review 18](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any further recovery work. No runtime adoption or execution integration.
+
+## December 12 UTC review 18 follow-up
+
+Claude reproduced 470 prior checks on Linux at 37a22a8. The disconnected v3 model now detects changed evidence even when diagnostic labels match. Fresh Mac passes total 203 plus 284 prior, for 487 recorded across fifteen suites. [Review 19](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further recovery work. No filesystem adoption or execution integration.

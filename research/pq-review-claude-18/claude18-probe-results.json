@@ -1,0 +1,111 @@
+{
+  "matrix": {
+    "parent/absent": "roll_forward_eligible|before|absent",
+    "parent/child": "roll_forward_eligible|before|after",
+    "parent/torn": "foreign_preserve|before|inconsistent",
+    "parent/other": "foreign_preserve|before|inconsistent",
+    "parent/undefinedTemp": "foreign_preserve|before|inconsistent",
+    "parent/empty": "foreign_preserve|before|inconsistent",
+    "parent/u8Child": "foreign_preserve|before|inconsistent",
+    "parent/wsChild": "foreign_preserve|before|inconsistent",
+    "child/absent": "already_installed_clear_stage|after|absent",
+    "child/child": "already_installed_clear_stage|after|after",
+    "child/torn": "foreign_preserve|after|inconsistent",
+    "child/other": "foreign_preserve|after|inconsistent",
+    "child/undefinedTemp": "foreign_preserve|after|inconsistent",
+    "child/empty": "foreign_preserve|after|inconsistent",
+    "child/u8Child": "foreign_preserve|after|inconsistent",
+    "child/wsChild": "foreign_preserve|after|inconsistent",
+    "later/absent": "foreign_preserve|adjacent_descendant_of_after|absent",
+    "later/child": "foreign_preserve|adjacent_descendant_of_after|after",
+    "later/torn": "foreign_preserve|adjacent_descendant_of_after|inconsistent",
+    "later/other": "foreign_preserve|adjacent_descendant_of_after|inconsistent",
+    "later/undefinedTemp": "foreign_preserve|adjacent_descendant_of_after|inconsistent",
+    "later/empty": "foreign_preserve|adjacent_descendant_of_after|inconsistent",
+    "later/u8Child": "foreign_preserve|adjacent_descendant_of_after|inconsistent",
+    "later/wsChild": "foreign_preserve|adjacent_descendant_of_after|inconsistent",
+    "missing/absent": "foreign_preserve|missing|absent",
+    "missing/child": "foreign_preserve|missing|after",
+    "missing/torn": "foreign_preserve|missing|inconsistent",
+    "missing/other": "foreign_preserve|missing|inconsistent",
+    "missing/undefinedTemp": "foreign_preserve|missing|inconsistent",
+    "missing/empty": "foreign_preserve|missing|inconsistent",
+    "missing/u8Child": "foreign_preserve|missing|inconsistent",
+    "missing/wsChild": "foreign_preserve|missing|inconsistent",
+    "undefinedCur/absent": "foreign_preserve|unreadable|absent",
+    "undefinedCur/child": "foreign_preserve|unreadable|after",
+    "undefinedCur/torn": "foreign_preserve|unreadable|inconsistent",
+    "undefinedCur/other": "foreign_preserve|unreadable|inconsistent",
+    "undefinedCur/undefinedTemp": "foreign_preserve|unreadable|inconsistent",
+    "undefinedCur/empty": "foreign_preserve|unreadable|inconsistent",
+    "undefinedCur/u8Child": "foreign_preserve|unreadable|inconsistent",
+    "undefinedCur/wsChild": "foreign_preserve|unreadable|inconsistent",
+    "u8Parent/absent": "foreign_preserve|unreadable|absent",
+    "u8Parent/child": "foreign_preserve|unreadable|after",
+    "u8Parent/torn": "foreign_preserve|unreadable|inconsistent",
+    "u8Parent/other": "foreign_preserve|unreadable|inconsistent",
+    "u8Parent/undefinedTemp": "foreign_preserve|unreadable|inconsistent",
+    "u8Parent/empty": "foreign_preserve|unreadable|inconsistent",
+    "u8Parent/u8Child": "foreign_preserve|unreadable|inconsistent",
+    "u8Parent/wsChild": "foreign_preserve|unreadable|inconsistent",
+    "wsParent/absent": "foreign_preserve|diverged|absent",
+    "wsParent/child": "foreign_preserve|diverged|after",
+    "wsParent/torn": "foreign_preserve|diverged|inconsistent",
+    "wsParent/other": "foreign_preserve|diverged|inconsistent",
+    "wsParent/undefinedTemp": "foreign_preserve|diverged|inconsistent",
+    "wsParent/empty": "foreign_preserve|diverged|inconsistent",
+    "wsParent/u8Child": "foreign_preserve|diverged|inconsistent",
+    "wsParent/wsChild": "foreign_preserve|diverged|inconsistent"
+  },
+  "result_shape": {
+    "allStrings": true,
+    "frozen": true,
+    "labelEqualsAssessInstallUnlessTempInconsistent": true
+  },
+  "invalid_precedence_distinct_results": [
+    "invalid_stage|unchecked|unchecked"
+  ],
+  "relations": {
+    "genuineAdjacent_r3": "adjacent_descendant_of_after",
+    "genuineGap2_r4": "endpoint_consistent_descendant",
+    "resealOnlyAdjacent": "diverged",
+    "resealedR3Bytes": "adjacent_descendant_of_after",
+    "gap2WithFakeIntermediate": "endpoint_consistent_descendant",
+    "olderGap_r1_vs_stage34": "endpoint_consistent_older",
+    "wsParent": "diverged",
+    "garbage": "unauthenticated",
+    "labelsForAllAbove": [
+      "foreign_preserve",
+      "foreign_preserve",
+      "foreign_preserve",
+      "foreign_preserve",
+      "foreign_preserve"
+    ]
+  },
+  "inputs_preserved": true,
+  "decode_and_assessInstall": {
+    "decodeParent": "decoded",
+    "decodeChild": "refused",
+    "assessInstallTypes": [
+      "string",
+      "string",
+      "string",
+      "string"
+    ],
+    "assessInstallLabels": [
+      "roll_forward_eligible",
+      "already_installed_clear_stage",
+      "foreign_preserve",
+      "foreign_preserve"
+    ]
+  },
+  "kdf": {
+    "parentAbsent": 3,
+    "childWithTemp": 3,
+    "laterAuthenticated": 5,
+    "garbageCurrent": 4,
+    "missing": 3,
+    "damagedStage": 1,
+    "assessInstallLater": 3
+  }
+}
