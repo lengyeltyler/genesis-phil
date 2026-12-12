@@ -31,7 +31,7 @@ function createDisposable() {
       return Object.freeze({name,directory,dev,ino,birthtimeNs,held});
     });
     const handle=Object.freeze({root});
-    issued.set(handle,{pins:Object.freeze(pins),fds,lifetime});
+    issued.set(handle,{pins:Object.freeze(pins),fds,lifetime,generation:0n});
     return handle;
   } catch(error) {
     try { fs.rmSync(root,{recursive:true,force:true}); }
@@ -40,6 +40,24 @@ function createDisposable() {
   }
 }
 function pinsFor(handle) { return issued.get(handle)?.pins; }
+
+// Cooperative test instrumentation only. Odd means a synchronous write is
+// in progress. Even a failed or byte-restoring attempt invalidates a scan.
+function stableGeneration(handle) {
+  const state=issued.get(handle);
+  check(state && state.generation%2n===0n);
+  return state.generation;
+}
+function withFixtureWriteSync(handle,write) {
+  const state=issued.get(handle);
+  stableGeneration(handle);
+  check(typeof write==='function');
+  state.generation++;
+  try {
+    // Contract: synchronous harness writes only, no deferred work.
+    check(write()===undefined);
+  } finally { state.generation++; }
+}
 
 // Only restore directory access. Never chmod a symlink or a linked regular file.
 function restore(directory) {
@@ -51,13 +69,14 @@ function restore(directory) {
 }
 function disposeDisposable(handle) {
   const state=issued.get(handle);
-  check(state);
+  stableGeneration(handle);
   issued.delete(handle);
   try {
     const s=fs.lstatSync(handle.root,big), original=state.pins[0].held();
     check(s.isDirectory() && s.dev===original.dev && s.ino===original.ino);
     restore(handle.root);
     fs.rmSync(handle.root,{recursive:true});
-  } finally { state.lifetime.open=false; closeAll(state.fds); }
+  } catch { throw Error('unavailable'); }
+  finally { state.lifetime.open=false; closeAll(state.fds); }
 }
-module.exports=Object.freeze({createDisposable,pinsFor,disposeDisposable});
+module.exports=Object.freeze({createDisposable,pinsFor,disposeDisposable,stableGeneration,withFixtureWriteSync});

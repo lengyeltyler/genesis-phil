@@ -3,12 +3,12 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), os=require('node:os');
 const path=require('node:path'), crypto=require('node:crypto'), Module=require('node:module');
 const {execFileSync}=require('node:child_process');
-const {createDisposable,disposeDisposable,pinsFor}=require('./journal-v3-disposable.cjs');
+const {createDisposable,disposeDisposable,pinsFor,withFixtureWriteSync}=require('./journal-v3-disposable.cjs');
 const {observeInventory}=require('./journal-v3-inventory.cjs');
 const {bundleFixture}=require('./journal-v3-bundle-fixtures.cjs');
 const {createModel}=require('./journal-v3-bundle.cjs');
 const {layout}=require('./journal-v3-layout.cjs');
-const checks=[],skipped=[];
+const checks=[],skipped=[],timingTrials=[],modeEvidence={};
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const current='store/record.json',temp='store/record.json.staging',stage='store/transaction.staging';
 const snap='source/pq18-journal-snapshots/1.json',marker='source/pq18-plan-authority.json';
@@ -25,17 +25,28 @@ function tree(root) {
 }
 // A private module load injects changes before open or after descriptor stat, without
 // touching shared fs methods or exposing hooks in the adapter.
-function privateReader(target,mutate,phase='afterStat') {
+function privateReader(target,mutate,phase='afterStat',modeBit=0) {
   const filename=require.resolve('./journal-v3-inventory.cjs');
   const m=new Module(filename,module), original=Module.createRequire(filename);
   let watched,hit=false;
   // For a deterministic coarse-clock vector, mask the target's timestamps
   // after an actual same-size write. All byte reads still go to the filesystem.
-  const frozen=phase==='betweenPasses' || phase==='beforeBoth' ? fs.lstatSync(target,{bigint:true}) : null;
+  const frozen=['betweenPasses','beforeBoth','afterSecond'].includes(phase) ? fs.lstatSync(target,{bigint:true}) : null;
   let opens=0;
   const mock={...fs,
-    closeSync(fd) { if(fd===watched) watched=undefined; fs.closeSync(fd); },
+    closeSync(fd) {
+      const targetClosed=fd===watched;
+      if(targetClosed) watched=undefined;
+      fs.closeSync(fd);
+      if(targetClosed && phase==='afterSecond' && opens===2 && !hit) { hit=true; mutate(); }
+    },
     lstatSync(file,options) {
+      if(modeBit && file===target) {
+        const s=fs.lstatSync(file,options);
+        s.mode|=BigInt(modeBit);
+        hit=true;
+        return s;
+      }
       return frozen && file===target ? frozen : fs.lstatSync(file,options);
     },
     openSync(file,flags) {
@@ -57,7 +68,7 @@ function privateReader(target,mutate,phase='afterStat') {
   m.filename=filename;
   m.require=id=>id==='node:fs'?mock:original(id);
   m._compile(fs.readFileSync(filename,'utf8'),filename);
-  return {read:m.exports.observeInventory,hit:()=>hit};
+  return {read:m.exports.observeInventory,hit:()=>hit,opens:()=>opens};
 }
 
 // Observations on this temporary filesystem, never eligibility thresholds.
@@ -272,12 +283,95 @@ async function run(root) {
       fs.rmSync(other.root,{recursive:true,force:true});
     }
   });
+  for(const phase of ['beforeBoth','afterSecond']) for(const wrapped of [true,false]) {
+    test((wrapped?'cooperative':'direct')+' equal-metadata write '+phase,({handle,file})=>{
+      const target=file(current), changed=Buffer.from(before);
+      changed[0]^=1;
+      let refused=0, accepted=0;
+      for(let i=0;i<40;i++) {
+        fs.writeFileSync(target,before);
+        const write=()=>{ fs.writeFileSync(target,changed); };
+        // The private reader alone counts opens. Harness writes use unhooked fs.
+        const reader=privateReader(target,()=>wrapped?withFixtureWriteSync(handle,write):write(),phase);
+        if(wrapped) {
+          assert.throws(()=>reader.read(handle,'1'),{message:'unavailable'});
+          refused++;
+        } else {
+          const row=reader.read(handle,'1').rows.find(r=>r.name===current);
+          assert.deepEqual(row.value,phase==='beforeBoth'?changed:before);
+          accepted++;
+        }
+        assert(reader.hit());
+        assert.equal(reader.opens(),2);
+        assert.deepEqual(fs.readFileSync(target),changed);
+      }
+      timingTrials.push({phase,wrapped,refused,accepted,metadata:'simulated equal'});
+    });
+  }
+  test('failed and restoring writes invalidate an overlapping scan',({handle,file,read})=>{
+    for(const fail of [false,true]) {
+      let finished=false;
+      const reader=privateReader(file(current),()=>{
+        const attempt=()=>withFixtureWriteSync(handle,()=>{
+          fs.writeFileSync(file(current),before);
+          if(fail) throw Error('fixture failure');
+        });
+        if(fail) assert.throws(attempt,/fixture failure/);
+        else attempt();
+        finished=true;
+      },'afterSecond');
+      assert.throws(()=>reader.read(handle,'1'),/unavailable/);
+      assert(finished);
+      assert.equal(read().rows.length,13);
+    }
+  });
+  test('busy handle refuses nested reads, writes and disposal then recovers',({handle,refuse,read})=>{
+    withFixtureWriteSync(handle,()=>{
+      refuse();
+      assert.throws(()=>withFixtureWriteSync(handle,()=>{}),/unavailable/);
+      assert.throws(()=>disposeDisposable(handle),/unavailable/);
+    });
+    assert.deepEqual(Object.keys(read()),['rows','identities']);
+  });
+  test('writes on a distinct handle do not invalidate this scan',({handle,file})=>{
+    const other=createDisposable();
+    try {
+      const reader=privateReader(file(current),()=>withFixtureWriteSync(other,()=>{
+        fs.writeFileSync(path.join(other.root,'other'),'x');
+      }),'afterSecond');
+      assert.equal(reader.read(handle,'1').rows.length,13);
+      assert(reader.hit());
+    } finally { disposeDisposable(other); }
+  });
+  test('missing root disposal hides the path and revokes access',()=>{
+    const other=createDisposable(), moved=other.root+'-moved', pins=pinsFor(other);
+    fs.renameSync(other.root,moved);
+    try {
+      assert.throws(()=>disposeDisposable(other),{message:'unavailable'});
+      for(const pin of pins) assert.throws(pin.held,/unavailable/);
+      assert.throws(()=>withFixtureWriteSync(other,()=>assert.fail()),/unavailable/);
+      assert.throws(()=>observeInventory(other,'1'),/unavailable/);
+    } finally { fs.rmSync(moved,{recursive:true}); }
+  });
+  for(const bit of [0o4000,0o2000,0o1000]) test('refuse special bit '+bit.toString(8),({file,refuse,handle})=>{
+    fs.chmodSync(file(marker),bit|0o600);
+    if(fs.statSync(file(marker)).mode & bit) {
+      modeEvidence[bit.toString(8)]='filesystem';
+      refuse();
+    } else {
+      const reader=privateReader(file(marker),()=>{},'mode',bit);
+      assert.throws(()=>reader.read(handle,'1'),{message:'unavailable'});
+      assert(reader.hit());
+      assert.equal(reader.opens(),0);
+      modeEvidence[bit.toString(8)]='simulated lstat (filesystem cleared bit)';
+    }
+  });
   test('refusal preserves the entire fixture',({file,refuse,handle})=>{
     fs.writeFileSync(file('store/unknown'),'unexpected');
     const initial=tree(handle.root); refuse(); assert.deepEqual(tree(handle.root),initial);
   });
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-inventory-tests.json'),JSON.stringify({
-    passed:checks.length,checks,skipped,measurements:measure(root),platform:process.platform,node:process.version,
+    passed:checks.length,checks,skipped,timingTrials,modeEvidence,measurements:measure(root),platform:process.platform,node:process.version,
     scope:'Disposable private fixture reads only. Injected mutations in test harness. No live locks or recovery.'
   },null,2)+'\n');
 }

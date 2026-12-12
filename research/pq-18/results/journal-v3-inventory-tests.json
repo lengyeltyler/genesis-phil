@@ -1,5 +1,5 @@
 {
-  "passed": 57,
+  "passed": 68,
   "checks": [
     "clean fixture has identical tree and exact rows and feeds model once",
     "mutating returned bytes cannot change a subsequent read",
@@ -57,13 +57,59 @@
     "cleanup restores access after restrictive modes",
     "disposal revokes handle, closes pins and ignores symlink targets",
     "delete and recreate root preserves replacement on disposal",
+    "cooperative equal-metadata write beforeBoth",
+    "direct equal-metadata write beforeBoth",
+    "cooperative equal-metadata write afterSecond",
+    "direct equal-metadata write afterSecond",
+    "failed and restoring writes invalidate an overlapping scan",
+    "busy handle refuses nested reads, writes and disposal then recovers",
+    "writes on a distinct handle do not invalidate this scan",
+    "missing root disposal hides the path and revokes access",
+    "refuse special bit 4000",
+    "refuse special bit 2000",
+    "refuse special bit 1000",
     "refusal preserves the entire fixture"
   ],
   "skipped": [],
+  "timingTrials": [
+    {
+      "phase": "beforeBoth",
+      "wrapped": true,
+      "refused": 40,
+      "accepted": 0,
+      "metadata": "simulated equal"
+    },
+    {
+      "phase": "beforeBoth",
+      "wrapped": false,
+      "refused": 0,
+      "accepted": 40,
+      "metadata": "simulated equal"
+    },
+    {
+      "phase": "afterSecond",
+      "wrapped": true,
+      "refused": 40,
+      "accepted": 0,
+      "metadata": "simulated equal"
+    },
+    {
+      "phase": "afterSecond",
+      "wrapped": false,
+      "refused": 0,
+      "accepted": 40,
+      "metadata": "simulated equal"
+    }
+  ],
+  "modeEvidence": {
+    "1000": "filesystem",
+    "2000": "simulated lstat (filesystem cleared bit)",
+    "4000": "simulated lstat (filesystem cleared bit)"
+  },
   "measurements": {
     "rewrites": 200,
     "unchangedTimes": 0,
-    "minPositiveCtimeDeltaNs": "35625",
+    "minPositiveCtimeDeltaNs": "37625",
     "unpinnedRecreations": 50,
     "fileReuse": 0,
     "dirReuse": 0

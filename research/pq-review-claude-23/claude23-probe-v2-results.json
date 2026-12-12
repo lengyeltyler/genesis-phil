@@ -1,0 +1,199 @@
+{
+  "descriptors": {
+    "createAdds": 6,
+    "addedPointTo": [
+      ".",
+      "authority",
+      "source",
+      "source/pq18-journal-registry",
+      "source/pq18-journal-snapshots",
+      "store"
+    ],
+    "birthtimes": [
+      {
+        "name": "(root)",
+        "birthtimeNs": "1797085664480000348",
+        "nonzero": true
+      },
+      {
+        "name": "source",
+        "birthtimeNs": "1797085664480000348",
+        "nonzero": true
+      },
+      {
+        "name": "authority",
+        "birthtimeNs": "1797085664480000348",
+        "nonzero": true
+      },
+      {
+        "name": "store",
+        "birthtimeNs": "1797085664480000348",
+        "nonzero": true
+      },
+      {
+        "name": "source/pq18-journal-registry",
+        "birthtimeNs": "1797085664480000348",
+        "nonzero": true
+      },
+      {
+        "name": "source/pq18-journal-snapshots",
+        "birthtimeNs": "1797085664481000348",
+        "nonzero": true
+      }
+    ],
+    "birthtimeMatchesStatx": true,
+    "cleanRead": "rows",
+    "fdAfterCleanRead": 0,
+    "refusedRead": "threw:unavailable",
+    "fdAfterRefusal": 0,
+    "injectedReadError": "threw:unavailable",
+    "fdAfterInjectedError": 0,
+    "scanFdsDistinctFromCreation": true,
+    "fdAfterDispose": 0,
+    "rootGone": true,
+    "pinsForAfterDispose": "returned:string",
+    "capturedHeldAfterDispose": "threw:unavailable",
+    "observeAfterDispose": "threw:unavailable",
+    "disposeTwice": "threw:unavailable",
+    "createFailure": "threw:injected",
+    "createFailureFdDelta": 0,
+    "createFailureLeftoverDelta": 0
+  },
+  "recreation": {
+    "authority": {
+      "inoReused": false,
+      "birthDiffers": true,
+      "result": "threw:unavailable"
+    },
+    "source": {
+      "inoReused": false,
+      "birthDiffers": true,
+      "result": "threw:unavailable"
+    },
+    "store": {
+      "inoReused": false,
+      "birthDiffers": true,
+      "result": "threw:unavailable"
+    },
+    "source/pq18-journal-registry": {
+      "inoReused": false,
+      "birthDiffers": true,
+      "result": "threw:unavailable"
+    },
+    "source/pq18-journal-snapshots": {
+      "inoReused": false,
+      "birthDiffers": true,
+      "result": "threw:unavailable"
+    },
+    "unpinnedReuse": {
+      "dirs": "50/50",
+      "files": "50/50"
+    },
+    "pinnedReuse": "0/50"
+  },
+  "file_modes": {
+    "4600": "rows",
+    "0400": "rows",
+    "0600": "rows",
+    "0700": "rows",
+    "0640": "threw:unavailable",
+    "0604": "threw:unavailable",
+    "0610": "threw:unavailable",
+    "0602": "threw:unavailable",
+    "0666": "threw:unavailable",
+    "0000": "threw:unavailable"
+  },
+  "disposal": {
+    "restrictiveNested": "returned",
+    "restrictiveGone": true,
+    "symlinkAndHardlink": "returned",
+    "outsideTreeUnchangedExceptLinkCountAndCtime": true,
+    "outsideKeepLinkCount": 1,
+    "outsideModeUnchanged": true,
+    "deleteFirstRootRead": "threw:unavailable",
+    "deleteFirstRootDispose": "threw:unavailable",
+    "replacementPreserved": true,
+    "handleRevokedAfterRefusal": "threw:unavailable",
+    "missingRootDispose": "threw:ENOENT: no such file or directory, lstat '/session",
+    "missingRootFdDelta": -6,
+    "symlinkRootDispose": "threw:unavailable",
+    "symlinkTargetUnchanged": true,
+    "forged": "threw:unavailable"
+  },
+  "reader_separation": {
+    "writeCalls": [],
+    "opens": 30,
+    "allReadOnlyNoFollowNonblock": true,
+    "totalOpens": 30,
+    "directoryOpens": 6,
+    "fileOpens": 24,
+    "regularRows": 12,
+    "treeUnchanged": true,
+    "rowKeys": [
+      "name",
+      "type",
+      "value"
+    ],
+    "identityKeys": [
+      "name",
+      "dev",
+      "ino"
+    ],
+    "model": "unchanged",
+    "modelWithIdentities": "threw:inventory"
+  },
+  "repeated_reads_ext4": {
+    "beforeBoth": {
+      "readerOpensOfTargetPerTrial": [
+        1
+      ],
+      "trials": 40,
+      "injected": 40,
+      "accepted": 27,
+      "acceptedButNotCurrentOnDisk": 0,
+      "acceptedEqualToEnumerationTimeBytes": 0
+    },
+    "betweenReads": {
+      "readerOpensOfTargetPerTrial": [
+        2
+      ],
+      "trials": 40,
+      "injected": 40,
+      "accepted": 0,
+      "acceptedButNotCurrentOnDisk": 0,
+      "acceptedEqualToEnumerationTimeBytes": 0
+    },
+    "restoreBetweenReads": {
+      "readerOpensOfTargetPerTrial": [
+        2
+      ],
+      "trials": 40,
+      "injected": 40,
+      "accepted": 0,
+      "acceptedButNotCurrentOnDisk": 0,
+      "acceptedEqualToEnumerationTimeBytes": 0
+    },
+    "afterSecondRead": {
+      "readerOpensOfTargetPerTrial": [
+        2
+      ],
+      "trials": 40,
+      "injected": 40,
+      "accepted": 24,
+      "acceptedButNotCurrentOnDisk": 24,
+      "acceptedEqualToEnumerationTimeBytes": 24
+    }
+  },
+  "clock_sample": {
+    "fs": "ext4",
+    "rewrites": 200,
+    "unchangedTimes": 187,
+    "minPositiveCtimeDeltaNs": "1000000"
+  },
+  "disposeLog": {
+    "ok": 176,
+    "other": []
+  },
+  "fdDeltaOverall": 0,
+  "leftoverDeltaBeforeProbeCleanup": 4
+}

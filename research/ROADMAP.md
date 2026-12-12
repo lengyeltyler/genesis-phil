@@ -216,3 +216,7 @@ Claude reproduced 543 checks on Linux at b7de409. A read-only adapter now observ
 ## December 12 UTC review 22 follow-up
 
 Claude reproduced 589 checks on non-root Linux at 24d4468. The disposable harness now retains directory descriptors through teardown. The reader checks permissions and compares two complete reads. Changes completed before both reads can remain invisible. Fresh Mac passes total 319 plus 284 prior, for 603 recorded across seventeen suites. [Review 23](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any fixture lock model. Runtime adoption stays blocked.
+
+## December 12 UTC review 23 follow-up
+
+Claude reproduced 603 checks on non-root Linux at 2cfa88f. The disposable reader now detects overlapping cooperative writes during one scan. Direct writes can still pass. Fresh Mac passes total 330 plus 284 prior, for 614 recorded across seventeen suites. [Review 24](pq-18/CLAUDE-NEXT-REVIEW.md) precedes a fixture lock decision. Runtime adoption remains blocked.

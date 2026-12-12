@@ -198,3 +198,7 @@ From the repository root run `node research/pq-18/journal-v3-inventory-tests.cjs
 ## Review 22 follow-up
 
 Run `node research/pq-18/journal-v3-inventory-tests.cjs` from the repository root as a regular user. The suite records timing and inode samples that vary per run. Always pair createDisposable with disposeDisposable in finally. See [review response](REVIEW22-RESPONSE.md).
+
+## Review 23 follow-up
+
+Run `node research/pq-18/journal-v3-inventory-tests.cjs` from the repository root as a regular user. The suite distinguishes direct writes from cooperative writes, reports simulated file modes and records timing trials separately. See the [review response](REVIEW23-RESPONSE.md).

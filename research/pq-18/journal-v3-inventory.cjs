@@ -2,7 +2,7 @@
 // Read-only, single-operation disposable fixtures only. No hold or session API.
 const fs=require('node:fs'), path=require('node:path');
 const {layout}=require('./journal-v3-layout.cjs');
-const {pinsFor}=require('./journal-v3-disposable.cjs');
+const {pinsFor,stableGeneration}=require('./journal-v3-disposable.cjs');
 const {O_RDONLY,O_NOFOLLOW,O_NONBLOCK,O_DIRECTORY}=fs.constants;
 const big={bigint:true};
 const stat=file=>fs.lstatSync(file,big);
@@ -52,7 +52,7 @@ function enumerate(dirs,limits,optional) {
         const name=dir.name ? dir.name+'/'+entry.name : entry.name;
         const s=stat(path.join(dir.directory,entry.name));
         if (limits.has(name)) {
-          check(s.isFile() && owner(s) && s.nlink===1n && (s.mode & 0o077n)===0n && s.size<=BigInt(limits.get(name)));
+          check(s.isFile() && owner(s) && s.nlink===1n && (s.mode & 0o7077n)===0n && s.size<=BigInt(limits.get(name)));
           listing.set(name,s);
         } else check(s.isDirectory());
       }
@@ -128,15 +128,18 @@ function scan(handle,op,fds) {
 }
 function observeInventory(handle,operationId) {
   const fds=[];
-  let result;
-  try { result=scan(handle,operationId,fds); }
+  let result,generation;
+  try {
+    generation=stableGeneration(handle);
+    result=scan(handle,operationId,fds);
+  }
   catch { result=null; }
   finally {
     for (const fd of fds.reverse()) {
       try { fs.closeSync(fd); } catch { result=null; }
     }
   }
-  check(result);
+  check(result && stableGeneration(handle)===generation);
   return result;
 }
 module.exports=Object.freeze({observeInventory});
