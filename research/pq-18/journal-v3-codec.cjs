@@ -92,13 +92,45 @@ function ancestor(older, newer) {
     && a.ancestorEnvelopeHashes.every((h, i) => history[i] === h)
     && (!a.journal.lastInclusion || !!b.journal.lastInclusion);
 }
-function checkTransition(before, after, context) {
-  const a = read(before, context), b = read(after, context);
+function verifyAdjacent(a, b) {
   original(a.record, b.record);
   assert.equal(b.record.revision, a.record.revision + 1, 'nonconsecutive revision');
   assert(ancestor(a, b), 'history or retained inclusion lost');
   assert(!same(a.record.journal, b.record.journal), 'reseal only');
   return true;
+}
+
+function checkTransition(before, after, context) {
+  return verifyAdjacent(read(before, context), read(after, context));
+}
+
+// Informational only. Never upgrade a failed adjacent proof to a longer-gap match.
+function relationToChild(child, current, context) {
+  let a, b;
+  try {
+    a = read(child, context);
+    b = read(current, context);
+  } catch {
+    return 'unauthenticated';
+  }
+  const gap = b.record.revision - a.record.revision;
+  try {
+    if (gap === 1) {
+      verifyAdjacent(a, b);
+      return 'adjacent_descendant_of_after';
+    }
+    original(a.record, b.record);
+    if (gap > 1 && ancestor(a, b)) return 'endpoint_consistent_descendant';
+    if (gap < -1 && ancestor(b, a)) return 'endpoint_consistent_older';
+    if (gap === -1) {
+      verifyAdjacent(b, a);
+      return 'adjacent_parent_of_after';
+    }
+    if (gap === 0 && a.image.bytes.equals(b.image.bytes)) return 'after';
+  } catch {
+    return 'diverged';
+  }
+  return 'diverged';
 }
 
 function classify(current, snapshot, context) {
@@ -121,4 +153,4 @@ function classify(current, snapshot, context) {
   }
 }
 
-module.exports = Object.freeze({begin, advance, checkTransition, classify});
+module.exports = Object.freeze({begin, advance, checkTransition, classify, relationToChild});

@@ -191,8 +191,80 @@ async function run(root) {
     const reseal=E.seal(E.RECORD,{...r2,journal:r1.journal},ctx);
     assert.equal(assess(reseal,pack({...pair,after:B.encode(reseal)})),'invalid_stage');
   });
+  const inspect = (current,temp,input=stage) => S.assessWithTemp(input,current,temp,ctx);
+  const preserve = 'foreign_preserve';
+  const forward = 'roll_forward_eligible', installed = 'already_installed_clear_stage';
+  const torn = after.subarray(0,Math.floor(second.length/2));
+  const temps = [
+    ['absent',null,'absent'], ['exact child',after,'after'],
+    ['torn',torn,'inconsistent'], ['other record',before,'inconsistent']
+  ];
+  const rows = [
+    ['parent',before,'before',[forward,forward,preserve,preserve]],
+    ['child',after,'after',[installed,installed,preserve,preserve]],
+    ['advanced',third,'adjacent_descendant_of_after',Array(4).fill(preserve)],
+    ['missing',null,'missing',Array(4).fill(preserve)]
+  ];
+  for (const [name,current,currentRelation,labels] of rows) {
+    for (const [i,[kind,temp,tempRelation]] of temps.entries()) {
+      test('temporary image: '+name+' with '+kind,()=>{
+        const result=inspect(current,temp);
+        assert.deepEqual(result,{label:labels[i],currentRelation,tempRelation});
+        assert(Object.isFrozen(result));
+      });
+    }
+  }
+  test('only explicit null means confirmed temporary absence',()=>{
+    for (const temp of [undefined,'',Buffer.alloc(0),Buffer.alloc(B.MAX_BYTES+1),
+      new Uint8Array(after),second,third]) {
+      assert.deepEqual(inspect(after,temp),{label:preserve,currentRelation:'after',tempRelation:'inconsistent'});
+    }
+  });
+  test('non-Buffer current cannot act as exact parent',()=>{
+    for (const value of [undefined,new Uint8Array(before),before.toString(),Buffer.alloc(B.MAX_BYTES+1)]) {
+      assert.equal(assess(value),preserve);
+      assert.deepEqual(inspect(value,null),{label:preserve,currentRelation:'unreadable',tempRelation:'absent'});
+    }
+  });
+  test('unrelated and unreadable current evidence remains diagnostic',()=>{
+    for (const [bytes,relation] of [[second,'diverged'],[first,'diverged'],
+      [E.seal(E.RECORD,r2,ctx),'diverged'],[Buffer.from('bad'),'unauthenticated']]) {
+      assert.deepEqual(inspect(bytes,after),{label:preserve,currentRelation:relation,tempRelation:'after'});
+    }
+  });
+  source.include(1);
+  const fourth=C.advance(third,ctx,{trusted,observation:await observe({number,hash})}).bytes;
+  test('genuine longer gap shows only endpoint consistency',()=>{
+    assert(C.checkTransition(third,fourth,ctx));
+    assert.deepEqual(inspect(fourth,null),{label:preserve,
+      currentRelation:'endpoint_consistent_descendant',tempRelation:'absent'});
+    assert.deepEqual(inspect(before,null,S.build(third,fourth,ctx)),{label:preserve,
+      currentRelation:'endpoint_consistent_older',tempRelation:'absent'});
+  });
+  test('adjacent reseal cannot fall back to endpoint consistency',()=>{
+    const r3=E.unseal(E.RECORD,third,ctx);
+    const reseal=E.seal(E.RECORD,{...r3,journal:r2.journal},ctx);
+    assert.deepEqual(inspect(reseal,null),{label:preserve,currentRelation:'diverged',tempRelation:'absent'});
+  });
+  test('stage validation takes precedence across all temp states',()=>{
+    const reversed=pack({before:pair.after,after:pair.before});
+    for(const [,temp] of temps) {
+      for(const input of [null,reversed]) {
+        assert.deepEqual(inspect(after,temp,input),{label:'invalid_stage',
+          currentRelation:'unchecked',tempRelation:'unchecked'});
+      }
+    }
+  });
+  test('assessment preserves all three inputs and exposes strings only',()=>{
+    const inputs=[stage,after,after].map(x=>Buffer.from(x));
+    const result=S.assessWithTemp(...inputs,ctx);
+    assert.deepEqual(inputs,[stage,after,after]);
+    assert(Object.values(result).every(x=>typeof x==='string'));
+    assert.equal(assess(after),installed);
+    assert.throws(()=>open(stage,after),/parent mismatch/);
+  });
   const result={passed:checks.length,checks,platform:process.platform,node:process.version,
-    scope:'Disposable synthetic provider and encrypted fixtures. In-memory journal stage and installation diagnostics only.'};
+    scope:'Disposable synthetic provider and encrypted fixtures. In-memory journal stage, current and temporary image diagnostics only.'};
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-stage-tests.json'),JSON.stringify(result,null,2)+'\n');
 }
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'phil-stage-'));

@@ -75,3 +75,21 @@ The diagnostic function `assessInstall(stageBytes, currentBytes, context)` uses 
 An unreadable current record is represented by absence of bytes. A failed stage check takes precedence even if no current bytes exist. The classifier does not authenticate an unrelated current record or infer why it differs. A later genuine revision preserves the stale stage. No equal revision, parsed JSON equivalence or longer-gap prefix match can substitute for exact bytes.
 
 All results are strings only. Preserve every input. No label permits replay, deletion or clearing a file. A future recovery review must also account for temporary files, authority, locks and changes since inspection. Ordinary decode continues to require the before image. Session key derivation and per-type subkeys remain a separate format decision before adoption.
+
+## Review 17 experiment — temporary image consistency
+
+Use `assessWithTemp(stageBytes, currentBytes, tempBytes, context)` for the in-memory triple. The older `assessInstall` string API considers no temporary file and cannot establish its absence. Both require bounded Node Buffers for exact matches. Null current means missing. Other non-Buffer current values, including typed arrays, cannot match. Only explicit null temp means confirmed absence. Undefined, a failed read, a zero-length file or non-Buffer bytes must never be passed as confirmed absence.
+
+A stage must authenticate, decode strictly and pass the complete adjacent transition first. Otherwise the label is invalid_stage and both relations are unchecked. For a valid stage, the following matrix uses exact byte equality.
+
+| Current | Temp absent | Temp equals child | Torn or other temp |
+|---|---|---|---|
+| Parent | Roll forward eligible | Roll forward eligible | Preserve |
+| Child | Already installed | Already installed | Preserve |
+| Anything else | Preserve | Preserve | Preserve |
+
+The existing v2 sequence writes the stage, writes the child temp, renames it and clears the stage. Recovery can reach finish after rename and recreate the missing temp before another rename. A second interruption there leaves two child copies. This is a consistent observation. The installed label alone cannot authorize clearing either file or leaving an orphaned temp.
+
+The frozen result has three string fields. `label` retains the four review 16 values. `tempRelation` reports absent, after or inconsistent for valid stages. `currentRelation` reports before, after, missing, unreadable or a diagnostic comparison against the child. A verified adjacent descendant satisfies the same transition checks as checkTransition. A longer gap can only show endpoint consistency in either direction. Failed adjacent checks cannot fall back to endpoint consistency. Divergence and authentication failure are distinct. No relation changes the label or proves that an installation occurred. The comparison can require two more scrypt derivations. No temporary bytes are decrypted independently.
+
+All observations are momentary. Any future action requires fresh locked inspection, including identity, registration, exact bytes and the full artifact inventory. No disk access, cleanup, replay, stage supersession or recovery authorization follows from this model.

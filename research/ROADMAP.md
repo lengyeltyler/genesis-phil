@@ -192,3 +192,7 @@ Claude reproduced all 411 previous checks on Linux at d9ab6de. The disconnected 
 ## December 12 UTC review 16 follow-up
 
 Claude reproduced all 433 earlier checks on Linux at 324d763. The in-memory stage assessment now distinguishes an exact parent, an already installed child, unrelated or stale evidence and an invalid stage. Ordinary decode remains parent-only. Fresh Mac passes total 163 plus 284 prior, for 447 recorded across fifteen suites. [Review 17](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further recovery modeling. No filesystem or execution integration.
+
+## December 12 UTC review 17 follow-up
+
+Claude reproduced 447 prior checks on Linux at cdd5c35. The disconnected v3 model now checks temporary bytes alongside the current record and stage. It recognizes the two-child recovery interruption and preserves inconsistent evidence. Fresh Mac passes total 186 plus 284 prior, for 470 recorded across fifteen suites. [Review 18](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any further recovery work. No runtime adoption or execution integration.

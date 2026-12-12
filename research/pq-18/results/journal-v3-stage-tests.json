@@ -1,5 +1,5 @@
 {
-  "passed": 35,
+  "passed": 58,
   "checks": [
     "maximum pair at exact compact wire bound",
     "stage one byte over fails before parsing",
@@ -35,9 +35,32 @@
     "matching child cannot hide a wrong parent digest",
     "authenticated skipped transition cannot match either endpoint",
     "identical or reversed images fail before comparing current",
-    "reseal-only child cannot be treated as installed"
+    "reseal-only child cannot be treated as installed",
+    "temporary image: parent with absent",
+    "temporary image: parent with exact child",
+    "temporary image: parent with torn",
+    "temporary image: parent with other record",
+    "temporary image: child with absent",
+    "temporary image: child with exact child",
+    "temporary image: child with torn",
+    "temporary image: child with other record",
+    "temporary image: advanced with absent",
+    "temporary image: advanced with exact child",
+    "temporary image: advanced with torn",
+    "temporary image: advanced with other record",
+    "temporary image: missing with absent",
+    "temporary image: missing with exact child",
+    "temporary image: missing with torn",
+    "temporary image: missing with other record",
+    "only explicit null means confirmed temporary absence",
+    "non-Buffer current cannot act as exact parent",
+    "unrelated and unreadable current evidence remains diagnostic",
+    "genuine longer gap shows only endpoint consistency",
+    "adjacent reseal cannot fall back to endpoint consistency",
+    "stage validation takes precedence across all temp states",
+    "assessment preserves all three inputs and exposes strings only"
   ],
   "platform": "darwin",
   "node": "v22.14.0",
-  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory journal stage and installation diagnostics only."
+  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory journal stage, current and temporary image diagnostics only."
 }

@@ -1,0 +1,111 @@
+{
+  "valid_stage_labels": {
+    "exactParent": "roll_forward_eligible",
+    "installedChild": "already_installed_clear_stage",
+    "laterGenuine": "foreign_preserve",
+    "sameRevisionFork": "foreign_preserve",
+    "wsParent": "foreign_preserve",
+    "wsChild": "foreign_preserve",
+    "garbage": "foreign_preserve",
+    "missing": "foreign_preserve",
+    "undefinedCurrent": "foreign_preserve",
+    "stringCurrent": "foreign_preserve",
+    "uint8ParentBytes": "foreign_preserve",
+    "oversize": "foreign_preserve",
+    "laterStageForR3": "already_installed_clear_stage"
+  },
+  "invalid_precedence": {
+    "damagedTag": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "wrongPassword": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "otherStore": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "authReversed": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "authSkipped": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "authSame": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "authResealChild": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "authWsBefore": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "recordAsStage": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ],
+    "nullStage": [
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage",
+      "invalid_stage"
+    ]
+  },
+  "io": {
+    "result": "roll_forward_eligible",
+    "type": "string",
+    "stageUnchanged": true,
+    "currentUnchanged": true,
+    "moduleExports": [
+      "build",
+      "decode",
+      "assessInstall"
+    ],
+    "frozen": true
+  },
+  "decode_parent_only": {
+    "parent": "decoded",
+    "child": "refused:stage parent mismatch",
+    "later": "refused:stage parent mismatch"
+  },
+  "kdf": {
+    "validParent": 3,
+    "validChild": 3,
+    "validForeign": 3,
+    "validMissing": 3,
+    "damagedTag": 1,
+    "authSkipped": 3,
+    "hexMalformed": 0
+  },
+  "fourth_auth_information": {
+    "laterGenuineVsChild": "export_pending",
+    "sameRevForkVsChild": "snapshot_diverged",
+    "garbageVsChild": "foreign_or_invalid",
+    "wsChildVsChild": "snapshot_diverged"
+  }
+}

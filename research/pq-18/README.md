@@ -174,3 +174,7 @@ Run `node research/pq-18/journal-v3-stage-tests.cjs` and `node research/pq-18/jo
 ## Review 16 follow-up
 
 The [stage suite](journal-v3-stage-tests.cjs) now covers four diagnostic outcomes of interrupted installation in memory. Run `node research/pq-18/journal-v3-stage-tests.cjs` from the repository root. No result grants permission to install or clear files. See [review response](REVIEW16-RESPONSE.md).
+
+## Review 17 follow-up
+
+Run `node research/pq-18/journal-v3-stage-tests.cjs` for 58 checks including the [temporary image matrix](JOURNAL-V3-PROPOSAL.md). The new diagnostic treats only explicit null as confirmed temporary absence. No result authorizes file changes. See the [review response](REVIEW17-RESPONSE.md).
