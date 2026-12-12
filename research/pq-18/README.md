@@ -170,3 +170,7 @@ Run `node research/pq-18/journal-v3-codec-tests.cjs` from the repository root wi
 ## Review 15 follow-up
 
 Run `node research/pq-18/journal-v3-stage-tests.cjs` and `node research/pq-18/journal-v3-codec-tests.cjs` with PQ-01 and PQ-07 dependencies. The isolated codecs now use distinct authenticated domains and test one in-memory transition. The previous experimental envelopes are incompatible. Runtime storage remains v2. See [review response](REVIEW15-RESPONSE.md).
+
+## Review 16 follow-up
+
+The [stage suite](journal-v3-stage-tests.cjs) now covers four diagnostic outcomes of interrupted installation in memory. Run `node research/pq-18/journal-v3-stage-tests.cjs` from the repository root. No result grants permission to install or clear files. See [review response](REVIEW16-RESPONSE.md).

@@ -57,6 +57,21 @@ The executable vectors use fresh random encryption, an independently computed di
 
 ## Review 15 decisions before the stage experiment
 
-1. Choose separate authenticated domains now. For trusted JSON scope, recursively sort object keys by JS default string order, preserve array order and use compact JSON primitives. Hash its UTF-8 encoding with SHA-256. AES-256-GCM additional authenticated data is the compact UTF-8 JSON array ["Phil.PQ18.Encrypted.v3", outerSchema, scopeHashHex, storeId]. The expected schema is fixed by the calling codec, either Phil.PQ18.SealedJournal.v3 or Phil.PQ18.SealedJournalStage.v3. Use fresh 16-byte salt and 12-byte IV, scrypt N=32768, r=8, p=1 with 32-byte output, 16-byte tag and lowercase hex. No fallback to shared PQ-16 AAD or the previous disposable codec. The pinned implementation and runtime v2 remain untouched.
+1. Choose separate authenticated domains now. For trusted JSON scope, recursively sort object keys in ascending UTF-16 code-unit order (JavaScript default string order), preserve array order and use compact JSON primitives. Hash its UTF-8 encoding with SHA-256. AES-256-GCM additional authenticated data is the compact UTF-8 JSON array ["Phil.PQ18.Encrypted.v3", outerSchema, scopeHashHex, storeId]. The expected schema is fixed by the calling codec, either Phil.PQ18.SealedJournal.v3 or Phil.PQ18.SealedJournalStage.v3. Use fresh 16-byte salt and 12-byte IV, scrypt N=32768, r=8, p=1 with 32-byte output, 16-byte tag and lowercase hex. No fallback to shared PQ-16 AAD or the previous disposable codec. The pinned implementation and runtime v2 remain untouched.
 2. Keep the 512 KiB record wire cap R. For compact outer JSON let H(type) be the byte length with fixed-width salt, IV and tag and empty ciphertext. Record plaintext is limited to floor((R - H(record))/2) bytes including scope, journal and ancestry, even when the standalone journal validator accepts 2 MiB. A journal stage plaintext is compact JSON with exactly before and after in that order, each canonical base64 of an entire nonempty envelope. Its capacity P is the empty two-field JSON length plus 2 × 4 × ceil(R/3). The wire limit is H(stage) + 2P, required to fit 3 MiB. Scope and identity are bound through external AAD. Additional stage fields would require a new calculation and review.
 3. Require the exact current parent and one adjacent checkTransition on decoded bytes. No stage can skip revisions. Classification over a longer gap indicates endpoint consistency only. A surviving matching pair cannot establish missing intermediate evidence. This experiment has no installation, replay, recovery or export authority.
+
+## Review 16 experiment — interrupted installation assessment
+
+The diagnostic function `assessInstall(stageBytes, currentBytes, context)` uses the same trusted context as the stage codec. Authenticate the bounded stage, strictly decode both images and verify the full adjacent transition, including both record authentications, before comparing the observed bytes. The first matching row determines the result.
+
+| Condition | Diagnostic label |
+|---|---|
+| Stage cannot be validated under the supplied context, including authentication, framing, image or transition failure | `invalid_stage` |
+| Current bytes exactly match the validated before image | `roll_forward_eligible` |
+| Current bytes exactly match the validated after image | `already_installed_clear_stage` |
+| Otherwise, including missing, unreadable, oversized, forked or later current data | `foreign_preserve` |
+
+An unreadable current record is represented by absence of bytes. A failed stage check takes precedence even if no current bytes exist. The classifier does not authenticate an unrelated current record or infer why it differs. A later genuine revision preserves the stale stage. No equal revision, parsed JSON equivalence or longer-gap prefix match can substitute for exact bytes.
+
+All results are strings only. Preserve every input. No label permits replay, deletion or clearing a file. A future recovery review must also account for temporary files, authority, locks and changes since inspection. Ordinary decode continues to require the before image. Session key derivation and per-type subkeys remain a separate format decision before adoption.

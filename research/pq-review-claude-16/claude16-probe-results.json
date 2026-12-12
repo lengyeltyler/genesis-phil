@@ -1,0 +1,28 @@
+{
+  "aad_by_hand": {
+    "exact": "ok",
+    "pq16Domain": "fail",
+    "stageType": "fail",
+    "spacedJson": "fail"
+  },
+  "hex_edges": {
+    "upperTag": "refused:hex encoding",
+    "shortIv": "refused:hex encoding",
+    "oddCiphertext": "refused:hex encoding",
+    "emptyCiphertext": "refused:hex encoding",
+    "nonHex": "refused:hex encoding",
+    "numberValue": "refused:hex encoding"
+  },
+  "stage_binding": {
+    "decodeUnderOtherStore": "refused:Unsupported state or unable to authentic",
+    "foreignAfterInsideOwnStage": "refused:Unsupported state or unable to authentic",
+    "sameBeforeAfter": "refused:nonconsecutive revision\n\n1 !== 2\n",
+    "reversed": "refused:nonconsecutive revision\n\n1 !== 3\n",
+    "genuine": "accepted"
+  },
+  "kdf_per_stage": {
+    "decode": 3,
+    "build": 3
+  },
+  "pq16_reader_on_v3": "refused:Unsupported state or unable to authentic"
+}

@@ -188,3 +188,7 @@ Claude reproduced 376 checks at 68533db on Linux. The new isolated v3 codec exer
 ## December 12 UTC review 15 follow-up
 
 Claude reproduced all 411 previous checks on Linux at d9ab6de. The disconnected v3 journal experiment now binds encryption to type, scope and store identity and verifies one exact before/after pair in memory. The maximum stage fits the journal cap but exceeds the proposed export cap. Fresh Mac checks total 149 plus 284 prior, for 433 recorded across fifteen suites. [Review 16](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any recovery experiment. No storage or execution integration.
+
+## December 12 UTC review 16 follow-up
+
+Claude reproduced all 433 earlier checks on Linux at 324d763. The in-memory stage assessment now distinguishes an exact parent, an already installed child, unrelated or stale evidence and an invalid stage. Ordinary decode remains parent-only. Fresh Mac passes total 163 plus 284 prior, for 447 recorded across fifteen suites. [Review 17](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further recovery modeling. No filesystem or execution integration.

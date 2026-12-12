@@ -133,8 +133,66 @@ async function run(root) {
     const reordered=Object.fromEntries(Object.entries(scope).reverse());
     assert.deepEqual(S.decode(stage,before,{...ctx,scope:reordered}).after,after);
   });
+  const assess = (current, input=stage, context=ctx) => S.assessInstall(input,current,context);
+  test('assessment recognizes exact parent without changing inputs',()=>{
+    const saved=Buffer.from(stage), parent=Buffer.from(before);
+    assert.equal(assess(parent,saved),'roll_forward_eligible');
+    assert.deepEqual(saved,stage); assert.deepEqual(parent,before);
+  });
+  test('installed child is distinct from a decodable parent',()=>{
+    assert.equal(assess(after),'already_installed_clear_stage');
+    assert.throws(()=>open(stage,after),/parent mismatch/);
+  });
+  test('stale stage after another genuine advance is preserved',()=>{
+    assert.equal(assess(third),'foreign_preserve');
+    assert.equal(assess(third,S.build(after,third,ctx)),'already_installed_clear_stage');
+  });
+  test('equivalent JSON at either revision cannot match padded bytes',()=>{
+    for (const image of [first,second]) assert.equal(assess(image),'foreign_preserve');
+  });
+  test('same-revision fork is preserved',()=>{
+    const fork=E.seal(E.RECORD,r2,ctx);
+    assert.equal(assess(fork),'foreign_preserve');
+  });
+  test('missing, malformed and oversized current evidence is preserved',()=>{
+    for (const image of [null,Buffer.alloc(0),Buffer.from('broken'),Buffer.alloc(B.MAX_BYTES+1)])
+      assert.equal(assess(image),'foreign_preserve');
+  });
+  test('invalid stage takes precedence over missing or matching current',()=>{
+    const damaged=JSON.parse(stage);
+    const e=damaged.encrypted;
+    e.tag=(e.tag[0]==='0'?'1':'0')+e.tag.slice(1);
+    for (const current of [null,before,after]) assert.equal(assess(current,wire(damaged)),'invalid_stage');
+  });
+  test('foreign authentication context invalidates stage',()=>{
+    assert.equal(assess(after,stage,{...ctx,scope:{...scope,operationId:'2'}}),'invalid_stage');
+    assert.equal(assess(before,stage,{...ctx,storeId:'c'.repeat(64)}),'invalid_stage');
+  });
+  test('unreadable or oversized stage never yields a positive label',()=>{
+    for (const input of [null,Buffer.alloc(0),Buffer.from('{'),Buffer.alloc(E.STAGE_BYTES+1)])
+      assert.equal(assess(after,input),'invalid_stage');
+  });
+  test('authenticated noncanonical base64 blocks installed label',()=>{
+    const bad=pair.before.slice(0,-2)+'B=';
+    assert.equal(assess(after,pack({...pair,before:bad})),'invalid_stage');
+  });
+  test('matching child cannot hide a wrong parent digest',()=>{
+    assert.equal(assess(after,pack({...pair,before:B.encode(first)})),'invalid_stage');
+  });
+  test('authenticated skipped transition cannot match either endpoint',()=>{
+    const skipped=pack({...pair,after:B.encode(third)});
+    for (const current of [before,third]) assert.equal(assess(current,skipped),'invalid_stage');
+  });
+  test('identical or reversed images fail before comparing current',()=>{
+    assert.equal(assess(before,pack({...pair,after:pair.before})),'invalid_stage');
+    assert.equal(assess(before,pack({before:pair.after,after:pair.before})),'invalid_stage');
+  });
+  test('reseal-only child cannot be treated as installed',()=>{
+    const reseal=E.seal(E.RECORD,{...r2,journal:r1.journal},ctx);
+    assert.equal(assess(reseal,pack({...pair,after:B.encode(reseal)})),'invalid_stage');
+  });
   const result={passed:checks.length,checks,platform:process.platform,node:process.version,
-    scope:'Disposable synthetic provider and encrypted fixtures. In-memory journal stage only.'};
+    scope:'Disposable synthetic provider and encrypted fixtures. In-memory journal stage and installation diagnostics only.'};
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-stage-tests.json'),JSON.stringify(result,null,2)+'\n');
 }
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'phil-stage-'));

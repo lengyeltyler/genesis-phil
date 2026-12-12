@@ -1,5 +1,5 @@
 {
-  "passed": 21,
+  "passed": 35,
   "checks": [
     "maximum pair at exact compact wire bound",
     "stage one byte over fails before parsing",
@@ -21,9 +21,23 @@
     "record and stage type relabeling fails authentication both ways",
     "shared PQ-16 domain cannot substitute even after schema relabeling",
     "scope and store ID are cryptographically bound for both types",
-    "equivalent scope key order preserves AAD"
+    "equivalent scope key order preserves AAD",
+    "assessment recognizes exact parent without changing inputs",
+    "installed child is distinct from a decodable parent",
+    "stale stage after another genuine advance is preserved",
+    "equivalent JSON at either revision cannot match padded bytes",
+    "same-revision fork is preserved",
+    "missing, malformed and oversized current evidence is preserved",
+    "invalid stage takes precedence over missing or matching current",
+    "foreign authentication context invalidates stage",
+    "unreadable or oversized stage never yields a positive label",
+    "authenticated noncanonical base64 blocks installed label",
+    "matching child cannot hide a wrong parent digest",
+    "authenticated skipped transition cannot match either endpoint",
+    "identical or reversed images fail before comparing current",
+    "reseal-only child cannot be treated as installed"
   ],
   "platform": "darwin",
   "node": "v22.14.0",
-  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory journal stage only."
+  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory journal stage and installation diagnostics only."
 }
