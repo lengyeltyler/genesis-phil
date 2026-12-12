@@ -1,0 +1,61 @@
+{
+  "independent_link_digests_checked": {
+    "links": 2016,
+    "bad": 0
+  },
+  "transitions": {
+    "adjacentAccepted": 63,
+    "nonAdjacentOrReversedRefused": 6,
+    "of": 6
+  },
+  "pairwise_classify": {
+    "pairs": 320,
+    "mismatches": [],
+    "count": 0
+  },
+  "whitespace": {
+    "1": {
+      "selfCurrent": "current",
+      "vsTrueSameRev": "snapshot_diverged",
+      "trueHeadVsVariant": "snapshot_diverged",
+      "variantVsLaterTrue": "snapshot_diverged",
+      "transitionFromVariant": "refused"
+    },
+    "33": {
+      "selfCurrent": "current",
+      "vsTrueSameRev": "snapshot_diverged",
+      "trueHeadVsVariant": "snapshot_diverged",
+      "variantVsLaterTrue": "snapshot_diverged",
+      "transitionFromVariant": "refused"
+    },
+    "64": {
+      "selfCurrent": "current",
+      "vsTrueSameRev": "snapshot_diverged",
+      "trueHeadVsVariant": null,
+      "variantVsLaterTrue": null,
+      "transitionFromVariant": null
+    }
+  },
+  "two_endpoint_limit": {
+    "rev2_vs_forged6": "snapshot_ahead",
+    "rev4_vs_forged6": "snapshot_diverged",
+    "forged6_vs_rev2": "export_pending",
+    "transition5_to_forged6": "refused"
+  },
+  "distance2_same_journal": {
+    "rev5_vs_forged7": "snapshot_ahead",
+    "rev6_vs_forged7": "snapshot_ahead"
+  },
+  "genuine_recurrence_distances": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12
+  ],
+  "rev64_sizes": {
+    "envelopeBytes": 23900,
+    "plaintextBytes": 11838
+  }
+}

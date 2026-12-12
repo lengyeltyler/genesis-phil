@@ -184,3 +184,7 @@ Added standalone exact-byte digest/strict-base64 helpers with vectors, plus the 
 ## December 11 review 14 follow-up
 
 Claude reproduced 376 checks at 68533db on Linux. The new isolated v3 codec exercises authenticated ancestry, exact bytes and fork diagnostics through revision 64. Fresh Mac passes total 127 including 35 codec checks. Eleven incomplete reruns leave 284 prior results, for 411 recorded across fourteen suites. See [review response](pq-18/REVIEW14-RESPONSE.md). Independent codec review precedes any stage experiment. Storage, recovery routing, export and execution remain disconnected from v3.
+
+## December 12 UTC review 15 follow-up
+
+Claude reproduced all 411 previous checks on Linux at d9ab6de. The disconnected v3 journal experiment now binds encryption to type, scope and store identity and verifies one exact before/after pair in memory. The maximum stage fits the journal cap but exceeds the proposed export cap. Fresh Mac checks total 149 plus 284 prior, for 433 recorded across fifteen suites. [Review 16](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any recovery experiment. No storage or execution integration.

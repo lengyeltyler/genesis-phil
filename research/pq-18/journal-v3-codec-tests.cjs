@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const crypto = require('node:crypto');
 const C = require('./journal-v3-codec.cjs'), B = require('./exact-bytes.cjs');
-const D = require('../pq-16/storage.cjs');
+const E = require('./journal-v3-envelope.cjs');
 const {create} = require('./assembler-fixtures.cjs'), {collect} = require('./observe.cjs');
 const checks = [];
 function test(name, fn) { fn(); checks.push(name); console.log('PASS', name); }
@@ -20,9 +20,9 @@ async function run(root) {
   const operation = {hash:journal.hash, digest:journal.digest, relay:trusted.relay,
     relayNonce:'4', data:journal.data, method:'transfer', request:journal.request};
   Object.assign(source.operation, operation);
-  const unpack = raw => D.unseal(JSON.parse(raw).encrypted, password);
+  const unpack = raw => E.unseal(E.RECORD,raw,context);
   // Only this fixture can fabricate authenticated malformed records.
-  const pack = r => wire({schema:'Phil.PQ18.SealedJournal.v3', encrypted:D.seal(r,password)});
+  const pack = r => E.seal(E.RECORD,r,context);
   const classify = (a,b) => C.classify(a,b,context);
   const transition = (a,b) => C.checkTransition(a,b,context);
   async function evidence(last) {
@@ -139,6 +139,11 @@ async function run(root) {
     for (const bad of [wire({schema:'Phil.PQ18.SealedJournal.v2',encrypted}),
       Buffer.from('{"schema":"ignored",'+one.toString().slice(1)), Buffer.from([255]),one.toString(),Buffer.alloc(0)])
       assert.equal(classify(a,bad),'foreign_or_invalid');
+  });
+  test('escaped outer and duplicate inner names refuse',()=>{
+    const escaped=Buffer.from(one.toString().replace('"schema"', '"sc\\u0068ema"'));
+    const duplicate=Buffer.from(one.toString().replace('"encrypted":{','"encrypted":{"iv":"ignored",'));
+    for(const bad of [escaped,duplicate]) assert.equal(classify(one,bad),'foreign_or_invalid');
   });
   test('shared exact record cap',()=>{
     const max=Buffer.alloc(B.MAX_BYTES,32); one.copy(max);

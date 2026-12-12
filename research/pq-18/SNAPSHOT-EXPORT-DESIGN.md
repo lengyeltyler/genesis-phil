@@ -72,3 +72,9 @@ A future export-enabled source needs a new source version plus tested refusal by
 ## Reserved namespace requirement
 
 Every future export writer artifact in a source root, including setup directories, temporary files, stages, archives and lock/takeover names introduced by export support, must use the reserved pq18- prefix or live underneath a reserved pq18- directory. Never stage through an unprefixed sibling or system temporary file as an implicit part of source publication. Existing shared recovery.guard/service.lock names are pre-existing coordination primitives, not new export artifacts. Other legacy root entries remain outside this reserved-name check. A future implementation must test that every introduced artifact is visible to the forward-compatibility guard before adopting it.
+
+## Review 15 decisions
+
+For a future update to an existing snapshot, require an exact immediate parent and a verified adjacent transition. A longer gap is endpoint-consistent at best. Preserve both records and refuse the update pending separate review. Initial absence remains a separate gate.
+
+The 2 MiB export-stage proposal cannot contain two maximum base64 records inside hex-encoded ciphertext. Their ciphertext alone takes 2,796,208 bytes before framing or source bindings. Keep that design blocked pending a separate sizing and quota review. The disconnected journal-stage experiment uses its own derived bound under 3 MiB. It does not change the export budget or authorize a writer.

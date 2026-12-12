@@ -3,10 +3,9 @@
 const assert = require('node:assert/strict');
 const { isDeepStrictEqual: same } = require('node:util');
 const B = require('./exact-bytes.cjs');
-const { seal, unseal } = require('../pq-16/storage.cjs');
+const E = require('./journal-v3-envelope.cjs');
 const I = require('./inclusion-journal.cjs');
 
-const ENVELOPE = 'Phil.PQ18.SealedJournal.v3';
 const RECORD = 'Phil.PQ18.SealedJournalRecord.v3';
 const MAX_REVISION = 64;
 
@@ -57,17 +56,7 @@ function validate(r, context) {
 function read(input, context) {
   checkContext(context);
   const image = capture(input);
-  const text = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true}).decode(image.bytes);
-  const envelope = JSON.parse(text);
-  exact(envelope, 'schema encrypted');
-  assert.equal(envelope.schema, ENVELOPE);
-  const e = envelope.encrypted;
-  exact(e, 'schema salt iv tag ciphertext');
-  // The two fixed objects use only literal ASCII keys and string values.
-  // Refuse escaped aliases and repeated members even when JSON.parse hides them.
-  assert(!text.includes('\\') && text.split(':', 9).length === 8, 'ambiguous envelope');
-  for (const key of Object.keys(e)) assert.equal(typeof e[key], 'string');
-  const record = unseal(e, context.password);
+  const record = E.unseal(E.RECORD, image.bytes, context);
   validate(record, context);
   return {image, record};
 }
@@ -77,8 +66,7 @@ function create(context, journal, history) {
     revision:history.length + 1, previousHash:history.at(-1) ?? null,
     ancestorEnvelopeHashes:history, journal};
   validate(r, context);
-  const envelope = {schema:ENVELOPE, encrypted:seal(r, context.password)};
-  return capture(Buffer.from(JSON.stringify(envelope)));
+  return capture(E.seal(E.RECORD, r, context));
 }
 
 function begin(context, legacy) {

@@ -166,3 +166,7 @@ Standalone byte primitives and published vectors are tested by `node research/pq
 ## Review 14 follow-up
 
 Run `node research/pq-18/journal-v3-codec-tests.cjs` from the repository root with PQ-01 and PQ-07 dependencies installed. The 35 checks exercise the isolated codec with disposable fixtures. Runtime journals remain v2. See [review response](REVIEW14-RESPONSE.md) for rerun limits and [proposal](JOURNAL-V3-PROPOSAL.md) for scope.
+
+## Review 15 follow-up
+
+Run `node research/pq-18/journal-v3-stage-tests.cjs` and `node research/pq-18/journal-v3-codec-tests.cjs` with PQ-01 and PQ-07 dependencies. The isolated codecs now use distinct authenticated domains and test one in-memory transition. The previous experimental envelopes are incompatible. Runtime storage remains v2. See [review response](REVIEW15-RESPONSE.md).

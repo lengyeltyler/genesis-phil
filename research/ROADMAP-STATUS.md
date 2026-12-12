@@ -1,4 +1,4 @@
-# Phil roadmap status — December 11, 2026
+# Phil roadmap status — December 12, 2026 UTC
 
 Phil is in **software reliability and recovery validation**. The local wallet prototype exists; the newer reorg/evidence layer is deliberately disconnected from transaction execution. This is not yet a production-ready or real-funds migration wallet.
 
@@ -14,13 +14,13 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude review 14 reproduced all 376 earlier checks on Linux at 68533db. A standalone v3 codec now tests private envelope bytes, authenticated ancestry and fork classification through revision 64. Runtime storage and scanning remain v2. No stage or export writer exists for v3.
+Claude review 15 reproduced all 411 previous checks on Linux at d9ab6de. The disconnected v3 record and stage codecs now authenticate type, scope and store identity. A maximum before/after pair round-trips in memory under the 3 MiB journal cap. The proposed 2 MiB export cap is insufficient. Runtime storage and scanning remain v2.
 
-Fresh Mac passes total 127 across three suites. Eleven reruns did not complete, leaving 284 prior checks and 411 recorded across fourteen suites. See [review response](pq-18/REVIEW14-RESPONSE.md) for the process inspection restriction and evidence breakdown.
+Fresh Mac passes total 149 across four suites. Eleven unchanged suites contribute 284 prior checks, for 433 recorded across fifteen suites. See the [review response](pq-18/REVIEW15-RESPONSE.md).
 
 ## Next sequence
 
-1. Obtain [independent codec review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before a disconnected stage experiment.
+1. Obtain [independent stage and codec review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before modeling interrupted installation.
 2. Define a new source-session format and authoritative journal revision/export policy. Keep old observed journals unmigrated when their inclusion history is missing. Extend interrupted initialization/registration/recovery handling and quotas.
 3. Validate read-only behavior against a real provider; settle ancestry and pending-transaction evidence, inner signature validation, account-wide dependencies and the execution lease. Keep action recommendations non-executable until these gates are reviewed.
 4. Revisit the execution bridge only after those checks. Unlock reconciliation optimization stays deferred until reorg handling is sound.
@@ -31,4 +31,4 @@ Fresh Mac passes total 127 across three suites. Eleven reruns did not complete, 
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW14-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW15-RESPONSE.md for this checkpoint.

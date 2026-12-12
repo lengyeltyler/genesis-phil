@@ -1,0 +1,29 @@
+{
+  "passed": 21,
+  "checks": [
+    "maximum pair at exact compact wire bound",
+    "stage one byte over fails before parsing",
+    "one byte over stage plaintext limit",
+    "exact record plaintext and one byte over using synthetic JSON strings",
+    "oversized record refuses before build",
+    "input and getter mutations cannot change decoded images",
+    "current must match staged parent byte for byte",
+    "valid records with wrong parent digest fail build and decode",
+    "reseal-only child refused on both paths",
+    "endpoint consistency cannot authorize a skipped transition",
+    "second adjacent transition round trips with smaller child",
+    "before noncanonical pad bits refused after authentication",
+    "before missing padding, trailing newline and empty data refused",
+    "after noncanonical pad bits refused after authentication",
+    "after missing padding, trailing newline and empty data refused",
+    "authenticated unknown or reordered stage fields refused",
+    "modified ciphertext fails authentication",
+    "record and stage type relabeling fails authentication both ways",
+    "shared PQ-16 domain cannot substitute even after schema relabeling",
+    "scope and store ID are cryptographically bound for both types",
+    "equivalent scope key order preserves AAD"
+  ],
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "scope": "Disposable synthetic provider and encrypted fixtures. In-memory journal stage only."
+}

@@ -1,0 +1,143 @@
+'use strict';
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto'), fs = require('node:fs');
+const os = require('node:os'), path = require('node:path');
+const B = require('./exact-bytes.cjs'), C = require('./journal-v3-codec.cjs');
+const E = require('./journal-v3-envelope.cjs'), S = require('./journal-v3-stage.cjs');
+const D = require('../pq-16/storage.cjs');
+const {create} = require('./assembler-fixtures.cjs'), {collect} = require('./observe.cjs');
+const checks = [];
+function test(name, fn) { fn(); checks.push(name); console.log('PASS',name); }
+const wire = x => Buffer.from(JSON.stringify(x));
+function pad(bytes) {
+  const out = Buffer.alloc(B.MAX_BYTES,32);
+  bytes.copy(out);
+  return out;
+}
+
+async function run(root) {
+  const {journal,source,binding,password} = await create(root);
+  const scope = {sourceSessionId:binding.sessionId,authorityStoreId:'a'.repeat(64),
+    operationId:'1',binding:binding.trusted};
+  const ctx = {password,scope,storeId:crypto.randomBytes(32).toString('hex')};
+  const trusted = {...binding.trusted,enrollment:binding.enrollment};
+  const operation = {hash:journal.hash,digest:journal.digest,relay:trusted.relay,relayNonce:'4',
+    data:journal.data,method:'transfer',request:journal.request};
+  Object.assign(source.operation,operation);
+  const first = C.begin(ctx,journal).bytes;
+  const before = pad(first);
+  source.include(1);
+  const observe = previousInclusion => collect({rpc:source.rpc,trusted,operation,
+    signerCheckpoints:source.signerCheckpoints,previousInclusion,now:'1000'});
+  const second = C.advance(before,ctx,{trusted,observation:await observe(null)}).bytes;
+  const after = pad(second);
+  const stage = S.build(before,after,ctx);
+  const pair = {before:B.encode(before),after:B.encode(after)};
+  const pack = fields => E.seal(E.STAGE,fields,ctx);
+  const open = (bytes,parent=before) => S.decode(bytes,parent,ctx);
+  const r1 = E.unseal(E.RECORD,before,ctx), r2 = E.unseal(E.RECORD,after,ctx);
+
+  test('maximum pair at exact compact wire bound',()=>{
+    assert.equal(E.RECORD_PLAIN,262035);
+    assert.equal(E.STAGE_PLAIN,1398128);
+    assert.equal(E.STAGE_BYTES,2796479);
+    assert.equal(stage.length,E.STAGE_BYTES);
+    assert.equal(wire(pair).length,E.STAGE_PLAIN);
+    assert.deepEqual(E.unseal(E.STAGE,stage,ctx),pair);
+    const restored = open(stage);
+    assert.deepEqual(restored.before,before);
+    assert.deepEqual(restored.after,after);
+  });
+  test('stage one byte over fails before parsing',()=>{
+    assert.throws(()=>open(Buffer.concat([stage,Buffer.from(' ')])),/stage capacity/);
+  });
+  test('one byte over stage plaintext limit',()=>{
+    assert.throws(()=>pack({...pair,after:pair.after+' '}),/plaintext capacity/);
+  });
+  test('exact record plaintext and one byte over using synthetic JSON strings',()=>{
+    const text = 'a'.repeat(E.RECORD_PLAIN-2);
+    assert.equal(E.seal(E.RECORD,text,ctx).length,B.MAX_BYTES);
+    assert.throws(()=>E.seal(E.RECORD,text+'a',ctx),/plaintext capacity/);
+  });
+  test('oversized record refuses before build',()=>{
+    assert.throws(()=>S.build(before,Buffer.concat([after,Buffer.alloc(1)]),ctx),/record capacity/);
+  });
+  test('input and getter mutations cannot change decoded images',()=>{
+    const input=Buffer.from(stage), current=Buffer.from(before), result=open(input,current);
+    input.fill(0); current.fill(0); result.before.fill(0); result.after.fill(0);
+    assert.deepEqual(result.before,before); assert.deepEqual(result.after,after);
+  });
+  test('current must match staged parent byte for byte',()=>{
+    assert.throws(()=>open(stage,first),/parent mismatch/);
+    assert.throws(()=>open(stage,after),/parent mismatch/);
+  });
+  test('valid records with wrong parent digest fail build and decode',()=>{
+    assert.throws(()=>S.build(first,after,ctx),/history/);
+    assert.throws(()=>open(pack({...pair,before:B.encode(first)}),first),/history/);
+  });
+  test('reseal-only child refused on both paths',()=>{
+    const reseal=E.seal(E.RECORD,{...r2,journal:r1.journal},ctx);
+    assert.throws(()=>S.build(before,reseal,ctx),/reseal only/);
+    assert.throws(()=>open(pack({...pair,after:B.encode(reseal)})),/reseal only/);
+  });
+  source.tx=null; source.receipt=null;
+  const {number,hash}=r2.journal.lastInclusion;
+  const third=C.advance(after,ctx,{trusted,observation:await observe({number,hash})}).bytes;
+  test('endpoint consistency cannot authorize a skipped transition',()=>{
+    assert.equal(C.classify(third,before,ctx),'export_pending');
+    assert.throws(()=>open(pack({...pair,after:B.encode(third)})),/nonconsecutive/);
+    assert.throws(()=>S.build(before,third,ctx),/nonconsecutive/);
+  });
+  test('second adjacent transition round trips with smaller child',()=>{
+    const result=open(S.build(after,third,ctx),after);
+    assert.deepEqual(result.before,after); assert.deepEqual(result.after,third);
+  });
+  for (const field of ['before','after']) {
+    test(field+' noncanonical pad bits refused after authentication',()=>{
+      const bad=pair[field].slice(0,-2)+'B=';
+      assert.deepEqual(Buffer.from(bad,'base64'),field==='before'?before:after);
+      assert.throws(()=>open(pack({...pair,[field]:bad})),/noncanonical/);
+    });
+    test(field+' missing padding, trailing newline and empty data refused',()=>{
+      for (const bad of ['YQ','YQ==\n','']) assert.throws(()=>open(pack({...pair,[field]:bad})));
+    });
+  }
+  test('authenticated unknown or reordered stage fields refused',()=>{
+    assert.throws(()=>open(pack({after:pair.after,before:pair.before})),/stage framing/);
+    assert.throws(()=>open(pack({before:'',after:'',extra:1})));
+  });
+  test('modified ciphertext fails authentication',()=>{
+    const e=JSON.parse(stage);
+    e.encrypted.ciphertext=(e.encrypted.ciphertext[0]==='0'?'1':'0')+e.encrypted.ciphertext.slice(1);
+    assert.throws(()=>open(wire(e)),/authenticate/);
+  });
+  test('record and stage type relabeling fails authentication both ways',()=>{
+    for(const [bytes,type] of [[first,E.STAGE],[pack({before:'',after:''}),E.RECORD]]) {
+      const relabeled=wire({...JSON.parse(bytes),schema:type});
+      assert.throws(()=>E.unseal(type,relabeled,ctx),/authenticate/);
+    }
+  });
+  test('shared PQ-16 domain cannot substitute even after schema relabeling',()=>{
+    const legacy=D.seal(r1,password), modern=JSON.parse(first).encrypted;
+    const masquerade=wire({schema:E.RECORD,encrypted:{...legacy,schema:modern.schema}});
+    assert.throws(()=>E.unseal(E.RECORD,masquerade,ctx),/authenticate/);
+    assert.throws(()=>D.unseal({...modern,schema:legacy.schema},password),/authenticate/);
+  });
+  test('scope and store ID are cryptographically bound for both types',()=>{
+    for (const change of [{storeId:'b'.repeat(64)},{scope:{...scope,operationId:'2'}}]) {
+      for(const [type,bytes] of [[E.RECORD,first],[E.STAGE,stage]])
+        assert.throws(()=>E.unseal(type,bytes,{...ctx,...change}),/authenticate/);
+    }
+  });
+  test('equivalent scope key order preserves AAD',()=>{
+    const reordered=Object.fromEntries(Object.entries(scope).reverse());
+    assert.deepEqual(S.decode(stage,before,{...ctx,scope:reordered}).after,after);
+  });
+  const result={passed:checks.length,checks,platform:process.platform,node:process.version,
+    scope:'Disposable synthetic provider and encrypted fixtures. In-memory journal stage only.'};
+  fs.writeFileSync(path.join(__dirname,'results/journal-v3-stage-tests.json'),JSON.stringify(result,null,2)+'\n');
+}
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'phil-stage-'));
+run(root).finally(()=>fs.rmSync(root,{recursive:true,force:true})).catch(error=>{
+  console.error(error.stack); process.exitCode=1;
+});
