@@ -194,3 +194,7 @@ Run `node research/pq-18/journal-v3-bundle-tests.cjs` for 41 checks of the singl
 ## Review 21 follow-up
 
 From the repository root run `node research/pq-18/journal-v3-inventory-tests.cjs` and `node research/pq-18/journal-v3-bundle-tests.cjs`. The first uses disposable private trees and requires mkfifo. Run as a regular user to exercise permission denial. The second covers nonce-bound simulated confirmations. See the [response](REVIEW21-RESPONSE.md) and [reader contract](JOURNAL-V3-PROPOSAL.md#reader-contract).
+
+## Review 22 follow-up
+
+Run `node research/pq-18/journal-v3-inventory-tests.cjs` from the repository root as a regular user. The suite records timing and inode samples that vary per run. Always pair createDisposable with disposeDisposable in finally. See [review response](REVIEW22-RESPONSE.md).

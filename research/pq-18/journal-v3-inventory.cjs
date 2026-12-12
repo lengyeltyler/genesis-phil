@@ -9,11 +9,12 @@ const stat=file=>fs.lstatSync(file,big);
 const opened=fd=>fs.fstatSync(fd,big);
 const check=ok=>{ if (!ok) throw Error('unavailable'); };
 const owner=s=>s.uid===BigInt(process.getuid());
-const same=(a,b)=>['dev','ino','size','mtimeNs','ctimeNs','mode','uid','nlink'].every(k=>a[k]===b[k]);
+const same=(a,b)=>['dev','ino','size','mtimeNs','ctimeNs','birthtimeNs','mode','uid','nlink'].every(k=>a[k]===b[k]);
 
 function pinDirectory(pin,fds) {
-  const {directory,dev,ino}=pin;
+  const {directory,dev,ino,birthtimeNs}=pin;
   const s=stat(directory);
+  check(same(s,pin.held()) && (!birthtimeNs || birthtimeNs===s.birthtimeNs));
   check(s.isDirectory() && owner(s) && s.dev===dev && s.ino===ino &&
     (s.mode & 0o077n)===0n && fs.realpathSync.native(directory)===directory);
   const fd=fs.openSync(directory,O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_NONBLOCK);
@@ -21,7 +22,9 @@ function pinDirectory(pin,fds) {
   check(same(s,opened(fd)));
   return {...pin,fd,s};
 }
-function verifyDirectory({directory,fd,s}) {
+function verifyDirectory({directory,fd,s,held,birthtimeNs}) {
+  const live=held();
+  check(same(s,live) && (!birthtimeNs || birthtimeNs===live.birthtimeNs));
   check(same(s,opened(fd)) && same(s,stat(directory)) && fs.realpathSync.native(directory)===directory);
 }
 function optionalStat(file,optional) {
@@ -49,7 +52,7 @@ function enumerate(dirs,limits,optional) {
         const name=dir.name ? dir.name+'/'+entry.name : entry.name;
         const s=stat(path.join(dir.directory,entry.name));
         if (limits.has(name)) {
-          check(s.isFile() && owner(s) && s.nlink===1n && s.size<=BigInt(limits.get(name)));
+          check(s.isFile() && owner(s) && s.nlink===1n && (s.mode & 0o077n)===0n && s.size<=BigInt(limits.get(name)));
           listing.set(name,s);
         } else check(s.isDirectory());
       }
@@ -104,6 +107,16 @@ function scan(handle,op,fds) {
     verifyDirectory(dir);
     rows.push(Object.freeze({name,type:'regular',value}));
     identities.push(Object.freeze({name,dev:String(prior.dev),ino:String(prior.ino)}));
+  }
+  // A second independent pass catches different observed bytes even if the
+  // filesystem reports identical timestamps. There is no atomic snapshot.
+  for (const row of rows) {
+    if (row.type!=='regular') continue;
+    const dir=dirs.find(d=>d.name===path.dirname(row.name));
+    verifyDirectory(dir);
+    const file=path.join(dir.directory,path.basename(row.name));
+    check(row.value.equals(readFile(file,first.get(row.name),limits.get(row.name))));
+    verifyDirectory(dir);
   }
   const last=enumerate(dirs,limits,optional);
   for (const [name,s] of first) {

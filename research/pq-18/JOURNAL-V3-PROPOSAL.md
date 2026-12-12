@@ -175,3 +175,13 @@ The fixture harness creates a fresh private temporary tree and pins device and i
 4. Return sorted rows and separate device/inode strings (null for absence). The output containers are frozen. Each Buffer is independent and mutable. Only a compatibility test passes rows to the simulation. Identities are outside the confirmation and the simulation never rereads disk.
 
 The harness compares names, file hashes, device, inode, mode, size and modification/change times before and after clean and refused reads. Access times can change on read. Injected changes are made by tests only. Directory checks surround path-based opens. They cannot make ancestor resolution atomic or guarantee a consistent point in time. Assume private controlled fixtures without hostile writers. Real confinement, continuous locks, verified owner liveness and binding fresh identities through confirmation remain open.
+
+## Review 22 — stronger disposable observations
+
+This revises the reader contract above. The harness retains six open directory descriptors from creation to explicit disposal. Each observation compares the creation descriptor with the current path and a separate scan descriptor. Pin nonzero birthtimeNs when available. A retained descriptor keeps a removed directory's inode allocated. Device and inode alone can be recycled after close.
+
+Every regular file must also have zero group and other permission bits. After the first pass, reopen all present files independently under the same checks and compare their entire contents before the final enumeration. This costs a second bounded read per file. It avoids a clock-dependent sleep or age cutoff.
+
+A nanosecond field can still report coarse timestamps. On Claude's ext4 run, 197 of 200 same-size rewrites left both times unchanged. Separate reads detect different observed bytes despite equal metadata. A rewrite between enumeration and the first read can still supply both observations, as the beforeBoth vector demonstrates. Restoration between reads, changes after the last read and mixed-time observations remain possible. File descriptors are short-lived. The reader cannot establish writer exclusion, atomic ancestry resolution or lock continuity.
+
+Always call disposeDisposable(handle) in finally. The harness revokes the handle, verifies the original root, restores directory access without traversing symlinks and removes the test tree. Creation descriptors close even when disposal refuses a replaced root. The harness leaves that replacement for its creator. Disposal assumes controlled fixtures and no concurrent writers. Only the harness writes. No file identities or lock evidence enter the simulated confirmation.

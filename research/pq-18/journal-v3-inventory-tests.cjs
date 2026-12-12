@@ -3,7 +3,7 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), os=require('node:os');
 const path=require('node:path'), crypto=require('node:crypto'), Module=require('node:module');
 const {execFileSync}=require('node:child_process');
-const {createDisposable}=require('./journal-v3-disposable.cjs');
+const {createDisposable,disposeDisposable,pinsFor}=require('./journal-v3-disposable.cjs');
 const {observeInventory}=require('./journal-v3-inventory.cjs');
 const {bundleFixture}=require('./journal-v3-bundle-fixtures.cjs');
 const {createModel}=require('./journal-v3-bundle.cjs');
@@ -29,18 +29,28 @@ function privateReader(target,mutate,phase='afterStat') {
   const filename=require.resolve('./journal-v3-inventory.cjs');
   const m=new Module(filename,module), original=Module.createRequire(filename);
   let watched,hit=false;
+  // For a deterministic coarse-clock vector, mask the target's timestamps
+  // after an actual same-size write. All byte reads still go to the filesystem.
+  const frozen=phase==='betweenPasses' || phase==='beforeBoth' ? fs.lstatSync(target,{bigint:true}) : null;
+  let opens=0;
   const mock={...fs,
+    closeSync(fd) { if(fd===watched) watched=undefined; fs.closeSync(fd); },
+    lstatSync(file,options) {
+      return frozen && file===target ? frozen : fs.lstatSync(file,options);
+    },
     openSync(file,flags) {
       assert.equal(flags & (fs.constants.O_WRONLY|fs.constants.O_RDWR|fs.constants.O_CREAT|fs.constants.O_TRUNC),0);
       assert(flags & fs.constants.O_NOFOLLOW); assert(flags & fs.constants.O_NONBLOCK);
-      if (!hit && file===target && phase==='beforeOpen') { hit=true; mutate(); }
+      if (file===target) opens++;
+      if (!hit && file===target && (phase==='beforeOpen' ||
+          (phase==='betweenPasses' && opens===2) || (phase==='beforeBoth' && opens===1))) { hit=true; mutate(); }
       const fd=fs.openSync(file,flags);
       if (file===target) watched=fd;
       return fd;
     },
     fstatSync(fd,options) {
-      const s=fs.fstatSync(fd,options);
-      if (!hit && fd===watched) { hit=true; mutate(); }
+      const s=frozen && fd===watched ? frozen : fs.fstatSync(fd,options);
+      if (phase==='afterStat' && !hit && fd===watched) { hit=true; mutate(); }
       return s;
     }
   };
@@ -48,6 +58,32 @@ function privateReader(target,mutate,phase='afterStat') {
   m.require=id=>id==='node:fs'?mock:original(id);
   m._compile(fs.readFileSync(filename,'utf8'),filename);
   return {read:m.exports.observeInventory,hit:()=>hit};
+}
+
+// Observations on this temporary filesystem, never eligibility thresholds.
+function measure(root) {
+  const file=path.join(root,'clock-sample'), dir=path.join(root,'reuse-sample');
+  const stat=p=>fs.lstatSync(p,{bigint:true});
+  fs.writeFileSync(file,'a');
+  let previous=stat(file), unchanged=0, min=null, fileReuse=0, dirReuse=0;
+  for(let i=0;i<200;i++) {
+    fs.writeFileSync(file,i%2?'a':'b');
+    const now=stat(file), delta=now.ctimeNs-previous.ctimeNs;
+    if(delta===0n && now.mtimeNs===previous.mtimeNs) unchanged++;
+    if(delta>0n && (min===null || delta<min)) min=delta;
+    previous=now;
+  }
+  fs.mkdirSync(dir);
+  for(let i=0;i<50;i++) {
+    const a=stat(file), b=stat(dir);
+    fs.unlinkSync(file); fs.writeFileSync(file,'x');
+    fs.rmdirSync(dir); fs.mkdirSync(dir);
+    if(stat(file).ino===a.ino) fileReuse++;
+    if(stat(dir).ino===b.ino) dirReuse++;
+  }
+  fs.unlinkSync(file); fs.rmdirSync(dir);
+  return {rewrites:200,unchangedTimes:unchanged,minPositiveCtimeDeltaNs:min===null?null:String(min),
+    unpinnedRecreations:50,fileReuse,dirReuse};
 }
 
 async function run(root) {
@@ -61,7 +97,7 @@ async function run(root) {
       const refuse=()=>assert.throws(read,{message:'unavailable'});
       fn({handle,file,read,refuse});
       checks.push(name); console.log('PASS',name);
-    } finally { fs.rmSync(handle.root,{recursive:true,force:true}); }
+    } finally { disposeDisposable(handle); assert(!fs.existsSync(handle.root)); }
   }
   test('clean fixture has identical tree and exact rows and feeds model once',({handle,file})=>{
     const initial=tree(handle.root);
@@ -93,7 +129,7 @@ async function run(root) {
     assert.deepEqual(read().rows.filter(r=>r.type==='error').map(r=>r.name),[snap,current,temp].sort());
   });
   test('empty regular temp stays distinct from absence',({file,read})=>{
-    fs.writeFileSync(file(temp),Buffer.alloc(0));
+    fs.writeFileSync(file(temp),Buffer.alloc(0),{mode:0o600});
     assert.deepEqual(read().rows.find(r=>r.name===temp),{name:temp,type:'regular',value:Buffer.alloc(0)});
   });
   const {limits,optional}=layout('1');
@@ -135,7 +171,7 @@ async function run(root) {
   });
   if(process.getuid()===0) skipped.push('chmod 000 needs non-root');
   else test('EACCES on optional temp is unavailable',({file,refuse})=>{
-    fs.writeFileSync(file(temp),after); fs.chmodSync(file(temp),0o000);
+    fs.writeFileSync(file(temp),after,{mode:0o600}); fs.chmodSync(file(temp),0o000);
     try { assert.throws(()=>fs.readFileSync(file(temp)),{code:'EACCES'}); refuse(); }
     finally { fs.chmodSync(file(temp),0o600); }
   });
@@ -144,7 +180,7 @@ async function run(root) {
     ['short read',file=>fs.truncateSync(file(current),1)],
     ['identical-byte inode swap',file=>{
       const old=fs.statSync(file(current),{bigint:true});
-      fs.writeFileSync(file(temp),before); fs.renameSync(file(temp),file(current));
+      fs.writeFileSync(file(temp),before,{mode:0o600}); fs.renameSync(file(temp),file(current));
       assert.notEqual(fs.statSync(file(current),{bigint:true}).ino,old.ino);
     }],
     ['new unexpected entry',file=>fs.writeFileSync(file('authority/extra'),'x')],
@@ -159,7 +195,7 @@ async function run(root) {
   for (const [kind,mutate] of [
     ['symlink',file=>{fs.unlinkSync(file(current));fs.symlinkSync(file(snap),file(current));}],
     ['FIFO',file=>{fs.unlinkSync(file(current));execFileSync('/usr/bin/mkfifo',[file(current)]);}],
-    ['same bytes in a new inode',file=>{fs.writeFileSync(file(temp),before);fs.renameSync(file(temp),file(current));}],
+    ['same bytes in a new inode',file=>{fs.writeFileSync(file(temp),before,{mode:0o600});fs.renameSync(file(temp),file(current));}],
     ['optional slot disappears',file=>fs.unlinkSync(file(snap))]
   ]) test('between enumeration and open: '+kind,({file,handle})=>{
     let completed=false;
@@ -169,12 +205,79 @@ async function run(root) {
     assert.throws(()=>reader.read(handle,'1'),{message:'unavailable'});
     assert(reader.hit() && completed);
   });
+  for (const name of ['authority','source','store','source/pq18-journal-registry','source/pq18-journal-snapshots']) {
+    test('delete first then recreate '+name,({file,refuse,handle})=>{
+      const pin=pinsFor(handle).find(p=>p.name===name);
+      const copy=path.join(root,'saved');
+      fs.cpSync(file(name),copy,{recursive:true});
+      fs.rmSync(file(name),{recursive:true});
+      fs.cpSync(copy,file(name),{recursive:true});
+      fs.rmSync(copy,{recursive:true});
+      assert.notEqual(fs.lstatSync(file(name),{bigint:true}).ino,pin.held().ino);
+      refuse();
+    });
+  }
+  test('replacement root refused and original restored for teardown',({handle,refuse})=>{
+    const moved=handle.root+'-moved';
+    fs.renameSync(handle.root,moved);
+    try { fs.cpSync(moved,handle.root,{recursive:true}); refuse(); }
+    finally { fs.rmSync(handle.root,{recursive:true,force:true}); fs.renameSync(moved,handle.root); }
+  });
+  for(const mode of [0o640,0o666]) test('file mode '+mode.toString(8)+' refused',({file,refuse})=>{
+    fs.chmodSync(file(marker),mode); refuse();
+  });
+  test('private read-only file accepted',({file,read})=>{
+    fs.chmodSync(file(marker),0o400); assert.equal(read().rows.length,13);
+  });
+  for(const phase of ['betweenPasses','beforeBoth']) {
+    test('simulated identical timestamps, same size '+phase,({handle,file})=>{
+      const bytes=Buffer.from(before); bytes[0]^=1;
+      const reader=privateReader(file(current),()=>fs.writeFileSync(file(current),bytes),phase);
+      if(phase==='betweenPasses') assert.throws(()=>reader.read(handle,'1'),/unavailable/);
+      else assert.deepEqual(reader.read(handle,'1').rows.find(r=>r.name===current).value,bytes);
+      assert(reader.hit());
+      assert.deepEqual(fs.readFileSync(file(current)),bytes);
+    });
+  }
+  test('cleanup restores access after restrictive modes',({file})=>{
+    fs.chmodSync(file(current),0);
+    fs.chmodSync(file('store'),0);
+    fs.chmodSync(file(''),0);
+  });
+  test('disposal revokes handle, closes pins and ignores symlink targets',({file})=>{
+    const other=createDisposable(), pins=pinsFor(other);
+    const original=tree(file('authority'));
+    try {
+      fs.symlinkSync(file('authority'),path.join(other.root,'outside'));
+      assert.throws(()=>disposeDisposable({root:other.root}),/unavailable/);
+    } finally { disposeDisposable(other); }
+    assert.deepEqual(tree(file('authority')),original);
+    assert(!fs.existsSync(other.root));
+    for(const pin of pins) assert.throws(pin.held,/unavailable/);
+    assert.throws(()=>observeInventory(other,'1'),/unavailable/);
+    assert.throws(()=>disposeDisposable(other),/unavailable/);
+  });
+  test('delete and recreate root preserves replacement on disposal',({file})=>{
+    const other=createDisposable(), backup=file('saved-root');
+    try {
+      fs.cpSync(other.root,backup,{recursive:true});
+      fs.rmSync(other.root,{recursive:true});
+      fs.cpSync(backup,other.root,{recursive:true});
+      const initial=tree(other.root);
+      assert.throws(()=>observeInventory(other,'1'),/unavailable/);
+      assert.throws(()=>disposeDisposable(other),/unavailable/);
+      assert.deepEqual(tree(other.root),initial);
+    } finally {
+      if(pinsFor(other)) disposeDisposable(other);
+      fs.rmSync(other.root,{recursive:true,force:true});
+    }
+  });
   test('refusal preserves the entire fixture',({file,refuse,handle})=>{
     fs.writeFileSync(file('store/unknown'),'unexpected');
     const initial=tree(handle.root); refuse(); assert.deepEqual(tree(handle.root),initial);
   });
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-inventory-tests.json'),JSON.stringify({
-    passed:checks.length,checks,skipped,platform:process.platform,node:process.version,
+    passed:checks.length,checks,skipped,measurements:measure(root),platform:process.platform,node:process.version,
     scope:'Disposable private fixture reads only. Injected mutations in test harness. No live locks or recovery.'
   },null,2)+'\n');
 }

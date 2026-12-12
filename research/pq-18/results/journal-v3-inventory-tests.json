@@ -1,5 +1,5 @@
 {
-  "passed": 43,
+  "passed": 57,
   "checks": [
     "clean fixture has identical tree and exact rows and feeds model once",
     "mutating returned bytes cannot change a subsequent read",
@@ -43,9 +43,31 @@
     "between enumeration and open: FIFO",
     "between enumeration and open: same bytes in a new inode",
     "between enumeration and open: optional slot disappears",
+    "delete first then recreate authority",
+    "delete first then recreate source",
+    "delete first then recreate store",
+    "delete first then recreate source/pq18-journal-registry",
+    "delete first then recreate source/pq18-journal-snapshots",
+    "replacement root refused and original restored for teardown",
+    "file mode 640 refused",
+    "file mode 666 refused",
+    "private read-only file accepted",
+    "simulated identical timestamps, same size betweenPasses",
+    "simulated identical timestamps, same size beforeBoth",
+    "cleanup restores access after restrictive modes",
+    "disposal revokes handle, closes pins and ignores symlink targets",
+    "delete and recreate root preserves replacement on disposal",
     "refusal preserves the entire fixture"
   ],
   "skipped": [],
+  "measurements": {
+    "rewrites": 200,
+    "unchangedTimes": 0,
+    "minPositiveCtimeDeltaNs": "35625",
+    "unpinnedRecreations": 50,
+    "fileReuse": 0,
+    "dirReuse": 0
+  },
   "platform": "darwin",
   "node": "v22.14.0",
   "scope": "Disposable private fixture reads only. Injected mutations in test harness. No live locks or recovery."

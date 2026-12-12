@@ -212,3 +212,7 @@ Claude reproduced 502 prior checks on Linux at 41cea9f. A separate in-memory rev
 ## December 12 UTC review 21 follow-up
 
 Claude reproduced 543 checks on Linux at b7de409. A read-only adapter now observes only disposable inventory fixtures. Simulated confirmations include a fresh hold nonce. Fresh Mac passes total 305 plus 284 prior, for 589 recorded across seventeen suites. [Review 22](pq-18/CLAUDE-NEXT-REVIEW.md) should verify Linux behavior and the remaining path and exclusion limits. No runtime wiring or execution.
+
+## December 12 UTC review 22 follow-up
+
+Claude reproduced 589 checks on non-root Linux at 24d4468. The disposable harness now retains directory descriptors through teardown. The reader checks permissions and compares two complete reads. Changes completed before both reads can remain invisible. Fresh Mac passes total 319 plus 284 prior, for 603 recorded across seventeen suites. [Review 23](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any fixture lock model. Runtime adoption stays blocked.

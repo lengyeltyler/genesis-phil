@@ -14,13 +14,13 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude review 21 reproduced all 543 prior checks on Linux at b7de409. A disposable reader now checks 13 slots in temporary trees and returns bytes and file identities. The separate in-memory simulation binds a fresh random nonce to each confirmation. Exclusion remains local to a module and source object. Runtime storage and scanning remain v2.
+Claude review 22 reproduced all 589 prior checks on non-root Linux at 24d4468. The disposable harness now holds directories open from creation through cleanup. The reader checks private file permissions and compares two independent reads. Changes before both reads may still pass. No real locks or runtime integration.
 
-Fresh Mac passes total 305 across six suites. Eleven unchanged suites contribute 284 prior checks, for 589 recorded across seventeen suites. See the [review response](pq-18/REVIEW21-RESPONSE.md).
+Fresh Mac passes total 319 across six suites. Eleven unchanged suites contribute 284 prior checks, for 603 recorded across seventeen suites. See the [review response](pq-18/REVIEW22-RESPONSE.md).
 
 ## Next sequence
 
-1. Obtain [independent adapter review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before considering any lock or runtime integration.
+1. Obtain [independent reader review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before modelling lock continuity in disposable fixtures.
 2. Define a new source-session format and authoritative journal revision/export policy. Keep old observed journals unmigrated when their inclusion history is missing. Extend interrupted initialization/registration/recovery handling and quotas.
 3. Validate read-only behavior against a real provider; settle ancestry and pending-transaction evidence, inner signature validation, account-wide dependencies and the execution lease. Keep action recommendations non-executable until these gates are reviewed.
 4. Revisit the execution bridge only after those checks. Unlock reconciliation optimization stays deferred until reorg handling is sound.
@@ -31,4 +31,4 @@ Fresh Mac passes total 305 across six suites. Eleven unchanged suites contribute
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW21-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW22-RESPONSE.md for this checkpoint.

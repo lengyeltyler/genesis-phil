@@ -1,0 +1,329 @@
+{
+  "v2": {
+    "schema": "Phil.PQ18.ReviewBundle.v2",
+    "nonce": "f6b1d11fc5b58c22204e6375c34c60de",
+    "nonceShape": true,
+    "bundleKeys": [
+      "schema",
+      "generation",
+      "nonce",
+      "inventory",
+      "evidence",
+      "classification"
+    ],
+    "decide": "unchanged:roll_forward_eligible"
+  },
+  "confirmation_separation": {
+    "sameSourceReacquireNewNonce": true,
+    "oldConfirmOnNew": "stale:confirmation",
+    "clonedSourcesConcurrent": {
+      "bothAcquired": true,
+      "distinctConfirmations": true,
+      "crossA_on_B": "stale:confirmation"
+    },
+    "freshModulesSameObject": {
+      "generations": [
+        1,
+        1
+      ],
+      "bothAcquiredConcurrently": true,
+      "distinctConfirmations": true,
+      "crossAccepted": "stale:confirmation",
+      "ownA": "unchanged:roll_forward_eligible"
+    },
+    "nonceStableWithinHold": "unchanged:roll_forward_eligible",
+    "nonceShownInReview": "string"
+  },
+  "release": {
+    "knownRefusal": "threw:file_type",
+    "afterKnownRefusalAcquire": "unchanged:roll_forward_eligible",
+    "detachedBuffer": {
+      "isBuffer": true,
+      "acquire": "threw:unavailable"
+    },
+    "afterUnexpectedAcquire": "unchanged:roll_forward_eligible",
+    "detachedAtDecide": "stale:unavailable",
+    "afterDecideFailureAcquire": "unchanged:roll_forward_eligible"
+  },
+  "buffer_length": {
+    "over": {
+      "size": 302,
+      "actual": 302,
+      "digestOfActual": true,
+      "decide": "unchanged:roll_forward_eligible"
+    },
+    "under": {
+      "size": 302,
+      "actual": 302,
+      "digestOfActual": true,
+      "decide": "unchanged:roll_forward_eligible"
+    },
+    "fakeBufferPrototype": "threw:unavailable"
+  },
+  "handle_and_ops": {
+    "forgedHandle": "threw:unavailable",
+    "otherModuleHandle": "threw:unavailable",
+    "freshAdapterOriginalHandle": "threw:unavailable",
+    "op_\"01\"": "threw:unavailable",
+    "op_\"0\"": "threw:unavailable",
+    "op_\"10001\"": "threw:unavailable",
+    "op_\"1.0\"": "threw:unavailable",
+    "op_\" 1\"": "threw:unavailable",
+    "op_1": "threw:unavailable",
+    "op_\"2\"": "threw:unavailable"
+  },
+  "clean": {
+    "rows": 13,
+    "identities": 13,
+    "rowKeys": [
+      "name",
+      "type",
+      "value"
+    ],
+    "identityKeys": [
+      "name",
+      "dev",
+      "ino"
+    ],
+    "sorted": true,
+    "bytesEqualFixture": true,
+    "absentIdentity": {
+      "name": "store/record.json.staging",
+      "dev": null,
+      "ino": null
+    },
+    "identitiesMatchStat": true,
+    "frozen": true,
+    "bufferIndependent": true,
+    "treeUnchanged": true,
+    "modelFromRows": "unchanged:roll_forward_eligible",
+    "modelRejectsIdentities": "threw:inventory",
+    "secondReadEqual": true
+  },
+  "adapter_calls": {
+    "writeCalls": [],
+    "allOpensReadOnlyNoFollowNonblock": true,
+    "opens": 36,
+    "mutatingCallsDuringRefusals": []
+  },
+  "refusals": {
+    "extraFile:root": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "extraFile:source": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "extraFile:authority": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "extraFile:store": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "extraFile:source/pq18-journal-registry": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "extraFile:source/pq18-journal-snapshots": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "extraDir:store": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "secondOperationRegistry": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "dotfile:store": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "symlinkFile": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "danglingSymlinkOptional": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "fifoOptional": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "fifoRequired": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "directoryOptional": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "hardLink": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "hardLinkWithinAllowedNames": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "missingRequired": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "chmod000OptionalTemp": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "chmod000Required": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "dirGroupReadable": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "rootGroupReadable": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "dirNoExecute": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "oversizeMarker": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "recreatedNamespace": {
+      "result": "returned rows",
+      "treeUnchanged": true
+    },
+    "symlinkNamespace": {
+      "result": "threw:unavailable",
+      "treeUnchanged": true
+    },
+    "worldWritableFileMode": {
+      "result": "returned rows",
+      "treeUnchanged": true
+    }
+  },
+  "accepted": {
+    "emptyTemp": {
+      "result": "rows",
+      "treeUnchanged": true,
+      "temp": "regular:0"
+    },
+    "markerExactly4096": {
+      "result": "rows",
+      "treeUnchanged": true,
+      "temp": "error:6"
+    },
+    "allOptionalAbsent": {
+      "result": "rows",
+      "treeUnchanged": true,
+      "temp": "error:6"
+    },
+    "worldWritableFileMode": {
+      "result": "rows",
+      "treeUnchanged": true,
+      "temp": "error:6"
+    }
+  },
+  "inventory": {
+    "clean": {
+      "rows": 13,
+      "identities": 13,
+      "rowKeys": [
+        "name",
+        "type",
+        "value"
+      ],
+      "identityKeys": [
+        "name",
+        "dev",
+        "ino"
+      ],
+      "sorted": true,
+      "bytesEqualFixture": true,
+      "absentIdentity": {
+        "name": "store/record.json.staging",
+        "dev": null,
+        "ino": null
+      },
+      "identitiesMatchStat": true,
+      "frozen": true,
+      "bufferIndependent": true,
+      "treeUnchanged": true,
+      "modelFromRows": "unchanged:roll_forward_eligible",
+      "modelRejectsIdentities": "threw:inventory",
+      "secondReadEqual": true
+    },
+    "writeCallsDuringAdapter": [],
+    "openFlagsAllReadOnlyNoFollowNonblock": true,
+    "opensCounted": 36,
+    "forgedHandle": "threw:unavailable",
+    "otherModuleHandle": "threw:unavailable",
+    "freshAdapterOriginalHandle": "threw:unavailable",
+    "op_\"01\"": "threw:unavailable",
+    "op_\"0\"": "threw:unavailable",
+    "op_\"10001\"": "threw:unavailable",
+    "op_\"1.0\"": "threw:unavailable",
+    "op_\" 1\"": "threw:unavailable",
+    "op_1": "threw:unavailable",
+    "op_\"2\"": "threw:unavailable"
+  },
+  "mid_read": {
+    "appendDuringRead": {
+      "injected": true,
+      "result": "threw:unavailable",
+      "bytesMatchDisk": null
+    },
+    "renameSwapDuringRead": {
+      "injected": true,
+      "result": "threw:unavailable",
+      "bytesMatchDisk": null
+    },
+    "sameSizeLastByteAfterRead": {
+      "injected": true,
+      "result": "threw:unavailable",
+      "bytesMatchDisk": null
+    },
+    "newFileDuringRead": {
+      "injected": true,
+      "result": "threw:unavailable",
+      "bytesMatchDisk": null
+    },
+    "optionalAppearsDuringRead": {
+      "injected": true,
+      "result": "threw:unavailable",
+      "bytesMatchDisk": null
+    }
+  },
+  "same_tick_residual": {
+    "trials": 60,
+    "acceptedAfterSameSizeRewriteBetweenEnumerationAndRead": 54,
+    "detected": 6,
+    "acceptedBytesWereSecondWriteNotEnumerationState": 54
+  },
+  "timestamp_granularity": {
+    "fs": "ext4",
+    "kernel": "6.8.0-149-generic",
+    "sameSizeWritesWithIdenticalMetadata": "197/200",
+    "ctimeSamples": [
+      "1797043331623008268",
+      "1797043331623008268",
+      "1797043331623008268"
+    ],
+    "nonzeroDeltasNs": []
+  },
+  "cleanup": {
+    "removedByProbe": 98,
+    "leftoverPhilInventoryDirs": 1
+  },
+  "adapterScrypt": 0
+}
