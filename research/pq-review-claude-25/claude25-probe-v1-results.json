@@ -1,0 +1,565 @@
+{
+  "creation": {
+    "fdDeltaAfterCreate": 7,
+    "lockFdsOpen": 1,
+    "placement": {
+      "siblingOfRoot": true,
+      "dirIsRealTmp": true,
+      "name": true,
+      "insideRoot": false
+    },
+    "lockStat": {
+      "dev": "66305",
+      "ino": "393782",
+      "birth": "1797088937323001908",
+      "ctime": "1797088937323001908",
+      "mode": "600",
+      "nlink": "1",
+      "size": "16"
+    },
+    "isFile": true,
+    "uidMatches": true,
+    "lockLength": 16,
+    "noncesDiffer": true,
+    "heldMatchesPath": true,
+    "heldFdFlags": "02504002",
+    "handleKeys": [
+      "root"
+    ],
+    "pinKeys": [
+      "name",
+      "directory",
+      "dev",
+      "ino",
+      "birthtimeNs",
+      "held"
+    ],
+    "nonceInHandleOrPins": false,
+    "rootTreeHasNoLock": false,
+    "observeClean": "rows",
+    "writeEpoch": "0",
+    "dispose": "ok",
+    "fdDeltaAfterDispose": -7,
+    "lockGone": true,
+    "rootGone": true,
+    "foreignLockAtCreate": "threw:unavailable",
+    "foreignLockPreserved": true,
+    "failedCreateRootRemoved": true,
+    "failedCreateFdDelta": 0,
+    "umask": {
+      "277": {
+        "result": "threw unavailable",
+        "leftovers": []
+      },
+      "022": {
+        "result": "ok 600",
+        "leftovers": []
+      },
+      "077": {
+        "result": "ok 600",
+        "leftovers": []
+      },
+      "000": {
+        "result": "ok 600",
+        "leftovers": []
+      }
+    }
+  },
+  "lock_changes": {
+    "observedLoss": {
+      "deleted@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": "path-absent",
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "absent",
+        "fdDeltaAfterDispose": -7
+      },
+      "deleted@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": "path-absent",
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "absent",
+        "fdDeltaAfterDispose": -7
+      },
+      "renamedAway@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": "path-absent",
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "absent",
+        "fdDeltaAfterDispose": -7
+      },
+      "renamedAway@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": "path-absent",
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "absent",
+        "fdDeltaAfterDispose": -7
+      },
+      "replacedSameNonce@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "replacedSameNonce@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "reacquiredNewNonce@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "other-16-bytes",
+        "fdDeltaAfterDispose": -7
+      },
+      "reacquiredNewNonce@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "other-16-bytes",
+        "fdDeltaAfterDispose": -7
+      },
+      "nonceChangedInPlace@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "other-16-bytes",
+        "fdDeltaAfterDispose": -7
+      },
+      "nonceChangedInPlace@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "other-16-bytes",
+        "fdDeltaAfterDispose": -7
+      },
+      "extraLink@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "extraLink@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "mode0644@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "mode0644@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "mode0400@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "mode0400@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "original-nonce",
+        "fdDeltaAfterDispose": -7
+      },
+      "truncated@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "len-0",
+        "fdDeltaAfterDispose": -7
+      },
+      "truncated@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "len-0",
+        "fdDeltaAfterDispose": -7
+      },
+      "appendedByte@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "len-17",
+        "fdDeltaAfterDispose": -7
+      },
+      "appendedByte@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "threw:unavailable",
+        "ctimeChanged": true,
+        "laterObserve": "threw:unavailable",
+        "laterWrite": "threw:unavailable",
+        "dispose": "threw:unavailable",
+        "pinsAfter": "undefined",
+        "treePreserved": true,
+        "lockPathAfter": "len-17",
+        "fdDeltaAfterDispose": -7
+      },
+      "timesOnly@betweenReads": {
+        "position": "betweenReads",
+        "scanFdsAtInjection": 12,
+        "readerTargetOpens": 2,
+        "observe": "rows",
+        "ctimeChanged": true,
+        "laterObserve": "rows",
+        "laterWrite": "threw:Cannot access 'res' before initialization",
+        "dispose": "ok",
+        "pinsAfter": "undefined",
+        "treePreserved": "removed",
+        "lockPathAfter": "absent",
+        "fdDeltaAfterDispose": -7
+      },
+      "timesOnly@finalClose": {
+        "position": "finalClose",
+        "scanFdsAtInjection": 6,
+        "readerTargetOpens": 2,
+        "observe": "rows",
+        "ctimeChanged": true,
+        "laterObserve": "rows",
+        "laterWrite": "threw:Cannot access 'res' before initialization",
+        "dispose": "ok",
+        "pinsAfter": "undefined",
+        "treePreserved": "removed",
+        "lockPathAfter": "absent",
+        "fdDeltaAfterDispose": -7
+      }
+    },
+    "restoredBetweenSamples": {
+      "nonceChangedThenRestored": {
+        "trials": 40,
+        "accepted": 40,
+        "refused": 0,
+        "lockCtimeChangedSinceAcquire": 40
+      },
+      "linkThenUnlink": {
+        "trials": 40,
+        "accepted": 40,
+        "refused": 0,
+        "lockCtimeChangedSinceAcquire": 40
+      },
+      "chmodThenRestore": {
+        "trials": 40,
+        "accepted": 40,
+        "refused": 0,
+        "lockCtimeChangedSinceAcquire": 40
+      },
+      "renameAwayAndBack": {
+        "trials": 40,
+        "accepted": 40,
+        "refused": 0,
+        "lockCtimeChangedSinceAcquire": 40
+      },
+      "truncateThenRestore": {
+        "trials": 40,
+        "accepted": 40,
+        "refused": 0,
+        "lockCtimeChangedSinceAcquire": 40
+      }
+    },
+    "immediateRestoreCtimeChanged": {
+      "trials": 200,
+      "changed": 19
+    }
+  },
+  "processes": {
+    "childExclusive": "EEXIST",
+    "childReadOnly": "16",
+    "afterChildRead": "rows",
+    "lockUnchanged": true,
+    "afterChildPathWrite": "threw:unavailable",
+    "disposeAfterChildPathWrite": "threw:unavailable",
+    "lockLeftWithChildBytes": true,
+    "holder_exit": {
+      "status": 23,
+      "signal": null,
+      "childGone": true,
+      "leftNames": [
+        "phil-inventory-*",
+        "phil-inventory-*.lock"
+      ],
+      "lockBytesMatchReportedNonce": true,
+      "exclusiveOnStale": "threw:EEXIST",
+      "verifiedOwnership": true,
+      "cleanup": [
+        "removed-by-probe-after-verification",
+        "removed-by-probe-after-verification"
+      ]
+    },
+    "holder_SIGKILL": {
+      "status": null,
+      "signal": "SIGKILL",
+      "childGone": true,
+      "leftNames": [
+        "phil-inventory-*",
+        "phil-inventory-*.lock"
+      ],
+      "lockBytesMatchReportedNonce": true,
+      "exclusiveOnStale": "threw:EEXIST",
+      "verifiedOwnership": true,
+      "cleanup": [
+        "removed-by-probe-after-verification",
+        "removed-by-probe-after-verification"
+      ]
+    }
+  },
+  "cleanup_races": {
+    "rmFailure": "threw:unavailable",
+    "rmFailureFdDelta": -7,
+    "rmFailureTreeLeft": true,
+    "rmFailureLockReleased": true,
+    "rmFailureHandle": "threw:unavailable",
+    "unlinkFailure": "threw:unavailable",
+    "unlinkFailureFdDelta": -7,
+    "unlinkFailureTreeRemoved": true,
+    "unlinkFailureLockLeft": true,
+    "releaseRace": "ok",
+    "releaseRaceForeignUnlinked": true,
+    "releaseRaceOursStillAt": "lock.ours",
+    "removalRace": "ok",
+    "removalRaceForeignDirRemoved": true,
+    "removalRaceOursStillAt": "root.ours"
+  },
+  "writes": {
+    "directAtFinalClose": {
+      "observe": "rows",
+      "returnedStale": true
+    },
+    "wrappedAtFinalClose": "threw:unavailable",
+    "deferredBeforeTick": "old-bytes",
+    "deferredAfterTick": "new-bytes-accepted",
+    "wrongHandleAtFinalClose": {
+      "observe": "rows",
+      "returnedStale": true,
+      "otherEpoch": "2"
+    },
+    "callbackDeletesLock": "returned",
+    "observeAfterLockDeletingCallback": "threw:unavailable",
+    "disposeAfter": "threw:unavailable"
+  },
+  "separation": {
+    "resultKeys": [
+      "rows",
+      "identities"
+    ],
+    "rowKeys": [
+      "name",
+      "type",
+      "value"
+    ],
+    "identityKeys": [
+      "name",
+      "dev",
+      "ino"
+    ],
+    "nonceInResult": false,
+    "nonceInConfirmation": false,
+    "lockInRowNames": true,
+    "rowsEqualAcrossEpochs": true,
+    "writeEpoch": "2",
+    "decide": "unchanged",
+    "confirmationShape": "REVIEW-PQ18 <hex>"
+  },
+  "disposeLog": {
+    "ok": 413,
+    "refused": 24
+  },
+  "fdDeltaOverall": 0,
+  "ledger": {
+    "entries": 898,
+    "fates": {
+      "work-dir -> removed-by-probe-after-verification": 1,
+      "tree -> removed-by-dispose": 413,
+      "lock -> removed-by-dispose": 413,
+      "foreign-lock -> removed-by-probe-after-verification": 1,
+      "tree-of-failed-create -> removed-by-createDisposable": 1,
+      "umask-dir -> removed-by-probe-after-verification": 4,
+      "tree -> removed-by-probe-after-verification": 23,
+      "lock -> absent-after-refused-dispose": 4,
+      "case-artifact -> removed-by-probe-after-verification": 4,
+      "lock -> replaced-in-case": 4,
+      "case-replacement-lock -> removed-by-probe-after-verification": 4,
+      "lock -> bytes-mismatch:not-removed": 6,
+      "lock -> removed-by-probe-after-verification": 7,
+      "lock -> child-overwrote-then-removed-by-probe-after-verification": 1,
+      "child-written-lock -> removed-by-probe-after-verification": 1,
+      "holder-dir -> removed-by-probe-after-verification": 2,
+      "stale-lock -> removed-by-probe-after-verification": 2,
+      "stale-tree -> removed-by-probe-after-verification": 2,
+      "lock -> moved-by-simulated-race-then-removed-by-probe-after-verification": 1,
+      "our-lock-moved-by-race -> removed-by-probe-after-verification": 1,
+      "tree -> moved-by-simulated-race-then-removed-by-probe-after-verification": 1,
+      "our-tree-moved-by-race -> removed-by-probe-after-verification": 1,
+      "lock -> deleted-by-callback": 1
+    },
+    "stillPresent": [
+      "lock:bytes-mismatch:not-removed",
+      "lock:bytes-mismatch:not-removed",
+      "lock:bytes-mismatch:not-removed",
+      "lock:bytes-mismatch:not-removed",
+      "lock:bytes-mismatch:not-removed",
+      "lock:bytes-mismatch:not-removed"
+    ]
+  },
+  "tmpNamesBefore": 0,
+  "tmpNamesAfter": 6,
+  "newTmpNamesNotInLedger": [
+    "phil-inventory-PcMq6m.lock",
+    "phil-inventory-cn9MVv.lock",
+    "phil-inventory-fkZxQc.lock",
+    "phil-inventory-ka1pUp.lock",
+    "phil-inventory-t3bjIb.lock",
+    "phil-inventory-vVvJB8.lock"
+  ]
+}

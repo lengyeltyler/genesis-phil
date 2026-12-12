@@ -14,21 +14,17 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude review 24 reproduced all 614 prior checks on non-root Linux at 2789592. A sibling lock now identifies a disposable fixture holder before and after each scan. Direct writers can still bypass this cooperative protocol. No decision or recovery authority is connected.
+Claude review 25 reproduced 630 parent checks on Linux at d7fe9ca. A disposable review now checks the same fixture across acquisition, decision and explicit release. The reader samples lock timestamps and cleanup verifies moved objects before deleting them. Same-tick restoration, uncooperative writers and path races remain open.
 
-Fresh Mac passes total 346 across six suites. Eleven unchanged suites contribute 284 prior checks, for 630 recorded across seventeen suites. See the [review response](pq-18/REVIEW24-RESPONSE.md).
+Fresh Mac passes total 375 across six suites. Eleven unchanged suites contribute 284 prior checks, for 659 recorded across seventeen suites. See the [review response](pq-18/REVIEW25-RESPONSE.md).
 
 ## Next sequence
 
-1. Obtain [independent sibling lock review](pq-18/CLAUDE-NEXT-REVIEW.md) and resolve findings before extending fixture checks through decision and release.
-2. Define a new source-session format and authoritative journal revision/export policy. Keep old observed journals unmigrated when their inclusion history is missing. Extend interrupted initialization/registration/recovery handling and quotas.
-3. Validate read-only behavior against a real provider; settle ancestry and pending-transaction evidence, inner signature validation, account-wide dependencies and the execution lease. Keep action recommendations non-executable until these gates are reviewed.
-4. Revisit the execution bridge only after those checks. Unlock reconciliation optimization stays deferred until reorg handling is sound.
-5. Complete separate-device custody and physical durability rehearsals, then external assurance and release validation.
-
-**Main point:** the next milestone is a reviewed, recoverable end-to-end reorg workflow—not deployment. Software-only work can continue, but it cannot establish the physical-custody or power-loss properties.
-
+1. Review [the complete fixture milestone](pq-18/CLAUDE-NEXT-REVIEW.md) against [the testnet MVP exit criteria](TESTNET-MVP.md). Freeze fixture expansion unless a reproducible correctness or preservation problem requires it.
+2. Build the read-only local-node observation and pending-evidence packet. Keep unsupported states blocked. The current collector pins chain 31337 and reports unknown pending state.
+3. Complete authorization, authoritative storage and disconnected reorg rehearsals before separately reviewing the execution bridge. Keep unlock optimization deferred.
+4. Demonstrate a fresh testnet wallet, two approvals, a test ETH transfer and restart recovery only after the bridge and network gates pass. Beta UX, physical custody, rollback and production assurance remain separate.
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW24-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW25-RESPONSE.md for this checkpoint.

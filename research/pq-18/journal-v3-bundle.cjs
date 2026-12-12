@@ -159,8 +159,9 @@ const holds = new WeakMap();
 let generation=0;
 // A model-local source has one active token. Allocate generations across this
 // module instance so even identical cloned inputs cannot reuse a confirmation.
-function createModel(roots,state) {
-  need(arguments.length===2,'arguments');
+function createModel(roots,state,verifyHold) {
+  const guarded=arguments.length===3;
+  need(arguments.length===2 || (guarded && typeof verifyHold==='function'),'arguments');
   fields(roots,['source','authority','store'],'roots');
   const paths=Object.values(roots);
   need(paths.every(p=>typeof p==='string' && p.length<=512 && /^\/[A-Za-z0-9_-]+$/.test(p))
@@ -173,25 +174,47 @@ function createModel(roots,state) {
     need(arguments.length===0 && hold.active===null && generation<Number.MAX_SAFE_INTEGER,'hold');
     const token=++generation;
     hold.active=token;
-    function release() { if (hold.active===token) hold.active=null; }
+    let lost=false, checking=false;
+    function valid(phase) {
+      if (!guarded) return true;
+      if (lost || checking || hold.active!==token) return false;
+      checking=true;
+      try { if (verifyHold(phase)!==true) lost=true; }
+      catch { lost=true; }
+      finally { checking=false; }
+      return !lost && hold.active===token;
+    }
+    function drop() { if (hold.active===token) hold.active=null; }
+    function release() {
+      if (!guarded) return drop();
+      if (checking || hold.active!==token) return stale('hold_generation');
+      const ok=valid('release');
+      drop();
+      return ok ? Object.freeze({status:'released'}) : stale('hold_lost');
+    }
     let held,nonce;
     try {
+      need(valid('acquire'),'hold_lost');
       nonce=randomBytes(16).toString('hex');
       held=capture(state,pinned,token,nonce);
+      need(valid('acquired'),'hold_lost');
     } catch(error) {
-      release();
+      drop();
       throw error instanceof Refusal ? error : new Refusal('unavailable');
     }
     const confirmation='REVIEW-PQ18 '+held.bundleDigest;
     let used=false;
     function decide(answer) {
+      if (checking) return stale('hold_generation');
       if (used) return stale('consumed');
       used=true;
       try {
         if (hold.active!==token) return stale('hold_generation');
+        if (!valid('decide')) return stale('hold_lost');
         if (arguments.length!==1 || answer!==confirmation) return stale('confirmation');
         const fresh=capture(state,pinned,token,nonce);
         if (hold.active!==token) return stale('hold_generation');
+        if (!valid('decided')) return stale('hold_lost');
         if (fresh.bundleDigest!==held.bundleDigest) {
           const previous=held.bundle.inventory;
           const changed=fresh.bundle.inventory.find((entry,i)=>!same(entry,previous[i]));
@@ -202,7 +225,7 @@ function createModel(roots,state) {
         return Object.freeze({status:'unchanged',label});
       } catch(error) {
         return stale(error instanceof Refusal ? error.message : 'unavailable');
-      } finally { release(); }
+      } finally { if (!guarded) drop(); }
     }
     return Object.freeze({review:held,confirmation,decide,release});
   }

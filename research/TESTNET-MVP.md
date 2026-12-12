@@ -1,0 +1,43 @@
+# Phil testnet MVP roadmap
+
+December 12, 2026. This is the delivery plan for a test-only wallet. The first demo uses a fresh account, three disposable signers, two distinct approvals, a public native test ETH transfer and a CLI. A public network, provider and funding budget have yet to be selected. This plan authorizes no deployment. Token UX, privacy, alternative signatures and mainnet migration are separate workstreams.
+
+## What the repository demonstrates
+
+| Evidence | Demonstrated | Still missing |
+|---|---|---|
+| [PQ-06](pq-06/RESULTS.md) and [PQ-16](pq-16/RESULTS.md) | Local EVM transfers. The PQ-16 coordinator soak reports 105 ETH/token transfers and 210 SLH-DSA approvals. | Public testnet feasibility. The earlier 3,282,502 gas ETH sample is a single observation, with no worst-case guarantee. |
+| [PQ-17](pq-17/README.md) and [reorg design](pq-18/REORG-DESIGN.md) | Local journals, signer floors, owner checks and recovery tools. | A disappeared receipt can block submission. Inclusion, relay nonce use and authorization invalidation have different meanings. |
+| [Collector](pq-18/observe.cjs) and [assembler](pq-18/PLAN-ASSEMBLER-DESIGN.md) | Read-only proofs and model decisions. The assembler derives context and retains attempts. | Collector requires chain 31337, trusts local headers, observes receipts and always returns unknown pending state. No real ready path. |
+| [Storage and export](pq-18/SNAPSHOT-EXPORT-DESIGN.md) | Sealed v2 journal, registered snapshot checks, standalone v3 codec and fixture diagnostics. | No export writer, adopted v3 session or complete recovery dispatcher. No migration from incomplete history. |
+| [Review 25 response](pq-18/REVIEW25-RESPONSE.md) | Disposable checks over observation, decision and release. | No runtime lease. A test-only callback or sibling file cannot confer execution authority. |
+
+## Milestone A — finish disconnected PQ-18
+
+Exit requires every row below to pass against one identified revision with a reproducible command, expected refusal cases and independent review. Mark a row complete only when its evidence is recorded. The checklist stays open even if regression counts increase.
+
+| Gate | Acceptance evidence required | Status |
+|---|---|---|
+| A1. Recovery evidence | Verify the disposable hold checkpoint on both platforms. Demonstrate fail-closed loss, preserving replacements and interrupted cleanup. Record same-tick and direct-writer limits. Specify a runtime ownership protocol separately. | Mac checkpoint passed, Linux review pending |
+| A2. Chain observations | On a real disposable local node collect a stable named head, genesis, code bindings, state proofs, receipts and signer ancestry. Exercise reorganized, behind, pruned, stale, unavailable and conflicting views. Record trust assumptions and bounded retries. No consent from a missing receipt. | Synthetic evidence only for the PQ-18 collector |
+| A3. Pending and account dependencies | Specify what the selected provider can establish for each relay nonce and every lower predecessor. Exercise occupied, replaced, missing, competing and ambiguous operations. Block on unknown or incomplete coverage. Demonstrate one genuinely supported non-synthetic review path and all refusal cases without executing. | Blocked by unknown pending evidence |
+| A4. Authorization and plans | Verify embedded signatures and original bytes against enrolled keys and domain. Exercise all signer pairs, conflicting floors and revocation latches. Internally derive and rederive action and context on consume (F1). Preserve consumed attempts across replacement, interruption and capacity refusal (F2). Reject external assertions, duplicate consumption and stale confirmations. | Partial, F1 and F2 open |
+| A5. Authoritative storage | Version-gate new sources. Specify limits, domain separation, current-only snapshots and exact parent proof. Resolve the proposed 2 MiB export limit before any writer. Exercise one reviewed recovery route for registration, journaling and export, including torn writes, interrupted recovery, orphan locks, exhaustion and superseded stages. Refuse legacy ambiguity and preserve evidence. | Design and partial fixtures |
+| A6. Reorg rehearsal | With no transaction authority, reproduce inclusion, disappearance, re-inclusion, outer revert, relay replacement, retry, revocation and permanent uncertainty. Show the account-wide block or exact permitted recommendation after restart. Prove no floor regression, double consumption or silent cleanup. Record residual rollback and custody assumptions. | Open |
+
+**Next development packet** combines A2 and the evidence collection portion of A3. Start on an isolated local node matching the existing enrollment. Use a separate test driver for chain setup and reorgs. Keep the collector read-only. Save a sanitized capability report and decision traces for stable, competing and unavailable views. A transaction missing from one node or a pending nonce alone cannot establish an empty pool. If the evidence cannot support a positive result, record that blocker and keep the plan unavailable. Do not widen chain acceptance or manufacture a ready fixture to pass this gate.
+
+Review that packet as a whole. In parallel with planning the remaining gates, freeze the fixture reader except for reproducible correctness, preservation or isolation problems. Review A4–A6 as cohesive changes before any execution connection. Unlock reconciliation optimization stays deferred.
+
+## Milestone B — first usable testnet transfer
+
+1. After A, independently review a separate local execution bridge. Hold a source lease through final evidence checks, attempt persistence and submission. Test exact-byte retries, separately authorized revocation, competing submissions, failure and process restart at every durable boundary. Require an observed safe resolution or a documented explicit block. Close F1, F2 and F02-06 with evidence before public testnet use.
+2. Choose one test network and provider. Pin chain ID, genesis, account, verifier and profile in a new enrollment. Prove wrong-network refusal, provider capabilities and finality policy. Measure transaction size, verification and deployment gas, maximum fee exposure and failure costs. Stop if network limits or an approved test budget cannot be met.
+3. With separate authorization for deployment and spending test funds, create a new three-signer test wallet. Display its address and balance, receive test ETH, enter recipient and amount, review exact fees and expiry, collect two independent approvals, submit once and verify receipt, event, balances and wallet nonce. One signer or duplicate signers must fail. No mainnet credentials or real funds.
+4. Restart during an uncertain submission. Reconcile without duplicate spend. Show the operator whether to wait, seek new review or stop. A controlled local reorg rehearsal is separate evidence from a testnet receipt. Publish sanitized commands, network identity, gas, transaction reference, outcome and remaining limits.
+
+**Demo acceptance** requires a repeatable CLI walk-through from new wallet through receipt and restart, a documented failure walk-through and independent reproduction. A successful transaction alone cannot pass.
+
+## Milestones C and D
+
+Private beta adds an operator interface, fee warnings, backup and restore drills, device replacement and documented support procedures with fresh test wallets. Production consideration requires separate-device custody, physical interruption and reboot tests, rollback and malicious-holder policy, independent cryptographic and implementation audits, reviewed operational recovery and a separate release decision. No dates or completion percentages follow from suite counts.

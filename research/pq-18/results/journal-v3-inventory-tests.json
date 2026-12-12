@@ -1,5 +1,5 @@
 {
-  "passed": 84,
+  "passed": 105,
   "checks": [
     "clean fixture has identical tree and exact rows and feeds model once",
     "mutating returned bytes cannot change a subsequent read",
@@ -76,9 +76,30 @@
     "lock loss at final descriptor close: nonce changed",
     "lock loss at final descriptor close: extra link",
     "lock loss at final descriptor close: wrong mode",
-    "unobserved nonce change and restoration cannot be detected",
     "missing lock refuses before the first file open",
-    "failed tree removal revokes handle and leaves explicit fixture cleanup",
+    "lock time evidence after nonce",
+    "lock time evidence after link",
+    "lock time evidence after chmod",
+    "lock time evidence after rename",
+    "lock time evidence after truncate",
+    "lock time evidence after timestamp",
+    "write wrapper checks ownership on exit",
+    "failed deletion preserves tree",
+    "preserve swapped tree",
+    "failed deletion preserves lock",
+    "preserve swapped lock",
+    "verified fixture review through explicit release",
+    "holder exits after review acquisition with no transferable session",
+    "restrictive umask still gives a private writable sibling",
+    "wrong fixture and ended reservation refuse",
+    "hold lost on epoch",
+    "hold lost on direct",
+    "hold lost on inode",
+    "hold lost on release",
+    "sibling reacquired before decision",
+    "sibling reacquired before release",
+    "direct write restored between reviews remains invisible",
+    "failed acquisition frees reservation",
     "return contract cannot undo number callback effects",
     "return contract cannot undo object callback effects",
     "deferred microtask writes after the wrapper returns",
@@ -87,6 +108,14 @@
     "refusal preserves the entire fixture"
   ],
   "skipped": [],
+  "restoreSamples": {
+    "nonce": "timestamp drift refused",
+    "link": "timestamp drift refused",
+    "chmod": "timestamp drift refused",
+    "rename": "timestamp drift refused",
+    "truncate": "timestamp drift refused",
+    "timestamp": "timestamp drift refused"
+  },
   "timingTrials": [
     {
       "phase": "beforeBoth",
@@ -125,7 +154,7 @@
   "measurements": {
     "rewrites": 200,
     "unchangedTimes": 0,
-    "minPositiveCtimeDeltaNs": "34833",
+    "minPositiveCtimeDeltaNs": "35500",
     "unpinnedRecreations": 50,
     "fileReuse": 0,
     "dirReuse": 0

@@ -1,6 +1,6 @@
 # Phil roadmap: quantum-resistant authorization and privacy
 
-Latest status (December 11, 2026): see [ROADMAP-STATUS.md](ROADMAP-STATUS.md). Phil is in disconnected software reliability/reorg validation. Sealed journals and authenticated reads are implemented in research, with source adoption and independent review pending. Earlier entries below are dated milestones, not claims that their old “next steps” remain current.
+See the [current status](ROADMAP-STATUS.md) and [testnet MVP roadmap](TESTNET-MVP.md). The next delivery target is a repeatable test ETH transfer and restart rehearsal after the disconnected recovery gates pass. Historical entries below describe earlier checkpoints.
 
 Decision recorded December 8, 2026, following the Vitalik post supplied by Tyler. This updates research priorities; it does not change code, deploy anything or certify compatibility.
 
@@ -224,3 +224,7 @@ Claude reproduced 603 checks on non-root Linux at 2cfa88f. The disposable reader
 ## December 12 UTC review 24 follow-up
 
 Claude reproduced 614 checks on non-root Linux at 2789592. The disposable harness now retains an exclusively created sibling lock and checks it around each scan. Direct writers can still ignore it. Fresh Mac passes total 346 plus 284 prior, for 630 recorded across seventeen suites. [Review 25](pq-18/CLAUDE-NEXT-REVIEW.md) precedes any fixture decision integration. Runtime adoption stays blocked.
+
+## December 12 UTC review 25 follow-up
+
+Claude reproduced 630 checks at d7fe9ca. A disposable bridge now verifies fixture evidence through decision and release. Timestamp drift and replacement during disposal have explicit tests. Mac passes total 375 fresh plus 284 prior, for 659 recorded across seventeen suites. [Review 26](pq-18/CLAUDE-NEXT-REVIEW.md) covers the full milestone. Subsequent packets follow the [MVP checklist](TESTNET-MVP.md), starting with real local-node observations and pending-evidence limits.

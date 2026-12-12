@@ -206,3 +206,7 @@ Run `node research/pq-18/journal-v3-inventory-tests.cjs` from the repository roo
 ## Review 24 follow-up
 
 Run `node research/pq-18/journal-v3-inventory-tests.cjs` as a regular user from the repository root. Each disposable fixture now owns a sibling lock file. Tests cover child processes and explicit cleanup. See the [review response](REVIEW24-RESPONSE.md).
+
+## Review 25 follow-up
+
+Run `node research/pq-18/journal-v3-inventory-tests.cjs` and `node research/pq-18/journal-v3-bundle-tests.cjs` from the repository root. The disposable bridge requires explicit release in finally. See [review response](REVIEW25-RESPONSE.md) and [MVP exit criteria](../TESTNET-MVP.md).

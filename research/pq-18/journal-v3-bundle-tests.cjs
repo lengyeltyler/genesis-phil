@@ -199,6 +199,50 @@ async function run(root) {
     f.state.inventory=original;
     f.model.acquire().release();
   });
+  test('guarded review requires explicit release and keeps verifier outside digest',()=>{
+    const {state,model}=fixture(), calls=[];
+    const h=createModel(roots,state,phase=>{calls.push(phase); return true;}).acquire();
+    assert.equal(decide(h).status,'unchanged');
+    assert.throws(()=>model.acquire(),/hold/);
+    assert.deepEqual(h.release(),{status:'released'});
+    assert.deepEqual(calls,['acquire','acquired','decide','decided','release']);
+    assert.deepEqual(h.release(),stale('hold_generation'));
+    model.acquire().release();
+  });
+  for(const phase of ['acquire','acquired','decide','decided','release']) {
+    test('verifyHold refusal at '+phase,()=>{
+      const {state,model}=fixture();
+      const guarded=createModel(roots,state,step=>{
+        if(step!==phase) return true;
+        if(step==='decide') throw Error('private failure');
+        return false;
+      });
+      if(phase.startsWith('acqui')) assert.throws(()=>guarded.acquire(),/hold_lost/);
+      else {
+        const h=guarded.acquire(), result=decide(h);
+        if(phase==='release') assert.equal(result.status,'unchanged');
+        else assert.deepEqual(result,stale('hold_lost'));
+        assert.deepEqual(h.release(),stale('hold_lost'));
+      }
+      model.acquire().release();
+    });
+  }
+  test('nonboolean and asynchronous verifier results refuse',()=>{
+    const {state}=fixture();
+    for(const value of [1,{},undefined,Promise.resolve(true)])
+      assert.throws(()=>createModel(roots,state,()=>value).acquire(),/hold_lost/);
+  });
+  test('reentrant verifier cannot consume or release during decision',()=>{
+    const {state}=fixture();
+    let inner;
+    const h=createModel(roots,state,phase=>{
+      if(phase==='decide') inner=[decide(h),h.release()];
+      return true;
+    }).acquire();
+    assert.equal(decide(h).status,'unchanged');
+    assert.deepEqual(inner,[stale('hold_generation'),stale('hold_generation')]);
+    assert.equal(h.release().status,'released');
+  });
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-bundle-tests.json'),JSON.stringify({
     passed:checks.length,checks,platform:process.platform,node:process.version,
     scope:'Single-operation in-memory model. Simulated owners, inventory and generation. No filesystem lock or action.'

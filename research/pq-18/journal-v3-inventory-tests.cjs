@@ -3,7 +3,8 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), os=require('node:os');
 const path=require('node:path'), crypto=require('node:crypto'), Module=require('node:module');
 const {execFileSync}=require('node:child_process');
-const {createDisposable,disposeDisposable,pinsFor,withFixtureWriteSync}=require('./journal-v3-disposable.cjs');
+const {acquireFixtureReview}=require('./journal-v3-fixture-review.cjs');
+const {reserveFixture,createDisposable,disposeDisposable,pinsFor,withFixtureWriteSync}=require('./journal-v3-disposable.cjs');
 const {observeInventory}=require('./journal-v3-inventory.cjs');
 const {bundleFixture}=require('./journal-v3-bundle-fixtures.cjs');
 const {createModel}=require('./journal-v3-bundle.cjs');
@@ -432,12 +433,6 @@ async function run(root) {
       }
     });
   }
-  test('unobserved nonce change and restoration cannot be detected',({handle,read})=>{
-    const lock=handle.root+'.lock', bytes=fs.readFileSync(lock);
-    fs.writeFileSync(lock,crypto.randomBytes(16));
-    fs.writeFileSync(lock,bytes);
-    assert.equal(read().rows.length,13);
-  });
   test('missing lock refuses before the first file open',()=>{
     const h=createDisposable();
     try {
@@ -448,20 +443,186 @@ async function run(root) {
       assert.throws(()=>disposeDisposable(h),/unavailable/);
     } finally { fs.rmSync(h.root,{recursive:true,force:true}); }
   });
-  test('failed tree removal revokes handle and leaves explicit fixture cleanup',()=>{
+  // Private harness instances put all injected leftovers under one test-owned
+  // parent. Never search a shared temp directory for failed cleanup artifacts.
+  function isolated(name,fn,overrides={}) {
+    const parent=fs.mkdtempSync(path.join(root,'isolated-'));
     const filename=require.resolve('./journal-v3-disposable.cjs');
     const m=new Module(filename,module), original=Module.createRequire(filename);
-    const mock={...fs,rmSync(){throw Error('injected removal failure');}};
+    const mock={...fs,...overrides};
     m.filename=filename;
-    m.require=id=>id==='node:fs'?mock:original(id);
+    m.require=id=>id==='node:fs'?mock:id==='node:os'?{tmpdir:()=>parent}:original(id);
     m._compile(fs.readFileSync(filename,'utf8'),filename);
-    const h=m.exports.createDisposable();
+    const d=m.exports,h=d.createDisposable();
     try {
-      assert.throws(()=>m.exports.disposeDisposable(h),{message:'unavailable'});
-      assert.equal(m.exports.pinsFor(h),undefined);
-      assert(fs.existsSync(h.root));
-      assert(!fs.existsSync(h.root+'.lock'));
-    } finally { fs.rmSync(h.root,{recursive:true,force:true}); }
+      fn(d,h,parent);
+      checks.push(name); console.log('PASS',name);
+    } finally {
+      if(d.pinsFor(h)) { try { d.disposeDisposable(h); } catch {} }
+      fs.rmSync(parent,{recursive:true,force:true});
+    }
+  }
+  const restoreSamples={};
+  for (const kind of ['nonce','link','chmod','rename','truncate','timestamp']) {
+    isolated('lock time evidence after '+kind,(d,h)=>{
+      const file=h.root+'.lock', alt=file+'.other', bytes=fs.readFileSync(file);
+      const stat=()=>fs.lstatSync(file,{bigint:true}), start=stat();
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,12);
+      if(kind==='nonce') {
+        fs.writeFileSync(file,crypto.randomBytes(16)); fs.writeFileSync(file,bytes);
+      } else if(kind==='link') {
+        fs.linkSync(file,alt); fs.unlinkSync(alt);
+      } else if(kind==='chmod') {
+        fs.chmodSync(file,0o644); fs.chmodSync(file,0o600);
+      } else if(kind==='rename') {
+        fs.renameSync(file,alt); fs.renameSync(alt,file);
+      } else if(kind==='truncate') {
+        fs.truncateSync(file,0); fs.writeFileSync(file,bytes);
+      } else fs.utimesSync(file,1,1);
+      assert.deepEqual(fs.readFileSync(file),bytes);
+      const end=stat(), changed=start.ctimeNs!==end.ctimeNs || start.mtimeNs!==end.mtimeNs;
+      restoreSamples[kind]=changed?'timestamp drift refused':'unchanged timestamps undetected';
+      if(kind==='timestamp') assert(changed);
+      if(changed) {
+        assert.throws(()=>d.stableWriteEpoch(h),/unavailable/);
+        assert.throws(()=>d.disposeDisposable(h),/unavailable/);
+        assert(fs.existsSync(file));
+      } else assert.equal(d.stableWriteEpoch(h),0n);
+    });
+  }
+  isolated('write wrapper checks ownership on exit',(d,h)=>{
+    assert.throws(()=>d.withFixtureWriteSync(h,()=>fs.unlinkSync(h.root+'.lock')),/unavailable/);
+    assert.throws(()=>d.disposeDisposable(h),/unavailable/);
+  });
+  for(const target of ['tree','lock']) for(const swap of [false,true]) {
+    let victim, retained, foreign;
+    const mock={
+      renameSync(from,to) {
+        if(from===victim) {
+          retained=to;
+          if(swap) {
+            fs.renameSync(from,from+'.original');
+            if(target==='tree') fs.mkdirSync(from);
+            else fs.writeFileSync(from,'foreign');
+            foreign=fs.lstatSync(from,{bigint:true}).ino;
+          }
+        }
+        fs.renameSync(from,to);
+      },
+      rmSync(file,opts) {
+        if(!swap && file===retained) throw Error('injected removal error');
+        fs.rmSync(file,opts);
+      },
+      unlinkSync(file) {
+        if(!swap && file===retained) throw Error('injected unlink error');
+        fs.unlinkSync(file);
+      }
+    };
+    isolated((swap?'preserve swapped ':'failed deletion preserves ')+target,(d,h)=>{
+      victim=target==='tree'?h.root:h.root+'.lock';
+      const initial=fs.lstatSync(victim,{bigint:true}).ino;
+      assert.throws(()=>d.disposeDisposable(h),{message:'unavailable'});
+      assert.equal(d.pinsFor(h),undefined);
+      assert.equal(fs.lstatSync(retained,{bigint:true}).ino,swap?foreign:initial);
+      if(swap) assert.equal(fs.lstatSync(victim+'.original',{bigint:true}).ino,initial);
+      if(target==='lock' && swap) assert.equal(fs.readFileSync(retained,'utf8'),'foreign');
+    },mock);
+  }
+  test('verified fixture review through explicit release',({handle})=>{
+    const s=acquireFixtureReview(handle,roots,context);
+    try {
+      assert.throws(()=>disposeDisposable(handle),/unavailable/);
+      assert.throws(()=>acquireFixtureReview(handle,roots,context),/unavailable/);
+      assert.deepEqual(Object.keys(s.review.bundle).sort(),
+        ['classification','evidence','generation','inventory','nonce','schema']);
+      assert.deepEqual(s.decide(s.confirmation),{status:'unchanged',label:'roll_forward_eligible'});
+      assert.throws(()=>disposeDisposable(handle),/unavailable/);
+    } finally { assert.deepEqual(s.release(),{status:'released'}); }
+    assert.equal(s.release().status,'stale');
+  });
+  test('holder exits after review acquisition with no transferable session',()=>{
+    const dir=fs.mkdtempSync(path.join(root,'review-exit-'));
+    try {
+      const child=require('node:child_process').spawnSync(process.execPath,['-e',`
+        const fs=require('node:fs'),path=require('node:path');
+        const load=name=>require(path.join(process.argv[1],'journal-v3-'+name+'.cjs'));
+        const tmp=fs.realpathSync(require('node:os').tmpdir());
+        const scratch=fs.mkdtempSync(path.join(tmp,'scratch-'));
+        load('bundle-fixtures').bundleFixture(scratch).then(({rows,context,roots})=>{
+          const h=load('disposable').createDisposable();
+          for(const row of rows) if(row.type==='regular')
+            fs.writeFileSync(path.join(h.root,row.name),row.value,{flag:'wx',mode:0o600});
+          const session=load('fixture-review').acquireFixtureReview(h,roots,context);
+          if(session.review) process.exit(25);
+        });
+      `,__dirname],{env:{...process.env,TMPDIR:dir,TMP:dir,TEMP:dir},timeout:30000});
+      assert.equal(child.status,25);
+      const names=fs.readdirSync(dir).filter(x=>x.endsWith('.lock'));
+      assert.equal(names.length,1);
+      const lock=path.join(dir,names[0]);
+      assert.throws(()=>fs.openSync(lock,'wx+',0o600),{code:'EEXIST'});
+      assert.throws(()=>acquireFixtureReview({root:lock.slice(0,-5)},roots,context),/unavailable/);
+    } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+  });
+  test('restrictive umask still gives a private writable sibling',()=>{
+    const mask=process.umask(0o277);
+    let h;
+    try { h=createDisposable(); }
+    finally { process.umask(mask); }
+    try { assert.equal(fs.statSync(h.root+'.lock').mode & 0o7777,0o600); }
+    finally { disposeDisposable(h); }
+  });
+  test('wrong fixture and ended reservation refuse',({handle})=>{
+    const other=createDisposable(), hold=reserveFixture(handle);
+    try {
+      assert.equal(hold.valid(other),false);
+      assert.equal(hold.valid(handle),true);
+    } finally { hold.end(); disposeDisposable(other); }
+    assert.equal(hold.valid(handle),false);
+  });
+  for(const change of ['epoch','direct','inode','release']) {
+    test('hold lost on '+change,({handle,file})=>{
+      const s=acquireFixtureReview(handle,roots,context);
+      try {
+        if(change==='release') assert.equal(s.decide(s.confirmation).status,'unchanged');
+        if(change==='direct') fs.writeFileSync(file(current),after);
+        else if(change==='inode') {
+          fs.writeFileSync(file(temp),before,{mode:0o600}); fs.renameSync(file(temp),file(current));
+        } else withFixtureWriteSync(handle,()=>fs.writeFileSync(file(current),before));
+        if(change!=='release') assert.deepEqual(s.decide(s.confirmation),{status:'stale',reason:'hold_lost'});
+      } finally { assert.deepEqual(s.release(),{status:'stale',reason:'hold_lost'}); }
+    });
+  }
+  for(const phase of ['decision','release']) {
+    test('sibling reacquired before '+phase,()=>{
+      const h=createDisposable(), file=h.root+'.lock';
+      try {
+        for(const r of rows) if(r.type==='regular')
+          fs.writeFileSync(path.join(h.root,r.name),r.value,{flag:'wx',mode:0o600});
+        const s=acquireFixtureReview(h,roots,context);
+        try {
+          if(phase==='release') assert.equal(s.decide(s.confirmation).status,'unchanged');
+          fs.unlinkSync(file); fs.writeFileSync(file,crypto.randomBytes(16),{flag:'wx',mode:0o600});
+          if(phase==='decision') assert.deepEqual(s.decide('wrong'),{status:'stale',reason:'hold_lost'});
+        } finally { assert.deepEqual(s.release(),{status:'stale',reason:'hold_lost'}); }
+        assert.throws(()=>disposeDisposable(h),/unavailable/);
+      } finally {
+        if(pinsFor(h)) { try { disposeDisposable(h); } catch {} }
+        fs.rmSync(file,{force:true}); fs.rmSync(h.root,{recursive:true,force:true});
+      }
+    });
+  }
+  test('direct write restored between reviews remains invisible',({handle,file})=>{
+    const s=acquireFixtureReview(handle,roots,context);
+    try {
+      fs.writeFileSync(file(current),after); fs.writeFileSync(file(current),before);
+      assert.equal(s.decide(s.confirmation).status,'unchanged');
+    } finally { assert.equal(s.release().status,'released'); }
+  });
+  test('failed acquisition frees reservation',({handle,file})=>{
+    fs.unlinkSync(file(stage));
+    assert.throws(()=>acquireFixtureReview(handle,roots,context),/unavailable/);
+    reserveFixture(handle).end();
   });
   for(const value of [1,Promise.resolve()]) test('return contract cannot undo '+typeof value+' callback effects',({handle,file,read})=>{
     assert.throws(()=>withFixtureWriteSync(handle,()=>{
@@ -508,7 +669,7 @@ async function run(root) {
     const initial=tree(handle.root); refuse(); assert.deepEqual(tree(handle.root),initial);
   });
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-inventory-tests.json'),JSON.stringify({
-    passed:checks.length,checks,skipped,timingTrials,modeEvidence,measurements:measure(root),platform:process.platform,node:process.version,
+    passed:checks.length,checks,skipped,restoreSamples,timingTrials,modeEvidence,measurements:measure(root),platform:process.platform,node:process.version,
     scope:'Disposable private fixture reads only. Injected mutations in test harness. No live locks or recovery.'
   },null,2)+'\n');
 }

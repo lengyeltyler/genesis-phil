@@ -21,15 +21,18 @@ function matches(s,lock) {
     s.birthtimeNs===lock.birthtimeNs && s.nlink===1n &&
     s.uid===BigInt(process.getuid()) && (s.mode & 0o7777n)===0o600n;
 }
-function verifyLock(lock) {
+function verifyLock(lock,file=lock.file,moved=false) {
   try {
     check(!lock.lost);
     const s=fs.fstatSync(lock.fd,big);
-    check(matches(s,lock) && s.size===16n);
+    // Rename itself can change ctime. Only the private cleanup move can
+    // establish a new ctime, and mtime must still match the original.
+    check(matches(s,lock) && s.size===16n && s.mtimeNs===lock.mtimeNs &&
+      (moved || s.ctimeNs===lock.ctimeNs));
     const bytes=Buffer.alloc(17);
     check(fs.readSync(lock.fd,bytes,0,17,0)===16 && bytes.subarray(0,16).equals(lock.nonce));
-    const named=fs.lstatSync(lock.file,big);
-    check(matches(named,lock) && named.size===16n);
+    const named=fs.lstatSync(file,big);
+    check(matches(named,lock) && named.size===16n && named.ctimeNs===s.ctimeNs && named.mtimeNs===s.mtimeNs);
   } catch {
     lock.lost=true;
     throw Error('unavailable');
@@ -43,13 +46,19 @@ function claim(root,fds) {
   const {dev,ino,birthtimeNs}=fs.fstatSync(fd,big);
   const lock={fd,file,nonce,dev,ino,birthtimeNs,lost:false};
   try {
+    fs.fchmodSync(fd,0o600);
     check(fs.writeSync(fd,nonce,0,16,0)===16);
+    const sealed=fs.fstatSync(fd,big);
+    lock.ctimeNs=sealed.ctimeNs;
+    lock.mtimeNs=sealed.mtimeNs;
     verifyLock(lock);
     return lock;
   } catch(error) {
     // A partial creation can only be removed while the original inode is pinned.
     const named=fs.lstatSync(file,big);
-    if(named.dev===dev && named.ino===ino && named.nlink===1n) fs.unlinkSync(file);
+    if(named.dev===dev && named.ino===ino && named.nlink===1n) {
+      retire(file,s=>s.dev===dev && s.ino===ino && s.nlink===1n,fs.unlinkSync);
+    }
     throw error;
   }
 }
@@ -64,6 +73,7 @@ function createDisposable() {
       if (name) fs.mkdirSync(directory,{mode:0o700});
       const fd=fs.openSync(directory,O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_NONBLOCK);
       fds.push(fd);
+      fs.fchmodSync(fd,0o700);
       const held=()=>{ check(lifetime.open); return fs.fstatSync(fd,big); };
       const {dev,ino,birthtimeNs}=held();
       const s=fs.lstatSync(directory,big);
@@ -98,7 +108,38 @@ function withFixtureWriteSync(handle,write) {
   try {
     // Contract: synchronous harness writes only, no deferred work.
     check(write()===undefined);
-  } finally { state.writeEpoch++; }
+  } finally { state.writeEpoch++; verifyLock(state.lock); }
+}
+
+// One fixture reservation per handle. Neither the epoch nor the sibling
+// identity is part of the public review. Only the reservation can end itself.
+function reserveFixture(handle) {
+  const epoch=stableWriteEpoch(handle), state=issued.get(handle);
+  check(!state.reserved);
+  const token=Symbol();
+  state.reserved=token;
+  function valid(candidate) {
+    return candidate===handle && state.reserved===token && stableWriteEpoch(handle)===epoch;
+  }
+  function end() {
+    check(state.reserved===token);
+    state.reserved=null;
+  }
+  return Object.freeze({valid,end});
+}
+
+// Move into a fresh private directory before any destructive operation.
+// On mismatch or failed deletion leave the moved entry for explicit inspection.
+function retire(file,owns,remove) {
+  const dir=fs.mkdtempSync(file+'.retire-'), moved=path.join(dir,'entry');
+  try {
+    fs.renameSync(file,moved);
+    check(owns(fs.lstatSync(moved,big),moved));
+    remove(moved);
+  } finally {
+    try { fs.rmdirSync(dir); }
+    catch(error) { if(error.code!=='ENOTEMPTY') throw error; }
+  }
 }
 
 // Only restore directory access. Never chmod a symlink or a linked regular file.
@@ -111,22 +152,31 @@ function restore(directory) {
 }
 function disposeDisposable(handle) {
   const state=issued.get(handle);
-  check(state && state.writeEpoch%2n===0n);
+  check(state && !state.reserved && state.writeEpoch%2n===0n);
   issued.delete(handle);
   try {
     verifyLock(state.lock);
     const s=fs.lstatSync(handle.root,big), original=state.pins[0].held();
     check(s.isDirectory() && s.dev===original.dev && s.ino===original.ino);
-    restore(handle.root);
-    fs.rmSync(handle.root,{recursive:true});
+    // Moving a directory to a new parent can require owner write permission.
+    fs.fchmodSync(state.fds[0],0o700);
+    retire(handle.root,entry=>entry.isDirectory() && entry.dev===original.dev &&
+      entry.ino===original.ino && entry.birthtimeNs===original.birthtimeNs,moved=>{
+      verifyLock(state.lock);
+      restore(moved);
+      fs.rmSync(moved,{recursive:true});
+    });
   } catch { throw Error('unavailable'); }
   finally {
     state.lifetime.open=false;
     try {
       verifyLock(state.lock);
-      fs.unlinkSync(state.lock.file);
+      retire(state.lock.file,(_,moved)=>{
+        verifyLock(state.lock,moved,true);
+        return true;
+      },fs.unlinkSync);
     } catch { throw Error('unavailable'); }
     finally { closeAll(state.fds); }
   }
 }
-module.exports=Object.freeze({createDisposable,pinsFor,disposeDisposable,stableWriteEpoch,withFixtureWriteSync});
+module.exports=Object.freeze({createDisposable,pinsFor,disposeDisposable,reserveFixture,stableWriteEpoch,withFixtureWriteSync});

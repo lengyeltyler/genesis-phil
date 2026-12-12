@@ -1,5 +1,5 @@
 {
-  "passed": 44,
+  "passed": 52,
   "checks": [
     "sorted frozen manifest binds exact contents and stage context",
     "one hold per source even across model wrappers",
@@ -44,7 +44,15 @@
     "equal evidence after restoration remains a documented simulation limit",
     "fresh module instances at equal generation reject each other’s confirmation",
     "own length and byteLength accessors cannot pad or truncate a row",
-    "unexpected acquire failure is sanitized and releases the hold"
+    "unexpected acquire failure is sanitized and releases the hold",
+    "guarded review requires explicit release and keeps verifier outside digest",
+    "verifyHold refusal at acquire",
+    "verifyHold refusal at acquired",
+    "verifyHold refusal at decide",
+    "verifyHold refusal at decided",
+    "verifyHold refusal at release",
+    "nonboolean and asynchronous verifier results refuse",
+    "reentrant verifier cannot consume or release during decision"
   ],
   "platform": "darwin",
   "node": "v22.14.0",

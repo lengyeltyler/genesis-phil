@@ -1,0 +1,4 @@
+{
+ "method": "strace -f -y between stat markers around one clean observeInventory",
+ "sequence": "LOCK-fstat-fd LOCK-pread-fd LOCK-lstat-path SCAN-openx7 SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-close SCAN-open SCAN-closex7 LOCK-fstat-fd LOCK-pread-fd LOCK-lstat-path"
+}
