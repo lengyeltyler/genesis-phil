@@ -2,9 +2,9 @@
 // Real stage checks over disposable synthetic observations and simulated holds.
 const assert=require('node:assert/strict'), crypto=require('node:crypto');
 const fs=require('node:fs'), path=require('node:path'), os=require('node:os');
-const C=require('./journal-v3-codec.cjs'), S=require('./journal-v3-stage.cjs');
+const S=require('./journal-v3-stage.cjs');
 const {createModel}=require('./journal-v3-bundle.cjs');
-const {create}=require('./assembler-fixtures.cjs'), {collect}=require('./observe.cjs');
+const {bundleFixture}=require('./journal-v3-bundle-fixtures.cjs');
 const checks=[];
 function test(name,fn) { fn(); checks.push(name); console.log('PASS',name); }
 const bytes=x=>Buffer.from(JSON.stringify(x));
@@ -17,37 +17,8 @@ const exported='source/pq18-journal-snapshots/1.json', temp='store/record.json.s
 const current='store/record.json', stageName='store/transaction.staging';
 const locks=['source/recovery.guard','source/service.lock','store/recovery.guard','store/journal.lock'];
 async function run(root) {
-  const {binding,journal,password,source}=await create(root);
-  const sourceSessionId=binding.sessionId, authorityStoreId='a'.repeat(64), operationId='1';
-  const storeId=crypto.randomBytes(32).toString('hex');
-  const scope={sourceSessionId,authorityStoreId,operationId,binding:binding.trusted};
-  const context={password,scope,storeId};
-  const trusted={...binding.trusted,enrollment:binding.enrollment};
-  const operation={hash:journal.hash,digest:journal.digest,relay:trusted.relay,relayNonce:'4',
-    data:journal.data,method:'transfer',request:journal.request};
-  Object.assign(source.operation,operation);
-  const before=C.begin(context,journal).bytes;
-  source.include(1);
-  const observation=await collect({rpc:source.rpc,trusted,operation,signerCheckpoints:source.signerCheckpoints,
-    previousInclusion:null,now:'1000'});
-  const after=C.advance(before,context,{trusted,observation}).bytes;
-  const stage=S.build(before,after,context);
-  const registration={schema:'Phil.PQ18.JournalRegistration.v2',sourceSessionId,authorityStoreId,
-    operationId,directory:roots.store,storeId};
-  const rows=[
-    file('source/metadata.json',bytes(binding)),
-    file(marker,bytes({schema:'Phil.PQ18.PlanAuthority.v1',sourceSessionId,
-      sourceDirectory:roots.source,storeDirectory:roots.authority,storeId:authorityStoreId})),
-    file('authority/metadata.json',bytes({schema:'Phil.PQ18.Session.v2',kind:'disconnected-plan-store',
-      sourceSessionId,storeId:authorityStoreId})),
-    file(reg,bytes(registration)),file(exported,before),
-    file('store/metadata.json',bytes({schema:'Phil.PQ18.ModelStore.v1',sourceSessionId,
-      authorityStoreId,operationId,storeId})),
-    file(stageName,stage),file(current,before),absent(temp),
-    ...locks.map((name,i)=>file(name,bytes({schema:'Phil.PQ17.LockOwner.v1',purpose:'pq18-review-model',
-      lock:name.split('/')[1],instance:String(i).repeat(32),platform:'darwin',hostId:'fixture-host',
-      bootId:'fixture-boot',pidNamespace:'',pid:123,processStart:'fixture',createdAt:'2026-12-12T00:00:00Z'})))
-  ];
+  const {rows,context,before,after,stage}=await bundleFixture(root);
+  const {password}=context;
   function fixture() {
     const state={context:structuredClone(context),inventory:rows.map(r=>({...r,
       value:Buffer.isBuffer(r.value)?Buffer.from(r.value):r.value}))};
@@ -191,6 +162,42 @@ async function run(root) {
     const live=f.get(current).value;
     live[0]^=1; live[0]^=1;
     assert.deepEqual(decide(h),{status:'unchanged',label:'roll_forward_eligible'});
+  });
+  test('fresh module instances at equal generation reject each other’s confirmation',()=>{
+    const Module=require('node:module'), filename=require.resolve('./journal-v3-bundle.cjs');
+    function fresh() {
+      const m=new Module(filename,module);
+      m.filename=filename;
+      m.require=Module.createRequire(filename);
+      m._compile(fs.readFileSync(filename,'utf8'),filename);
+      return m.exports;
+    }
+    const {state}=fixture();
+    const a=fresh().createModel(roots,state).acquire(), b=fresh().createModel(roots,state).acquire();
+    assert.equal(a.review.bundle.generation,b.review.bundle.generation);
+    assert.match(a.review.bundle.nonce,/^[0-9a-f]{32}$/);
+    assert.notEqual(a.review.bundle.nonce,b.review.bundle.nonce);
+    assert.notEqual(a.confirmation,b.confirmation);
+    assert.deepEqual(b.decide(a.confirmation),stale('confirmation'));
+    assert.deepEqual(decide(a),{status:'unchanged',label:'roll_forward_eligible'});
+  });
+  test('own length and byteLength accessors cannot pad or truncate a row',()=>{
+    const f=fixture(), value=f.get(marker).value, size=value.length;
+    let calls=0;
+    Object.defineProperties(value,{length:{get(){calls++;return size+1;}},
+      byteLength:{get(){calls++;return size-1;}}});
+    const h=f.model.acquire();
+    assert.equal(h.review.bundle.inventory.find(e=>e.name===marker).size,size);
+    assert.equal(decide(h).status,'unchanged');
+    assert.equal(calls,0);
+  });
+  test('unexpected acquire failure is sanitized and releases the hold',()=>{
+    const f=fixture(), original=f.state.inventory;
+    const {proxy,revoke}=Proxy.revocable([],{}); revoke();
+    f.state.inventory=proxy;
+    assert.throws(()=>f.model.acquire(),e=>e.message==='unavailable');
+    f.state.inventory=original;
+    f.model.acquire().release();
   });
   fs.writeFileSync(path.join(__dirname,'results/journal-v3-bundle-tests.json'),JSON.stringify({
     passed:checks.length,checks,platform:process.platform,node:process.version,

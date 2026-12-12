@@ -1,0 +1,12 @@
+{
+  "cloneAcquiredWhileOriginalHeld": true,
+  "differentGenerations": true,
+  "originalDecide": {
+    "status": "unchanged",
+    "label": "roll_forward_eligible"
+  },
+  "cloneDecide": {
+    "status": "unchanged",
+    "label": "roll_forward_eligible"
+  }
+}

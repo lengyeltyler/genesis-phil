@@ -208,3 +208,7 @@ Claude reproduced 487 prior checks on Linux at 72a9d5d. A disconnected one-shot 
 ## December 12 UTC review 20 follow-up
 
 Claude reproduced 502 prior checks on Linux at 41cea9f. A separate in-memory review bundle now binds the source, registration, owner records, hold generation, sorted inventory, stage evidence and snapshot classification to one confirmation. Fresh Mac passes total 259 plus 284 prior, for 543 recorded across sixteen suites. [Review 21](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further work. No real locks, recovery execution or runtime adoption.
+
+## December 12 UTC review 21 follow-up
+
+Claude reproduced 543 checks on Linux at b7de409. A read-only adapter now observes only disposable inventory fixtures. Simulated confirmations include a fresh hold nonce. Fresh Mac passes total 305 plus 284 prior, for 589 recorded across seventeen suites. [Review 22](pq-18/CLAUDE-NEXT-REVIEW.md) should verify Linux behavior and the remaining path and exclusion limits. No runtime wiring or execution.

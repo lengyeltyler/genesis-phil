@@ -190,3 +190,7 @@ Run `node research/pq-18/journal-v3-stage-tests.cjs` for 90 checks including con
 ## Review 20 follow-up
 
 Run `node research/pq-18/journal-v3-bundle-tests.cjs` for 41 checks of the single-operation [evidence bundle model](JOURNAL-V3-PROPOSAL.md). The new model simulates owner records and hold generations entirely in memory. It has no real locking or recovery authority. See [review response](REVIEW20-RESPONSE.md).
+
+## Review 21 follow-up
+
+From the repository root run `node research/pq-18/journal-v3-inventory-tests.cjs` and `node research/pq-18/journal-v3-bundle-tests.cjs`. The first uses disposable private trees and requires mkfifo. Run as a regular user to exercise permission denial. The second covers nonce-bound simulated confirmations. See the [response](REVIEW21-RESPONSE.md) and [reader contract](JOURNAL-V3-PROPOSAL.md#reader-contract).

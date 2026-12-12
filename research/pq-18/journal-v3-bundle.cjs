@@ -1,15 +1,15 @@
 'use strict';
 // Single-operation simulation only. No filesystem, real locks or recovery actions.
-const {createHash} = require('node:crypto');
+const {createHash,randomBytes} = require('node:crypto');
 const {isDeepStrictEqual: same, types} = require('node:util');
 const {canonical} = require('./signer-codec.cjs');
 const B = require('./exact-bytes.cjs');
-const E = require('./journal-v3-envelope.cjs');
+const {layout,locks} = require('./journal-v3-layout.cjs');
 const C = require('./journal-v3-codec.cjs');
 const S = require('./journal-v3-stage.cjs');
 
-const SCHEMA = 'Phil.PQ18.ReviewBundle.v1';
-const locks = ['source/recovery.guard','source/service.lock','store/recovery.guard','store/journal.lock'];
+const SCHEMA = 'Phil.PQ18.ReviewBundle.v2';
+const byteLength = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(Uint8Array.prototype),'byteLength').get;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const hashJSON = value => sha(Buffer.from(canonical(value)));
 const hex = s => typeof s === 'string' && /^[0-9a-f]{64}$/.test(s);
@@ -62,16 +62,7 @@ function plainScope(scope) {
 }
 
 function inventory(rows,op) {
-  const registry='source/pq18-journal-registry/'+op+'.json';
-  const exported='source/pq18-journal-snapshots/'+op+'.json';
-  const limits = new Map([
-    ['source/metadata.json',B.MAX_BYTES],['source/pq18-plan-authority.json',4096],
-    ['authority/metadata.json',4096],[registry,4096],[exported,B.MAX_BYTES],
-    ['store/metadata.json',4096],['store/transaction.staging',E.STAGE_BYTES],
-    ['store/record.json',B.MAX_BYTES],['store/record.json.staging',B.MAX_BYTES],
-    ...locks.map(name=>[name,4096])
-  ]);
-  const optional = new Set([exported,'store/record.json','store/record.json.staging']);
+  const {registry,exported,limits,optional}=layout(op);
   need(Array.isArray(rows) && !types.isProxy(rows) && rows.length===limits.size,'inventory');
   const files = new Map(), entries=[];
   for (let i=0;i<rows.length;i++) {
@@ -86,8 +77,10 @@ function inventory(rows,op) {
       continue;
     }
     need(type==='regular','file_type');
-    need(Buffer.isBuffer(value) && value.length<=limits.get(name),'unavailable');
-    const bytes=Buffer.alloc(value.length);
+    need(Buffer.isBuffer(value) && types.isUint8Array(value),'unavailable');
+    const size=byteLength.call(value);
+    need(size<=limits.get(name),'unavailable');
+    const bytes=Buffer.alloc(size);
     bytes.set(value);
     files.set(name,bytes);
     entries.push({name,type,size:bytes.length,digest:sha(bytes)});
@@ -124,7 +117,7 @@ function checkOwners(files) {
   }
 }
 
-function capture(state,roots,generation) {
+function capture(state,roots,generation,nonce) {
   fields(state,['context','inventory'],'observation');
   const {context}=state;
   fields(context,['scope','storeId','password'],'context');
@@ -156,7 +149,7 @@ function capture(state,roots,generation) {
     files.get('store/record.json.staging'),ctx);
   need(evidence.label!=='invalid_stage','invalid_stage');
   const classification=C.classify(current,snapshot,ctx);
-  const bundle=Object.freeze({schema:SCHEMA,generation,inventory:entries,evidence,classification});
+  const bundle=Object.freeze({schema:SCHEMA,generation,nonce,inventory:entries,evidence,classification});
   return Object.freeze({bundle,bundleDigest:hashJSON(bundle)});
 }
 
@@ -181,9 +174,14 @@ function createModel(roots,state) {
     const token=++generation;
     hold.active=token;
     function release() { if (hold.active===token) hold.active=null; }
-    let held;
-    try { held=capture(state,pinned,token); }
-    catch(error) { release(); throw error; }
+    let held,nonce;
+    try {
+      nonce=randomBytes(16).toString('hex');
+      held=capture(state,pinned,token,nonce);
+    } catch(error) {
+      release();
+      throw error instanceof Refusal ? error : new Refusal('unavailable');
+    }
     const confirmation='REVIEW-PQ18 '+held.bundleDigest;
     let used=false;
     function decide(answer) {
@@ -192,7 +190,7 @@ function createModel(roots,state) {
       try {
         if (hold.active!==token) return stale('hold_generation');
         if (arguments.length!==1 || answer!==confirmation) return stale('confirmation');
-        const fresh=capture(state,pinned,token);
+        const fresh=capture(state,pinned,token,nonce);
         if (hold.active!==token) return stale('hold_generation');
         if (fresh.bundleDigest!==held.bundleDigest) {
           const previous=held.bundle.inventory;

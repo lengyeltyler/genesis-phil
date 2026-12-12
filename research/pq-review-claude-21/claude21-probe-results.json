@@ -1,0 +1,399 @@
+{
+  "digest": {
+    "bundleDigest": "de9621a2430513a9f9539085531954e7965fde6aa31a9fa8c49fe1adf0651ce6",
+    "confirmation": "REVIEW-PQ18 de9621a2430513a9f9539085531954e7965fde6aa31a9fa8c49fe1adf0651ce6",
+    "entries": 13,
+    "reviewKeys": [
+      "bundle",
+      "bundleDigest"
+    ],
+    "bundleKeys": [
+      "schema",
+      "generation",
+      "inventory",
+      "evidence",
+      "classification"
+    ],
+    "passwordAbsent": true,
+    "decide": "unchanged:roll_forward_eligible"
+  },
+  "slots": {
+    "count": 13,
+    "extraRow": "threw:inventory",
+    "missingRow": "threw:inventory",
+    "duplicateName": "threw:inventory",
+    "secondOperationRegistry": "threw:inventory",
+    "traversalName": "threw:inventory",
+    "caseVariant": "threw:inventory",
+    "rowExtraField": "threw:inventory",
+    "rowAccessor": "threw:inventory",
+    "rowNullProto": "threw:inventory"
+  },
+  "bounds": {
+    "source/metadata.json": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "source/pq18-plan-authority.json": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "authority/metadata.json": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "source/pq18-journal-registry/1.json": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "source/pq18-journal-snapshots/1.json": {
+      "over": "threw:unavailable",
+      "atLimit": "opened"
+    },
+    "store/metadata.json": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "store/transaction.staging": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:invalid_stage"
+    },
+    "store/record.json": {
+      "over": "threw:unavailable",
+      "atLimit": "opened"
+    },
+    "store/record.json.staging": {
+      "over": "threw:unavailable",
+      "atLimit": "opened"
+    },
+    "source/recovery.guard": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "source/service.lock": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "store/recovery.guard": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    },
+    "store/journal.lock": {
+      "over": "threw:unavailable",
+      "atLimit": "threw:metadata_encoding"
+    }
+  },
+  "types_and_errors": {
+    "symlink": "threw:file_type",
+    "directory": "threw:file_type",
+    "fifo": "threw:file_type",
+    "absent": "threw:file_type",
+    "stringValue": "threw:unavailable",
+    "uint8Value": "threw:unavailable",
+    "store/record.json|ENOENT": "opened",
+    "store/record.json|EACCES": "threw:unavailable",
+    "store/record.json|EIO": "threw:unavailable",
+    "store/record.json|null": "threw:unavailable",
+    "store/record.json.staging|ENOENT": "opened",
+    "store/record.json.staging|EACCES": "threw:unavailable",
+    "store/record.json.staging|EIO": "threw:unavailable",
+    "store/record.json.staging|null": "threw:unavailable",
+    "source/pq18-journal-snapshots/1.json|ENOENT": "opened",
+    "source/pq18-journal-snapshots/1.json|EACCES": "threw:unavailable",
+    "source/pq18-journal-snapshots/1.json|EIO": "threw:unavailable",
+    "source/pq18-journal-snapshots/1.json|null": "threw:unavailable",
+    "store/metadata.json|ENOENT": "threw:unavailable",
+    "store/metadata.json|EACCES": "threw:unavailable",
+    "store/metadata.json|EIO": "threw:unavailable",
+    "store/metadata.json|null": "threw:unavailable",
+    "store/transaction.staging|ENOENT": "threw:unavailable",
+    "store/transaction.staging|EACCES": "threw:unavailable",
+    "store/transaction.staging|EIO": "threw:unavailable",
+    "store/transaction.staging|null": "threw:unavailable",
+    "source/recovery.guard|ENOENT": "threw:unavailable",
+    "source/recovery.guard|EACCES": "threw:unavailable",
+    "source/recovery.guard|EIO": "threw:unavailable",
+    "source/recovery.guard|null": "threw:unavailable",
+    "emptyTemp": {
+      "entry": {
+        "name": "store/record.json.staging",
+        "type": "regular",
+        "size": 0,
+        "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tempRelation": "inconsistent",
+      "label": "foreign_preserve"
+    },
+    "absentTempEntry": {
+      "name": "store/record.json.staging",
+      "type": "absent",
+      "size": 0,
+      "digest": null
+    }
+  },
+  "strict_json": {
+    "date": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "undefined": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "negZero": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "nan": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "sparse": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "arrayExtraProp": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "getter": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "nonEnumerable": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "symbolKey": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "nullProto": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "proxy": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "cycle": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "loneSurrogateValue": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "loneSurrogateKey": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "depth65": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "hugeString": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "bigint": {
+      "result": "threw:scope",
+      "scrypt": 0
+    },
+    "extraContextKey": {
+      "result": "threw:context",
+      "scrypt": 0
+    },
+    "missingPassword": {
+      "result": "threw:context",
+      "scrypt": 0
+    },
+    "sharedDag": {
+      "result": "threw:source",
+      "scrypt": 0
+    },
+    "metaSpaced": "threw:metadata_encoding",
+    "metaFinalNewline": "opened",
+    "metaTwoNewlines": "threw:metadata_encoding",
+    "metaCRLF": "threw:metadata_encoding",
+    "metaBOM": "threw:metadata_encoding",
+    "metaEscaped": "threw:metadata_encoding",
+    "metaDuplicateKey": "threw:metadata_encoding",
+    "metaInvalidUtf8": "threw:metadata_encoding",
+    "metaKeyReorder": "opened",
+    "metaProtoKey": "threw:store"
+  },
+  "identity": {
+    "sessionMismatch": "threw:source",
+    "markerWrongDir": "threw:authority",
+    "authorityStoreId": "threw:authority",
+    "registrationStoreId": "threw:registration",
+    "registrationDirectory": "threw:registration",
+    "storeMetaOp": "threw:store",
+    "rootsSame": "threw:roots",
+    "rootsNested": "threw:roots",
+    "rootsDotDot": "threw:roots",
+    "opId0": "threw:context",
+    "opId10001": "threw:context",
+    "ownerPidDiffers": "threw:owner",
+    "ownerDuplicateInstance": "threw:owner",
+    "ownerSwapped": "threw:owner",
+    "ownerPurpose": "threw:owner",
+    "ownerExtraField": "threw:owner",
+    "ownerCreatedAtDiffers": "opened",
+    "ownerUppercaseInstance": "threw:owner",
+    "ownerBytesChangeAtDecide": "stale:changed:store/journal.lock",
+    "ownerNewlineAtDecide": "stale:changed:store/journal.lock"
+  },
+  "classification": {
+    "parentCurrent": {
+      "classification": "current",
+      "stageLabel": "roll_forward_eligible",
+      "decide": "unchanged:roll_forward_eligible"
+    },
+    "parentSnapMissing": {
+      "classification": "missing",
+      "stageLabel": "roll_forward_eligible",
+      "decide": "unchanged:foreign_preserve"
+    },
+    "parentSnapAhead": {
+      "classification": "snapshot_ahead",
+      "stageLabel": "roll_forward_eligible",
+      "decide": "unchanged:foreign_preserve"
+    },
+    "parentSnapResealed": {
+      "classification": "snapshot_diverged",
+      "stageLabel": "roll_forward_eligible",
+      "decide": "unchanged:foreign_preserve"
+    },
+    "parentSnapGarbage": {
+      "classification": "foreign_or_invalid",
+      "stageLabel": "roll_forward_eligible",
+      "decide": "unchanged:foreign_preserve"
+    },
+    "childCurrent": {
+      "classification": "current",
+      "stageLabel": "already_installed_clear_stage",
+      "decide": "unchanged:already_installed_clear_stage"
+    },
+    "childSnapBehind": {
+      "classification": "export_pending",
+      "stageLabel": "already_installed_clear_stage",
+      "decide": "unchanged:foreign_preserve"
+    },
+    "childWithTemp": {
+      "classification": "current",
+      "stageLabel": "already_installed_clear_stage",
+      "decide": "unchanged:already_installed_clear_stage"
+    },
+    "parentTempChild": {
+      "classification": "current",
+      "stageLabel": "roll_forward_eligible",
+      "decide": "unchanged:roll_forward_eligible"
+    },
+    "descendant": {
+      "classification": "current",
+      "stageLabel": "foreign_preserve",
+      "decide": "unchanged:foreign_preserve"
+    },
+    "missingCurrent": {
+      "classification": "foreign_or_invalid",
+      "stageLabel": "foreign_preserve",
+      "decide": "unchanged:foreign_preserve"
+    },
+    "missingBoth": {
+      "classification": "foreign_or_invalid",
+      "stageLabel": "foreign_preserve",
+      "decide": "unchanged:foreign_preserve"
+    }
+  },
+  "holds": {
+    "secondWrapper": "threw:hold",
+    "sameWrapper": "threw:hold",
+    "confirmOtherCase": "stale:confirmation",
+    "afterWrongConfirm": "stale:consumed",
+    "reacquireAfterConsumed": "unchanged:roll_forward_eligible",
+    "staleReleaseDoesNotFreeNew": "threw:hold",
+    "oldConfirmOnNew": "stale:confirmation",
+    "staleHandleDecide": "stale:hold_generation",
+    "newHandleAfterStaleTry": "unchanged:roll_forward_eligible",
+    "twoArgs": "stale:confirmation",
+    "trailingSpace": "stale:confirmation",
+    "failedAcquire": "unchanged:roll_forward_eligible",
+    "cloneIndependentHold": "threw:unavailable",
+    "originalStillDecides": "unchanged:roll_forward_eligible",
+    "changedTemp": "stale:changed:store/record.json.staging",
+    "restoredByteMutation": "unchanged:roll_forward_eligible",
+    "reorderedReplacementArray": "unchanged:roll_forward_eligible",
+    "passwordChangeAtDecide": "stale:invalid_stage",
+    "storeIdChangeAtDecide": "stale:registration",
+    "nonStrictScopeAtDecide": "stale:scope",
+    "resealedStageAtDecide": "stale:changed:store/transaction.staging",
+    "decideAfterOwnRelease": "stale:hold_generation",
+    "sameInputsNewGenerationDigestDiffers": true,
+    "secondModuleInstance": {
+      "secondAcquiredWhileFirstHeld": true,
+      "generations": [
+        150,
+        1
+      ],
+      "firstDecide": "unchanged:roll_forward_eligible",
+      "secondDecide": "unchanged:roll_forward_eligible",
+      "nextGeneration": 2
+    },
+    "crossInstanceSameConfirmation": true,
+    "crossInstanceConfirmationAccepted": "unchanged:roll_forward_eligible"
+  },
+  "buffer_accessor": {
+    "lengthLie": "threw:metadata_encoding",
+    "lengthUnder": "threw:offset is out of bounds",
+    "reentrantReleaseReacquire": {
+      "outer": "stale:hold_generation",
+      "inner": "reacquired gen 154"
+    },
+    "reentrantSelfDecide": {
+      "outer": "unchanged:roll_forward_eligible",
+      "inner": "stale:consumed"
+    }
+  },
+  "kdf": {
+    "parentCurrent": {
+      "acquire": 5,
+      "decide": 5,
+      "stageOnly": 3,
+      "classifyOnly": 2
+    },
+    "parentSnapMissing": {
+      "acquire": 4,
+      "decide": 4,
+      "stageOnly": 3,
+      "classifyOnly": 1
+    },
+    "childCurrent": {
+      "acquire": 5,
+      "decide": 5,
+      "stageOnly": 3,
+      "classifyOnly": 2
+    },
+    "parentSnapAhead": {
+      "acquire": 5,
+      "decide": 5,
+      "stageOnly": 3,
+      "classifyOnly": 2
+    },
+    "descendant": {
+      "acquire": 7,
+      "decide": 7,
+      "stageOnly": 5,
+      "classifyOnly": 2
+    },
+    "missingCurrent": {
+      "acquire": 3,
+      "decide": 3,
+      "stageOnly": 3,
+      "classifyOnly": 0
+    },
+    "wrongConfirmation": 0,
+    "strictScopeRefusal": 0
+  }
+}
