@@ -210,3 +210,7 @@ Run `node research/pq-18/journal-v3-inventory-tests.cjs` as a regular user from 
 ## Review 25 follow-up
 
 Run `node research/pq-18/journal-v3-inventory-tests.cjs` and `node research/pq-18/journal-v3-bundle-tests.cjs` from the repository root. The disposable bridge requires explicit release in finally. See [review response](REVIEW25-RESPONSE.md) and [MVP exit criteria](../TESTNET-MVP.md).
+
+## Review 26 follow-up
+
+Run `node research/pq-18/local-node-tests.cjs` from the repository root using the existing PQ-01 and PQ-07 dependencies. This driver mutates only a disposable in-process Hardhat network and records read-only diagnoses. See [capabilities](LOCAL-NODE-CAPABILITIES.md), [results](LOCAL-NODE-RESULTS.md) and [review response](REVIEW26-RESPONSE.md).

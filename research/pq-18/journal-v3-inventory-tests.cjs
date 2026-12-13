@@ -564,13 +564,16 @@ async function run(root) {
       assert.throws(()=>acquireFixtureReview({root:lock.slice(0,-5)},roots,context),/unavailable/);
     } finally { fs.rmSync(dir,{recursive:true,force:true}); }
   });
-  test('restrictive umask still gives a private writable sibling',()=>{
-    const mask=process.umask(0o277);
-    let h;
-    try { h=createDisposable(); }
-    finally { process.umask(mask); }
-    try { assert.equal(fs.statSync(h.root+'.lock').mode & 0o7777,0o600); }
-    finally { disposeDisposable(h); }
+  for(const mask of [0o277,0o377]) test('create and dispose under umask '+mask.toString(8),()=>{
+    const previous=process.umask(mask);
+    try {
+      const h=createDisposable();
+      try { assert.equal(fs.statSync(h.root+'.lock').mode & 0o7777,0o600); }
+      finally { disposeDisposable(h); }
+      assert(!fs.existsSync(h.root));
+      assert(!fs.existsSync(h.root+'.lock'));
+      assert(!fs.readdirSync(path.dirname(h.root)).some(n=>n.startsWith(path.basename(h.root)+'.') && n.includes('.retire-')));
+    } finally { process.umask(previous); }
   });
   test('wrong fixture and ended reservation refuse',({handle})=>{
     const other=createDisposable(), hold=reserveFixture(handle);

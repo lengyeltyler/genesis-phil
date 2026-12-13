@@ -133,6 +133,7 @@ function reserveFixture(handle) {
 function retire(file,owns,remove) {
   const dir=fs.mkdtempSync(file+'.retire-'), moved=path.join(dir,'entry');
   try {
+    fs.chmodSync(dir,0o700); // mkdtemp honors restrictive umasks on Linux.
     fs.renameSync(file,moved);
     check(owns(fs.lstatSync(moved,big),moved));
     remove(moved);

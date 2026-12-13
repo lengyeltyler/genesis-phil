@@ -1,0 +1,649 @@
+{
+  "timestamps_and_masks": {
+    "delayed": {
+      "nonce": {
+        "trials": 20,
+        "accepted": 0,
+        "refused": 20
+      },
+      "link": {
+        "trials": 20,
+        "accepted": 0,
+        "refused": 20
+      },
+      "chmod": {
+        "trials": 20,
+        "accepted": 0,
+        "refused": 20
+      },
+      "rename": {
+        "trials": 20,
+        "accepted": 0,
+        "refused": 20
+      },
+      "truncate": {
+        "trials": 20,
+        "accepted": 0,
+        "refused": 20
+      }
+    },
+    "sameTick": {
+      "nonce": {
+        "trials": 100,
+        "accepted": 99,
+        "refused": 1,
+        "timesUnchangedAfterRestore": 99
+      },
+      "link": {
+        "trials": 100,
+        "accepted": 98,
+        "refused": 2,
+        "timesUnchangedAfterRestore": 98
+      },
+      "chmod": {
+        "trials": 100,
+        "accepted": 99,
+        "refused": 1,
+        "timesUnchangedAfterRestore": 99
+      },
+      "rename": {
+        "trials": 100,
+        "accepted": 99,
+        "refused": 1,
+        "timesUnchangedAfterRestore": 99
+      },
+      "truncate": {
+        "trials": 100,
+        "accepted": 97,
+        "refused": 3,
+        "timesUnchangedAfterRestore": 97
+      }
+    },
+    "timestampOnly": {
+      "touchNow": "threw:unavailable",
+      "restoreOriginalMtime": "threw:unavailable"
+    },
+    "wrapperExit": {
+      "callbackDeletesLock": "threw:unavailable",
+      "afterward": "threw:unavailable",
+      "callbackThrowsLockIntact": "threw:callback-own-error",
+      "lockStillValid": "rows",
+      "callbackThrowsAndDeletesLock": "threw:unavailable",
+      "restoredInsideCallback": "threw:unavailable"
+    },
+    "inTreeOwnerRecord": {
+      "siblingStillValid": "returned:0",
+      "observe": "rows",
+      "rowChanged": true,
+      "modelAcquire": "threw:metadata_encoding"
+    },
+    "masks": {
+      "277": {
+        "create": "ok",
+        "lockMode": "600",
+        "rootMode": "700",
+        "storeMode": "700",
+        "dispose": "threw:unavailable",
+        "leftoversInPrivateDir": [
+          "d 700 phil-inventory-*",
+          "d 700 phil-inventory-*/authority",
+          "d 700 phil-inventory-*/source",
+          "d 700 phil-inventory-*/source/pq18-journal-registry",
+          "d 700 phil-inventory-*/source/pq18-journal-snapshots",
+          "d 700 phil-inventory-*/store",
+          "f 600 phil-inventory-*.lock"
+        ]
+      },
+      "377": {
+        "create": "ok",
+        "lockMode": "600",
+        "rootMode": "700",
+        "storeMode": "700",
+        "dispose": "threw:unavailable",
+        "leftoversInPrivateDir": [
+          "d 700 phil-inventory-*",
+          "d 700 phil-inventory-*/authority",
+          "d 700 phil-inventory-*/source",
+          "d 700 phil-inventory-*/source/pq18-journal-registry",
+          "d 700 phil-inventory-*/source/pq18-journal-snapshots",
+          "d 700 phil-inventory-*/store",
+          "f 600 phil-inventory-*.lock"
+        ]
+      },
+      "777": {
+        "create": "threw:unavailable",
+        "leftoversInPrivateDir": []
+      },
+      "000": {
+        "create": "ok",
+        "lockMode": "600",
+        "rootMode": "700",
+        "storeMode": "700",
+        "dispose": "ok",
+        "leftoversInPrivateDir": []
+      },
+      "022": {
+        "create": "ok",
+        "lockMode": "600",
+        "rootMode": "700",
+        "storeMode": "700",
+        "dispose": "ok",
+        "leftoversInPrivateDir": []
+      },
+      "077": {
+        "create": "ok",
+        "lockMode": "600",
+        "rootMode": "700",
+        "storeMode": "700",
+        "dispose": "ok",
+        "leftoversInPrivateDir": []
+      }
+    }
+  },
+  "cleanup": {
+    "success": {
+      "dispose": "ok",
+      "fdDelta": -7,
+      "rootGone": true,
+      "lockGone": true,
+      "retireDirsLeft": 0
+    },
+    "rootSwapBeforeRename": {
+      "dispose": "threw:unavailable",
+      "fdDelta": -7,
+      "foreignPreservedInRetireDir": true,
+      "retireDirMode": "700",
+      "ourOriginalAtOursPathSameInode": true,
+      "originalPathNow": "absent",
+      "otherTargetRemoved": true
+    },
+    "lockSwapBeforeRename": {
+      "dispose": "threw:unavailable",
+      "fdDelta": -7,
+      "foreignPreservedInRetireDir": true,
+      "retireDirMode": "700",
+      "ourOriginalAtOursPathSameInode": true,
+      "originalPathNow": "absent",
+      "otherTargetRemoved": true
+    },
+    "lockUnlinkFailure": {
+      "dispose": "threw:unavailable",
+      "fdDelta": -7,
+      "lockRetireEntryInodes": [
+        "396396"
+      ],
+      "lockInode": "396396",
+      "rootRetireEntryInodes": [],
+      "rootInode": "396372",
+      "lockAtOriginalPath": false,
+      "rootAtOriginalPath": false,
+      "handleRevoked": "threw:unavailable"
+    },
+    "rootRemoveFailure": {
+      "dispose": "threw:unavailable",
+      "fdDelta": -7,
+      "lockRetireEntryInodes": [],
+      "lockInode": "396398",
+      "rootRetireEntryInodes": [
+        "396372"
+      ],
+      "rootInode": "396372",
+      "lockAtOriginalPath": false,
+      "rootAtOriginalPath": false,
+      "handleRevoked": "threw:unavailable"
+    },
+    "lockRenameFailure": {
+      "dispose": "threw:unavailable",
+      "fdDelta": -7,
+      "lockRetireEntryInodes": [],
+      "lockInode": "396417",
+      "rootRetireEntryInodes": [],
+      "rootInode": "396398",
+      "lockAtOriginalPath": true,
+      "rootAtOriginalPath": false,
+      "handleRevoked": "threw:unavailable"
+    }
+  },
+  "bridge": {
+    "happy": {
+      "keys": [
+        "review",
+        "confirmation",
+        "decide",
+        "release"
+      ],
+      "decide": {
+        "status": "unchanged",
+        "label": "roll_forward_eligible"
+      },
+      "release": {
+        "status": "released"
+      },
+      "releaseTwice": {
+        "status": "stale",
+        "reason": "hold_generation"
+      },
+      "decideAfterRelease": "stale:consumed"
+    },
+    "phases": {
+      "acquire": {
+        "acquire": "threw:hold_lost"
+      },
+      "acquired": {
+        "acquire": "threw:hold_lost"
+      },
+      "decide": {
+        "acquire": "ok",
+        "decide": {
+          "status": "stale",
+          "reason": "hold_lost"
+        },
+        "release": {
+          "status": "stale",
+          "reason": "hold_lost"
+        }
+      },
+      "decided": {
+        "acquire": "ok",
+        "decide": {
+          "status": "stale",
+          "reason": "hold_lost"
+        },
+        "release": {
+          "status": "stale",
+          "reason": "hold_lost"
+        }
+      },
+      "release": {
+        "acquire": "ok",
+        "decide": {
+          "status": "unchanged",
+          "label": "roll_forward_eligible"
+        },
+        "release": {
+          "status": "stale",
+          "reason": "hold_lost"
+        }
+      }
+    },
+    "directDriftBeforeDecide": {
+      "decide": "stale:hold_lost",
+      "release": "stale:hold_lost"
+    },
+    "directDriftAfterDecide": {
+      "decide": "unchanged:roll_forward_eligible",
+      "release": "stale:hold_lost"
+    },
+    "directDriftRestoredBeforeDecide": {
+      "decide": "unchanged:roll_forward_eligible",
+      "release": "released"
+    },
+    "epochIdenticalWriteBeforeDecide": {
+      "decide": "stale:hold_lost",
+      "release": "stale:hold_lost"
+    },
+    "siblingReplacedSameBytesBeforeDecide": {
+      "decide": "stale:hold_lost",
+      "release": "stale:hold_lost"
+    },
+    "inodeSwapSameBytesBeforeDecide": {
+      "decide": "unchanged:roll_forward_eligible",
+      "release": "released"
+    },
+    "wrongHandleWrite": "returned",
+    "wrongHandleWriteIntoReviewedTree": {
+      "decide": "stale:hold_lost",
+      "release": "stale:hold_lost",
+      "otherEpoch": "2"
+    },
+    "driftDuringAcquiredReread": "threw:hold_lost",
+    "reacquireAfterFailedAcquisition": "threw:metadata_encoding",
+    "failedAcquisitionBadContext": "threw:unavailable",
+    "reservationEndedAfterFailure": "reacquired",
+    "duplicateAcquire": "threw:unavailable",
+    "disposeWhileReserved": "threw:unavailable",
+    "handleStillUsable": "returned:0",
+    "reacquisitionNewConfirmation": true,
+    "oldConfirmationOnNewSession": "stale:confirmation",
+    "neverReleased": {
+      "disposeRefused": "threw:unavailable",
+      "stillOnDisk": true,
+      "disposeAfterRelease": "ok"
+    },
+    "aliasing": {
+      "entryFound": true,
+      "valueIsBuffer": false,
+      "inventoryFrozen": true,
+      "release": "released"
+    },
+    "childExitDuringReview": {
+      "status": 9,
+      "decided": "unchanged",
+      "left": [
+        "phil-inventory-*",
+        "phil-inventory-*.lock",
+        "w-*"
+      ],
+      "staleLockMatchesChildNonce": true,
+      "exclusiveOnStale": "threw:EEXIST",
+      "childPidGone": true
+    },
+    "unguardedAfterFileDrift": {
+      "decide": "unchanged",
+      "releaseReturns": "returned"
+    },
+    "separation": {
+      "lockNonceInReview": false,
+      "lockNonceInConfirmation": false,
+      "writeEpochInReview": false,
+      "lockInodeInReview": false,
+      "confirmationShape": "REVIEW-PQ18 <hex>",
+      "sessionKeys": [
+        "review",
+        "confirmation",
+        "decide",
+        "release"
+      ],
+      "decisionKeys": [
+        "status",
+        "label"
+      ],
+      "decisionStatus": "unchanged",
+      "functionsInDecision": false,
+      "release": "released"
+    }
+  },
+  "disposeLog": {
+    "ok": 516,
+    "refused": 119,
+    "refusedAt": {
+      "line40": 105,
+      "line55": 8,
+      "line62": 1,
+      "line86": 2,
+      "line95": 3
+    }
+  },
+  "fdDeltaOverall": 0,
+  "isoTopLevelAccounting": {
+    "child exit private dir": 1,
+    "child umask private dir": 6,
+    "probe bundle-fixture work dir": 1,
+    "fixture tree": 114,
+    "sibling lock": 113,
+    "original moved aside by simulated swap": 2,
+    "retirement dir from injected failure/swap": 4
+  },
+  "isoTopLevelEntries": [
+    "d 700 claude26-child-*",
+    "d 700 claude26-mask-000-*",
+    "d 700 claude26-mask-022-*",
+    "d 700 claude26-mask-077-*",
+    "d 700 claude26-mask-277-*",
+    "d 700 claude26-mask-377-*",
+    "d 700 claude26-mask-777-*",
+    "d 700 claude26-work-*",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*.ours",
+    "d 700 phil-inventory-*.retire-*",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*.lock.retire-*",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*.retire-*",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "f 600 phil-inventory-*.lock.ours",
+    "d 700 phil-inventory-*.lock.retire-*",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock",
+    "d 700 phil-inventory-*",
+    "f 600 phil-inventory-*.lock"
+  ],
+  "isoTotalEntries": 2280,
+  "accounting": {
+    "tally": {
+      "child exit private dir": 1,
+      "child umask private dir": 6,
+      "probe bundle-fixture work dir": 1,
+      "fixture tree": 114,
+      "sibling lock": 113,
+      "original moved aside by simulated swap": 2,
+      "retirement dir from injected failure/swap": 4
+    },
+    "unclassified": 0,
+    "total": 2280,
+    "fdDelta": 0,
+    "dispose": {
+      "ok": 516,
+      "refused": 119,
+      "refusedAt": {
+        "line40": 105,
+        "line55": 8,
+        "line62": 1,
+        "line86": 2,
+        "line95": 3
+      }
+    }
+  },
+  "sharedBefore": 0,
+  "sharedAfter": 0,
+  "isoRemoved": true
+}

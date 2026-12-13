@@ -1,5 +1,5 @@
 {
-  "passed": 105,
+  "passed": 106,
   "checks": [
     "clean fixture has identical tree and exact rows and feeds model once",
     "mutating returned bytes cannot change a subsequent read",
@@ -90,7 +90,8 @@
     "preserve swapped lock",
     "verified fixture review through explicit release",
     "holder exits after review acquisition with no transferable session",
-    "restrictive umask still gives a private writable sibling",
+    "create and dispose under umask 277",
+    "create and dispose under umask 377",
     "wrong fixture and ended reservation refuse",
     "hold lost on epoch",
     "hold lost on direct",
@@ -154,7 +155,7 @@
   "measurements": {
     "rewrites": 200,
     "unchangedTimes": 0,
-    "minPositiveCtimeDeltaNs": "35500",
+    "minPositiveCtimeDeltaNs": "35209",
     "unpinnedRecreations": 50,
     "fileReuse": 0,
     "dirReuse": 0

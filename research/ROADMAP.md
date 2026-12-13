@@ -228,3 +228,7 @@ Claude reproduced 614 checks on non-root Linux at 2789592. The disposable harnes
 ## December 12 UTC review 25 follow-up
 
 Claude reproduced 630 checks at d7fe9ca. A disposable bridge now verifies fixture evidence through decision and release. Timestamp drift and replacement during disposal have explicit tests. Mac passes total 375 fresh plus 284 prior, for 659 recorded across seventeen suites. [Review 26](pq-18/CLAUDE-NEXT-REVIEW.md) covers the full milestone. Subsequent packets follow the [MVP checklist](TESTNET-MVP.md), starting with real local-node observations and pending-evidence limits.
+
+## December 13 UTC review 26 follow-up
+
+Claude reproduced 659 checks on non-root Linux. Fixed restrictive-mask retirement and froze the fixture reader. The [local node packet](pq-18/LOCAL-NODE-RESULTS.md) demonstrates proof and receipt observation, rewinds, competing pending transactions and blocked outcomes. Fresh Mac passes total 405 plus 284 prior, for 689 recorded across eighteen suites. [Review 27](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further A3 work.

@@ -1,0 +1,4 @@
+renameat(AT_FDCWD, "P/PI", AT_FDCWD, "P/PI.retire-X/entry") = -1 EACCES (Permission denied)
+unlinkat(AT_FDCWD, "P/PI.retire-X", AT_REMOVEDIR) = 0
+renameat(AT_FDCWD, "P/PI.lock", AT_FDCWD, "P/PI.lock.retire-X/entry") = -1 EACCES (Permission denied)
+unlinkat(AT_FDCWD, "P/PI.lock.retire-X", AT_REMOVEDIR) = 0

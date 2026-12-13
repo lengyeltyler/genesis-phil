@@ -1,0 +1,26 @@
+# Review 26 reproduced counts (Linux aarch64, kernel 6.8.0-149, Node v22.23.5, uid 1001, umask 0022, ext4 temp)
+# Code: 846f470b215713dd8240b462b03040210e4cdc67 overlay; 170/170 runnable .cjs verified (aggregate b240bf4c...7a4b)
+# TMPDIR for suites: private 0700 parent; 0 entries left afterwards; shared temp phil-/claude26 names 0 -> 0
+journal-v3-inventory rc=0 pass=105 fail=0 skipword=0
+journal-v3-bundle rc=0 pass=52 fail=0 skipword=0
+journal-v3-stage rc=0 pass=90 fail=0 skipword=2
+journal-v3-codec rc=0 pass=36 fail=0 skipword=0
+exact-bytes rc=0 pass=26 fail=0 skipword=0
+tests rc=0 pass=66 fail=0 skipword=0
+snapshot-classifier rc=0 pass=26 fail=0 skipword=0
+evidence rc=0 pass=33 fail=0 skipword=0
+store-identity rc=0 pass=13 fail=0 skipword=0
+sealed-crash rc=0 pass=4 fail=0 skipword=0
+assembler rc=0 pass=32 fail=0 skipword=0
+sealed-journal rc=0 pass=36 fail=0 skipword=0
+authority rc=0 pass=13 fail=0 skipword=0
+inclusion rc=0 pass=32 fail=0 skipword=0
+plan rc=0 pass=54 fail=0 skipword=1
+plan-crash rc=0 pass=27 fail=0 skipword=0
+assembler-flow rc=0 pass=14 fail=0 skipword=0
+total PASS lines: 659 (= 375 fresh-on-Mac suites + 284 prior); 645 excluding assembler-flow synthetic ready flow (14)
+fresh subset (inventory 105 + bundle 52 + stage 90 + codec 36 + exact-bytes 26 + model 66) = 375
+skips: inventory skipped=[]; 'skip' word in stage log (2) and plan log (1) are test names, not skipped tests (all rc=0, 0 FAIL)
+simulated metadata: inventory timingTrials metadata='simulated equal' (4 trials x 40); modeEvidence filesystem for 1000/2000/4000
+measured: rewrites 200, unchangedTimes 193, minPositiveCtimeDeltaNs 1000000
+probe runs: 5 (run1-3 probe v1, run4 v2, run5 v3 = shipped); dispose refused 117/123/118/119/121; fdDelta 0; ISO removed; shared 0->0
