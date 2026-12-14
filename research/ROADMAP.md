@@ -236,3 +236,7 @@ Claude reproduced 659 checks on non-root Linux. Fixed restrictive-mask retiremen
 ## December 14 UTC review 27 follow-up
 
 Claude reproduced 660 checks on Linux and confirmed restrictive cleanup. Native EDR was missing. The [relay packet](pq-18/RELAY-LEDGER.md) exercises proof-relative nonces, linked replacements, restart, orphaned receipts and foreign consumption. Mac passed 446 fresh plus 284 prior for 730 recorded. [Review 28](pq-18/CLAUDE-NEXT-REVIEW.md) covers both EDR suites. A3 needs authenticated source and enrolled intent evidence.
+
+## Review 28 follow-up
+
+[Root checks and disposable custody](pq-18/REVIEW28-RESPONSE.md) extend A3 through four consecutive relay nonces. The prototype detects rollback only while the lab retains the expected tip. Mac passed 477 fresh plus 284 prior for 761 recorded. [Linux CI](https://github.com/lengyeltyler/genesis-phil/actions/runs/49371625518) passed all 761. [Review 29](pq-18/CLAUDE-NEXT-REVIEW.md) includes offline review of Linux results. No execution bridge or public testnet use.

@@ -14,17 +14,17 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude verified cleanup and 660 checks on Linux at bb52387. Native EDR was unavailable there. The [relay ledger](pq-18/RELAY-LEDGER.md) now tracks disposable signed attempts from nonce 3 through replacement, restart, reorg and foreign consumption. Every outcome blocks.
+Claude independently ran 120 checks at 9dc84bf. Linux installation restrictions prevented the rest. The [relay experiment](pq-18/RELAY-LEDGER.md) now verifies transaction and receipt roots, checks spend and control nonces, and follows four consumptions from a fresh key. A remembered tip catches older directory copies while the parent process survives.
 
-Mac passed 446 fresh checks across eight suites. Another 284 prior results bring the recorded total to 730 across nineteen suites. See the [review response](pq-18/REVIEW27-RESPONSE.md).
+Linux CI passed all 761 across 19 suites at 162be2e. Mac passed 477 fresh checks. Eleven unchanged suites contribute 284 prior Mac results. See the [response](pq-18/REVIEW28-RESPONSE.md) and [Linux CI evidence](pq-18/results/linux-edr-comparison.json). No positive recommendation exists.
 
 ## Next sequence
 
-1. Obtain [independent review](pq-18/CLAUDE-NEXT-REVIEW.md) of both EDR suites and the relay history.
-2. Bind relay evidence to authenticated local source authority and enrolled operations for [A3](TESTNET-MVP.md). A2 still needs reviewed provider assumptions.
+1. Obtain [review 29](pq-18/CLAUDE-NEXT-REVIEW.md) of the root checks, custody simulation and sanitized Linux results.
+2. Define the independent witness and authenticated enrolled operation history required for [A3](TESTNET-MVP.md). Keep missing or stale evidence blocked across restart.
 3. Complete authorization, authoritative storage and disconnected reorg rehearsals before separately reviewing the execution bridge. Keep unlock optimization deferred.
 4. Demonstrate a fresh testnet wallet, two approvals, a test ETH transfer and restart recovery only after the bridge and network gates pass. Beta UX, physical custody, rollback and production assurance remain separate.
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW27-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW28-RESPONSE.md for this checkpoint.

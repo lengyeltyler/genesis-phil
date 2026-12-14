@@ -1,0 +1,41 @@
+{
+  "commit": "162be2e7fa38fbf30892061ce566edccdadacbe5",
+  "url": "https://github.com/lengyeltyler/genesis-phil/actions/runs/49371625518",
+  "job": 151945696327,
+  "comparison": {
+    "platform": "linux",
+    "arch": "x64",
+    "node": "v22.14.0",
+    "hardhat": "2.30.0",
+    "runs": 3,
+    "local": 29,
+    "relay": 72,
+    "normalizedSha256": "addefa6e0e7e6f332c7815c01735565567589890f702a82bb2af8d3d0b7f1cf9"
+  },
+  "processPairs": [
+    "1 29 72 addefa6e0e7e6f332c7815c01735565567589890f702a82bb2af8d3d0b7f1cf9",
+    "2 29 72 addefa6e0e7e6f332c7815c01735565567589890f702a82bb2af8d3d0b7f1cf9",
+    "3 29 72 addefa6e0e7e6f332c7815c01735565567589890f702a82bb2af8d3d0b7f1cf9"
+  ],
+  "otherSuites": {
+    "assembler-flow-tests": 14,
+    "assembler-tests": 32,
+    "authority-tests": 13,
+    "evidence-tests": 33,
+    "exact-bytes-tests": 26,
+    "inclusion-tests": 32,
+    "journal-v3-bundle-tests": 52,
+    "journal-v3-codec-tests": 36,
+    "journal-v3-inventory-tests": 106,
+    "journal-v3-stage-tests": 90,
+    "plan-crash-tests": 27,
+    "plan-tests": 54,
+    "sealed-crash-tests": 4,
+    "sealed-journal-tests": 36,
+    "snapshot-classifier-tests": 26,
+    "store-identity-tests": 13,
+    "isolated-tests": 66
+  },
+  "conclusion": "success",
+  "total": 761
+}
