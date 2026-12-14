@@ -11,7 +11,7 @@ for(let i=0;i<3;i++) {
     assert.equal(p.status,0,name+' failed at run '+(i+1));
   }
   const local=read('local-node-tests'),relay=read('relay-tests');
-  assert(local.passed===29 && relay.passed===41);
+  assert(local.passed===29 && relay.passed===72);
   const normalized=[local.checks,local.traces.map(({head,...t})=>t),local.matrix.map(({head,...m})=>m),relay.checks,relay.traces];
   const hash=require('node:crypto').createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
   console.log(i+1,local.passed,relay.passed,hash);
@@ -20,6 +20,15 @@ for(let i=0;i<3;i++) {
 assert.equal(new Set(hashes).size,1);
 const report={platform:process.platform,arch:process.arch,node:process.version,
   hardhat:require('../pq-01/node_modules/hardhat/package.json').version,
-  runs:3,local:29,relay:41,normalizedSha256:hashes[0]};
+  runs:3,local:29,relay:72,normalizedSha256:hashes[0]};
 if(process.argv[2]==='--check') assert.equal(hashes[0],read('edr-comparison').normalizedSha256);
 else fs.writeFileSync(path.join(__dirname,'results/edr-comparison.json'),JSON.stringify(report,null,2)+'\n');
+
+// Emit only the sanitized result records for independent offline review.
+if(process.argv[2]==='--check' && process.env.GITHUB_ACTIONS==='true') {
+  console.log('EDR_REPORT',JSON.stringify(report));
+  const relay=read('relay-tests');
+  for(const check of relay.checks) console.log('EDR_CHECK',JSON.stringify(check));
+  for(const trace of relay.traces) console.log('EDR_TRACE',JSON.stringify(trace));
+  console.log('EDR_SCOPE',JSON.stringify(relay.scope));
+}

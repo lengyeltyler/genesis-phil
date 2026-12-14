@@ -5,9 +5,12 @@ const methods=['eth_chainId','eth_getBlockByNumber','eth_getProof','eth_getTrans
   'eth_getTransactionByHash','eth_getTransactionCount','eth_pendingTransactions',
   'txpool_content','txpool_status','txpool_inspect'];
 function restricted(send) {
-  return async (method,params)=>{
+  return async (method,params,signal)=>{
     if(!methods.includes(method)) throw Error('unsupported read');
-    return send(method,params);
+    signal?.throwIfAborted();
+    const response=await send(method,params,signal);
+    signal?.throwIfAborted();
+    return response;
   };
 }
 async function preflight(read,relay) {

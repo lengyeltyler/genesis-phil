@@ -12,7 +12,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,3 +24,21 @@ jobs:
       - run: npm ci --prefix research/pq-07 --include=optional --ignore-scripts --no-audit --no-fund
       - run: node -e "require('node:assert/strict').equal(require('./research/pq-01/node_modules/@nomicfoundation/edr-linux-x64-gnu/package.json').version,'0.26.0')"
       - run: node research/pq-18/edr-compare.cjs --check
+      - name: Reproduce remaining disconnected suites
+        run: |
+          set -euo pipefail
+          for suite in research/pq-18/*tests.cjs; do
+            name=$(basename "$suite" .cjs)
+            case "$name" in
+              relay-tests|local-node-tests) continue ;;
+              tests) name=isolated-tests ;;
+            esac
+            echo "Running $name"
+            result="research/pq-18/results/$name.json"
+            expected=$(node -p "require('./$result').passed")
+            rm "$result"
+            node "$suite" > "$RUNNER_TEMP/phil-test.log" 2>&1
+            actual=$(node -p "require('./$result').passed")
+            test "$expected" = "$actual"
+            echo "PQ18_PASS $name $actual"
+          done

@@ -25,7 +25,8 @@ function anchorFor(observation,scope) {
   const anchor=freeze({schema:'Phil.PQ18.DisposableRelay.v1',chain:trusted.chainId,
     genesis:word(trusted.genesisHash),relay:address(trusted.relay),
     account:address(trusted.enrollment.account),floor:observation.state.relayNonce,
-    height:observation.head.number,block:observation.head.hash});
+    height:observation.head.number,block:observation.head.hash,root:observation.head.stateRoot,
+    enrollment:sha(bytes(trusted.enrollment))});
   anchors.add(anchor);
   return anchor;
 }
@@ -45,6 +46,15 @@ function decode(raw,operation,anchor) {
     maxFee:String(tx.maxFeePerGas),tip:String(tx.maxPriorityFeePerGas)};
 }
 function event(input,attempts,anchor) {
+  if(input.kind==='reservation') {
+    const tx=e.Transaction.from(input.unsigned);
+    assert(!tx.isSigned() && tx.unsignedSerialized===input.unsigned && tx.chainId===31337n && tx.type===2);
+    assert(tx.data===operationDigest(input.operation) && address(tx.to)===anchor.account && tx.value===0n);
+    assert(tx.gasLimit===60000n && tx.accessList.length===0 && tx.maxFeePerGas>=tx.maxPriorityFeePerGas);
+    assert.equal(tx.nonce,new Set(attempts.map(x=>x.nonce)).size);
+    assert(!attempts.some(x=>x.operation===input.operation));
+    return {kind:'reservation',operation:input.operation,unsigned:tx.unsignedSerialized};
+  }
   if(input.kind==='attempt') {
     const signed=decode(input.raw,input.operation,anchor);
     const previous=attempts.filter(x=>x.nonce===signed.nonce).at(-1);
@@ -78,7 +88,7 @@ function readRecord(file) {
     return buf.subarray(0,-1);
   } finally { fs.closeSync(fd); }
 }
-function openLedger(parent,anchor,create=false) {
+function openLedger(parent,anchor,create=false,witness=null) {
   assert.equal(fs.realpathSync(parent),parent);
   assert.equal(path.dirname(parent),fs.realpathSync(require('node:os').tmpdir()));
   assert(/^phil-relay-[A-Za-z0-9]{6}$/.test(path.basename(parent)));
@@ -115,12 +125,17 @@ function openLedger(parent,anchor,create=false) {
       assert.equal(name,String(i).padStart(3,'0'));
       const b=readRecord(path.join(dir,name)), parsed=JSON.parse(b);
       const data=i===0?anchor:event(parsed.data,attempts,anchor);
+      if(events.at(-1)?.kind==='reservation') {
+        assert(data.kind==='attempt' && data.operation===events.at(-1).operation);
+        assert.equal(e.Transaction.from(data.raw).unsignedSerialized,events.at(-1).unsigned);
+      }
       assert(b.equals(bytes({seq:i,previous:tip,data})));
       tip=sha(b);
       assert.equal(commits.subarray(i*32,i*32+32).toString('hex'),tip);
       if(i) events.push(data);
     }
     verify();
+    if(witness) witness.check(anchor,tip);
     return freeze({anchor,events,attempts,tip});
   }
   function commit(b) {
@@ -144,6 +159,7 @@ function openLedger(parent,anchor,create=false) {
     try {
       persist(path.join(dir,String(seq).padStart(3,'0')),b);
       commit(b);
+      if(witness) witness.advance(base.tip,sha(b));
       assert.equal(snapshot().tip,sha(b));
       return data.hash;
     } catch(error) { failed=true; throw error; }
@@ -167,6 +183,7 @@ function openLedger(parent,anchor,create=false) {
       const header=bytes({seq:0,previous:null,data:anchor});
       persist(path.join(dir,'000'),header);
       persist(path.join(dir,'commits'),Buffer.from(sha(header),'hex'));
+      if(witness) witness.advance(null,sha(header));
     }
     snapshot();
   } catch(error) {
@@ -179,11 +196,12 @@ function openLedger(parent,anchor,create=false) {
     for(const k of ['genesis','relay','account']) assert.equal(at[k],anchor[k]);
     return append({kind:'attempt',raw,operation,replaces,height:at.height,block:at.block});
   }
-  function receipt(r) {
-    return append({kind:'receipt',hash:r.transactionHash,height:String(BigInt(r.blockNumber)),
-      block:r.blockHash,status:String(BigInt(r.status))});
+  function receipt(review) {
+    const event=require('./relay-reconcile.cjs').verifiedReceipt(review,snapshot);
+    return append(event);
   }
   readers.add(snapshot);
-  return Object.freeze({record,receipt,snapshot,close});
+  const reserve=(unsigned,operation)=>append({kind:'reservation',unsigned,operation});
+  return Object.freeze({record,receipt,snapshot,close,reserve});
 }
 module.exports={anchorFor,operationDigest,openLedger,isReader};

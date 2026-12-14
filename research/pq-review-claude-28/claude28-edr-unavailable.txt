@@ -1,0 +1,30 @@
+# npm ci --prefix research/pq-01 --include=optional --ignore-scripts --no-audit --no-fund (VM, linux arm64, Node v22.23.5), log excerpt
+0 verbose cli /usr/bin/node /usr/bin/npm
+7 verbose title npm ci
+8 verbose argv "ci" "--prefix" "research/pq-01" "--include" "optional" "--ignore-scripts" "--no-audit" "--no-fund"
+499 http fetch GET 403 https://registry.npmjs.org/yargs/-/yargs-17.7.3.tgz 99ms (cache skip)
+500 http fetch GET 403 https://registry.npmjs.org/which/-/which-2.0.2.tgz 99ms (cache skip)
+501 http fetch GET 403 https://registry.npmjs.org/workerpool/-/workerpool-9.3.4.tgz 101ms (cache skip)
+502 http fetch GET 403 https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz 103ms (cache skip)
+503 http fetch GET 403 https://registry.npmjs.org/yargs-unparser/-/yargs-unparser-2.0.0.tgz 105ms (cache skip)
+403 count: 15  200 count: 0
+edr-linux-arm64-gnu mentions: 2
+199 http cache @nomicfoundation/edr-linux-arm64-gnu@https://registry.npmjs.org/@nomicfoundation/edr-linux-arm64-gnu/-/edr-linux-arm64-gnu-0.26.0.tgz 0ms (cache 
+436 silly tarball no local data for @nomicfoundation/edr-linux-arm64-gnu@https://registry.npmjs.org/@nomicfoundation/edr-linux-arm64-gnu/-/edr-linux-arm64-gnu-0
+files under the partial node_modules tree: 0
+
+== relay-tests.cjs
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+== local-node-tests.cjs
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+== journal-v3-inventory-tests.cjs
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+

@@ -1,0 +1,28 @@
+# Review 28 reproduced counts (Linux aarch64, kernel 6.8.0-149, Node v22.23.5, uid 1001, umask 0022)
+# Code: 9dc84bfb2f350af067a8af37b748786aa9229d58; 177/177 runnable .cjs verified (aggregate 9aa6a97c...2e71)
+# Dependencies: none. Native EDR install refused (npm registry 403, 0 files). Mac node_modules NOT used (per request; a symlink attempt was blocked).
+journal-v3-inventory rc=1 pass=0 fail=0 Cannot find module 'ethers'
+journal-v3-bundle rc=1 pass=0 fail=0 Cannot find module 'ethers'
+journal-v3-stage rc=1 pass=0 fail=0 Cannot find module 'ethers'
+journal-v3-codec rc=1 pass=0 fail=0 Cannot find module 'ethers'
+exact-bytes rc=0 pass=26 fail=0 
+tests rc=1 pass=0 fail=0 Cannot find module 'ethers'
+snapshot-classifier rc=1 pass=0 fail=0 Cannot find module 'ethers'
+evidence rc=1 pass=0 fail=0 Cannot find module 'ethers'
+store-identity rc=1 pass=0 fail=0 Cannot find module 'ethers'
+sealed-crash rc=1 pass=0 fail=0 Cannot find module 'ethers'
+assembler rc=1 pass=0 fail=0 Cannot find module 'ethers'
+sealed-journal rc=1 pass=0 fail=0 Cannot find module 'ethers'
+authority rc=0 pass=13 fail=0 
+inclusion rc=1 pass=0 fail=0 Cannot find module 'ethers'
+plan rc=0 pass=54 fail=0 
+plan-crash rc=0 pass=27 fail=0 
+assembler-flow rc=1 pass=0 fail=0 Cannot find module 'ethers'
+local-node rc=1 pass=0 fail=0 Cannot find module 'ethers'
+relay rc=1 pass=0 fail=0 Cannot find module '../pq-01/node_modules/ethers'
+total PASS lines: 120 from 4 dependency-free suites (exact-bytes 26, authority 13, plan 54, plan-crash 27)
+not run: 15 suites stop at require('ethers') before any check (includes local-node 29 and relay 41, which also need native EDR)
+Mac recorded: 446 fresh (inventory 106, bundle 52, stage 90, codec 36, exact-bytes 26, observation 66, local-node 29, relay 41) + 284 prior = 730
+of the 120 run here: 26 fresh (exact-bytes), 94 prior; 0 synthetic ready flow (assembler-flow not run); 0 EDR; 0 mock RPC
+claude28-relay-probe.cjs: written, syntax-checked, NOT executed (needs ethers); no probe results exist
+TMPDIR private parent: only Node's own compile cache left; shared temp phil-* names 0

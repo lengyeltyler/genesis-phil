@@ -25,7 +25,11 @@ async function run() {
   const e=req('ethers'),hre=req('hardhat');
   assert(hre.network.name==='hardhat' && !hre.network.config.forking?.enabled);
   const send=(method,...args)=>hre.network.provider.send(method,args);
-  const rpc=restricted((m,args)=>send(m,...args));
+  let signals=0;
+  const rpc=restricted((m,args,signal)=>{
+    if(signal instanceof AbortSignal) signals++;
+    return send(m,...args);
+  });
   const checks=[],traces=[];
   function check(name,ok) {assert(ok,name);checks.push(name);console.log('PASS',name);}
   const wallet=e.Wallet.createRandom(),relay=wallet.address.toLowerCase();
@@ -79,9 +83,9 @@ async function run() {
     traces.push({label,target,reason:r.reason,rows:r.rows});
     return r;
   }
-  function decision(label,o,n,reason) {
+  function decision(label,o,n,reason,review) {
     const digest=operationDigest('first');
-    const d=decide({observation:o,now,pendingRelay:o.pendingRelay,lowerRelayUnresolved:BigInt(o.state.relayNonce)<BigInt(n),
+    const d=decide({observation:o,now,pendingRelay:review.pendingRelay,lowerRelayUnresolved:review.lowerRelayUnresolved,
       operation:{epoch:'0',nonce:'0',configuration:initial.state.configuration,method:'transfer',
         relayNonce:String(n),digest,signingSlots:[0,2],validAfter:String(BigInt(base.timestamp)),validUntil:String(BigInt(now)+600n)},
       intents:{coordinatorComplete:true,cancellation:false,epoch:'0',nonce:'0',signers:[0,2].map(slot=>({
@@ -92,10 +96,15 @@ async function run() {
   try {
     book=openLedger(parent,anchor,true);
     check('other process refused while writer active',reopen().status===23);
+    const cancelled=new AbortController();
+    cancelled.abort();
+    await assert.rejects(rpc('eth_chainId',[],cancelled.signal),{name:'AbortError'});
+    check('already aborted request never dispatched to EDR',signals===0);
     const gap=await inspect('relative predecessor gaps',5,'predecessor_unknown');
     assert.deepEqual(gap.rows.map(r=>r.nonce),[3,4,5]);
-    decision('complete synthetic intents reach predecessor wait',initial,5,'relay_predecessor_unresolved');
-    decision('complete synthetic intents reach relay conflict',initial,3,'relay_conflict');
+    check('EDR read adapter receives abort signal',signals>0);
+    decision('complete synthetic intents reach predecessor wait',initial,5,'relay_predecessor_unresolved',gap);
+    decision('complete synthetic intents reach relay conflict',initial,3,'relay_conflict',await reconcile({rpc,snapshot:book.snapshot,observation:initial,scope,target:3}));
     await inspect('inspection cap refuses distant target',35,'window_unavailable');
     const raw=await sign(3,'first'), raw4=await sign(4,'second'), raw5=await sign(5,'third');
     assert.throws(()=>book.record(raw5,'third',null,initial,scope));
@@ -112,9 +121,9 @@ async function run() {
       const response=await rpc(m,args);
       return m==='eth_pendingTransactions'?fn(structuredClone(response)):response;
     };
-    for(const field of ['to','input','maxFeePerGas','v','nonce','from']) {
+    for(const field of ['to','input','maxFeePerGas','v','nonce','from','type','chainId','value','gas','maxPriorityFeePerGas','accessList','r','s']) {
       await inspect('reported hash preserved but '+field+' changed',3,'evidence_unavailable',initial,
-        {rpc:alter(pool=>{pool[0][field]=['to','from'].includes(field)?en.token:field==='nonce'?'0x4':'0xff';return pool;})});
+        {rpc:alter(pool=>{pool[0][field]=['to','from'].includes(field)?en.token:field==='nonce'?'0x4':field==='accessList'?[{}]:'0xff';return pool;})});
     }
     const second=await sign(3,'first',5),third=await sign(3,'first',7);
     const h2=book.record(second,'first',h3,initial,scope);
@@ -128,13 +137,28 @@ async function run() {
     await send('evm_mine');
     const receipt=await rpc('eth_getTransactionReceipt',[winner]);
     assert.equal(receipt.status,'0x0');
-    book.receipt(receipt);
+    assert.throws(()=>book.receipt(receipt));
+    check('caller receipt refused',book.snapshot().events.length===3);
     const operation={hash:winner,digest:operationDigest('first'),relay,relayNonce:'3',
       data:operationDigest('first'),method:'transfer',request:{nonce:'0'}};
     const withTx={trusted,operation,previousInclusion:null};
     const mined=await observe(withTx);
-    decision('outer revert reaches relay conflict',mined,3,'relay_conflict');
-    await inspect('verified mined replacement advances window',4,'target_unrecorded',mined,{scope:withTx});
+    const verified=await inspect('verified mined replacement advances window',4,'target_unrecorded',mined,{scope:withTx});
+    decision('outer revert reaches relay conflict',mined,4,'relay_conflict',verified);
+    assert.throws(()=>book.receipt({...verified}));
+    book.receipt(verified);
+    assert.throws(()=>book.receipt(verified));
+    check('receipt requires original single use review',book.snapshot().events.at(-1).kind==='receipt');
+    for(const which of ['transactions','receipt','receiptsRoot','transactionsRoot']) {
+      const altered=async(m,args,signal)=>{
+        const data=structuredClone(await rpc(m,args,signal));
+        if(which==='receipt' && m==='eth_getTransactionReceipt') data.status='0x1';
+        if(m==='eth_getBlockByNumber' && args[1] && which!=='receipt')
+          data[which]=which==='transactions'?[]:e.ZeroHash;
+        return data;
+      };
+      await inspect('changed canonical '+which,4,'evidence_unavailable',mined,{rpc:altered,scope:withTx});
+    }
     assert(await send('evm_revert',checkpoint));
     await send('evm_setNextBlockTimestamp',Number(BigInt(receipt.blockNumber))+Number(BigInt(base.timestamp))+10);
     const prior={...withTx,previousInclusion:mined.inclusion.receipt};
@@ -143,16 +167,16 @@ async function run() {
     await send('evm_mine');
     const orphan=await observe(prior);
     check('real receipt orphaned by branch change',orphan.inclusion.status==='orphaned_local');
-    await inspect('orphaned lower attempt becomes pending again',4,'orphaned_pending',orphan,{scope:prior});
-    decision('orphan with full synthetic intents stays blocked',orphan,3,'relay_conflict');
+    const stale=await inspect('orphaned lower attempt becomes pending again',4,'orphaned_pending',orphan,{scope:prior});
+    decision('orphan with full synthetic intents stays blocked',orphan,4,'relay_predecessor_unresolved',stale);
     // Driver-only replay of the same disposable revert to simulate reinclusion.
     await send('eth_sendRawTransaction',third);
     await send('evm_mine');
     const again=await observe(prior);
-    book.receipt(await rpc('eth_getTransactionReceipt',[winner]));
+
     check('same hash re-included at different block',again.inclusion.status==='included_reverted_local' &&
       again.inclusion.receipt.hash!==mined.inclusion.receipt.hash);
-    await inspect('new canonical receipt accounted for',4,'target_unrecorded',again,{scope:prior});
+    book.receipt(await inspect('new canonical receipt accounted for',4,'target_unrecorded',again,{scope:prior}));
     const next=await observe();
     book.record(raw4,'second',null,next,scope);
     book.record(raw5,'third',null,next,scope);
@@ -169,7 +193,7 @@ async function run() {
     await inspect('unrecorded mined transaction stops account',7,'foreign_consumption',advanced);
     let aborted=false;
     await inspect('hanging read receives abort signal',7,'call_timeout',advanced,{callMs:30,
-      rpc:(m,p,signal)=>new Promise(resolve=>signal.addEventListener('abort',()=>{aborted=true;resolve(null);} ))});
+      rpc:restricted((m,p,signal)=>new Promise(resolve=>signal.addEventListener('abort',()=>{aborted=true;resolve(null);} )))});
     assert(aborted);
     await inspect('total budget bounds successive reads',7,'overall_timeout',advanced,{budgetMs:100,callMs:500,
       rpc:async(m,p)=>{await new Promise(r=>setTimeout(r,40));return rpc(m,p);}});
@@ -196,6 +220,108 @@ async function run() {
     book.close();
     book=null;
     check('writer exit leaves lock and refuses automatic takeover',reopen('abandon').status===0 && reopen().status===23);
+    // Separate whole-history experiment. Keep the legacy key for negative controls only.
+    const {freshRelay}=require('./relay-lab.cjs');
+    const labRelay=freshRelay();
+    const full={...scope,trusted:{...trusted,relay:labRelay.relay}};
+    await send('hardhat_setBalance',labRelay.relay,e.toQuantity(10n**18n));
+    await send('evm_mine');
+    const zero=await observe(full);
+    labRelay.start(parent,zero,full);
+    const home=path.join(parent,labRelay.relay);
+    const inspectFull=async(o,target,expected,label)=>{
+      const r=await labRelay.inspect(rpc,o,full,target);
+      if(r.reason!==expected) console.log(label,r.reason);
+      check(label,r.reason===expected && r.pendingRelay==='unknown' && !r.executable && r.action==='blocked');
+      traces.push({label,target,reason:r.reason,rows:r.rows});
+      return r;
+    };
+    await inspectFull(zero,0,'target_unrecorded','fresh proof at nonce zero');
+    labRelay.close();
+    const backup=path.join(parent,'old');
+    fs.cpSync(home,backup,{recursive:true});
+    labRelay.reopen();
+    let current=zero;
+    for(let i=0;i<4;i++) {
+      const {raw,hash}=await labRelay.prepare('lab-'+i,current,full);
+      const event=n=>JSON.parse(fs.readFileSync(path.join(home,String(n).padStart(3,'0')))).data;
+      const reservation=event(2*i+1),candidate=event(2*i+2);
+      check('committed reservation and signed attempt '+i,reservation.kind==='reservation' &&
+        e.Transaction.from(raw).unsignedSerialized===reservation.unsigned && candidate.raw===raw && candidate.hash===hash);
+      assert.equal(await send('eth_sendRawTransaction',raw),hash);
+      await send('evm_mine');
+      current=await observe(full);
+    }
+    labRelay.close();
+    labRelay.reopen();
+    const fullReview=await inspectFull(current,4,'target_unrecorded','all four relay consumptions verified across reopen');
+    decision('whole history still blocks',current,4,'relay_conflict',fullReview);
+    for(const slot of ['controlNonce','spendNonce']) {
+      const snap=await send('evm_snapshot');
+      await send('hardhat_setStorageAt',en.account,e.toQuantity(BigInt(en.slots[slot])),e.toBeHex(1,32));
+      await send('evm_mine');
+      await inspectFull(await observe(full),4,'account_nonce_changed',slot+' drift blocks');
+      assert(await send('evm_revert',snap));
+    }
+    labRelay.close();
+    const restore=path.join(parent,'latest');
+    fs.cpSync(home,restore,{recursive:true});
+    for(const change of ['coordinated truncation','whole tree restore','changed starting header']) {
+      if(change==='coordinated truncation') {
+        for(const file of ['007','008']) fs.unlinkSync(path.join(home,file));
+        fs.truncateSync(path.join(home,'commits'),7*32);
+      } else if(change==='whole tree restore') {
+        fs.rmSync(home,{recursive:true});
+        fs.cpSync(backup,home,{recursive:true});
+      } else {
+        const file=path.join(home,'000'), row=JSON.parse(fs.readFileSync(file));
+        row.data.floor='1';
+        fs.writeFileSync(file,JSON.stringify(row)+'\n');
+      }
+      assert.throws(()=>labRelay.reopen(),change==='changed starting header'?undefined:/witness mismatch/);
+      assert.throws(()=>labRelay.reopen(),{code:'EEXIST'});
+      check(change+' refuses and leaves writer lock',fs.existsSync(path.join(home,'writer')));
+      // Isolated test teardown only. No reclamation API.
+      fs.rmSync(home,{recursive:true});
+      fs.cpSync(restore,home,{recursive:true});
+    }
+    labRelay.reopen();
+    fs.writeFileSync(path.join(home,'009'),'torn');
+    await assert.rejects(labRelay.prepare('fifth',current,full));
+    check('damaged history withholds signed attempt',!fs.existsSync(path.join(home,'010')));
+    labRelay.close();
+    fs.unlinkSync(path.join(home,'009'));
+    labRelay.reopen();
+    const originalOpen=fs.openSync;
+    let fault=false;
+    try {
+      fs.openSync=function(file,...args) {
+        if(file===path.join(home,'009')) { fault=true; throw Error('reservation write failed'); }
+        return originalOpen(file,...args);
+      };
+      await assert.rejects(labRelay.prepare('fifth',current,full),/reservation write failed/);
+    } finally { fs.openSync=originalOpen; }
+    assert.throws(()=>labRelay.close());
+    assert.throws(()=>labRelay.reopen(),{code:'EEXIST'});
+    check('failed append leaves lock without signed bytes',fault && !fs.existsSync(path.join(home,'010')));
+    const stopped=freshRelay();
+    const stopScope={...scope,trusted:{...trusted,relay:stopped.relay}};
+    await send('hardhat_setBalance',stopped.relay,e.toQuantity(10n**18n));
+    await send('evm_mine');
+    const stopObs=await observe(stopScope);
+    stopped.start(parent,stopObs,stopScope);
+    const stopDir=path.join(parent,stopped.relay);
+    try {
+      fs.openSync=function(file,...args) {
+        if(file===path.join(stopDir,'002')) throw Error('signed record write failed');
+        return originalOpen(file,...args);
+      };
+      await assert.rejects(stopped.prepare('cut',stopObs,stopScope),/signed record write failed/);
+    } finally { fs.openSync=originalOpen; }
+    assert.throws(()=>stopped.close());
+    check('interruption after reservation releases no signed result',
+      JSON.parse(fs.readFileSync(path.join(stopDir,'001'))).data.kind==='reservation' &&
+      !fs.existsSync(path.join(stopDir,'002')) && fs.existsSync(path.join(stopDir,'writer')));
     const report={passed:checks.length,checks,traces,scope:'Private EDR relay, synthetic complete intents, no wallet authorization or execution capability.'};
     fs.writeFileSync(path.join(__dirname,'results/relay-tests.json'),JSON.stringify(report,null,2)+'\n');
   } finally {

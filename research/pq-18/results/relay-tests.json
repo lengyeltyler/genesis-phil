@@ -1,9 +1,11 @@
 {
-  "passed": 41,
+  "passed": 72,
   "checks": [
     "proof anchored start at relay nonce three",
     "other process refused while writer active",
+    "already aborted request never dispatched to EDR",
     "relative predecessor gaps",
+    "EDR read adapter receives abort signal",
     "complete synthetic intents reach predecessor wait",
     "complete synthetic intents reach relay conflict",
     "inspection cap refuses distant target",
@@ -19,10 +21,24 @@
     "reported hash preserved but v changed",
     "reported hash preserved but nonce changed",
     "reported hash preserved but from changed",
+    "reported hash preserved but type changed",
+    "reported hash preserved but chainId changed",
+    "reported hash preserved but value changed",
+    "reported hash preserved but gas changed",
+    "reported hash preserved but maxPriorityFeePerGas changed",
+    "reported hash preserved but accessList changed",
+    "reported hash preserved but r changed",
+    "reported hash preserved but s changed",
     "recorded replacement not yet seen",
     "linked two replacements without erasing original",
-    "outer revert reaches relay conflict",
+    "caller receipt refused",
     "verified mined replacement advances window",
+    "outer revert reaches relay conflict",
+    "receipt requires original single use review",
+    "changed canonical transactions",
+    "changed canonical receipt",
+    "changed canonical receiptsRoot",
+    "changed canonical transactionsRoot",
     "real receipt orphaned by branch change",
     "orphaned lower attempt becomes pending again",
     "orphan with full synthetic intents stays blocked",
@@ -41,7 +57,22 @@
     "missing record refuses",
     "extra ledger artifact refuses",
     "torn record refuses",
-    "writer exit leaves lock and refuses automatic takeover"
+    "writer exit leaves lock and refuses automatic takeover",
+    "fresh proof at nonce zero",
+    "committed reservation and signed attempt 0",
+    "committed reservation and signed attempt 1",
+    "committed reservation and signed attempt 2",
+    "committed reservation and signed attempt 3",
+    "all four relay consumptions verified across reopen",
+    "whole history still blocks",
+    "controlNonce drift blocks",
+    "spendNonce drift blocks",
+    "coordinated truncation refuses and leaves writer lock",
+    "whole tree restore refuses and leaves writer lock",
+    "changed starting header refuses and leaves writer lock",
+    "damaged history withholds signed attempt",
+    "failed append leaves lock without signed bytes",
+    "interruption after reservation releases no signed result"
   ],
   "traces": [
     {
@@ -142,6 +173,54 @@
       "rows": []
     },
     {
+      "label": "reported hash preserved but type changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but chainId changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but value changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but gas changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but maxPriorityFeePerGas changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but accessList changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but r changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but s changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
       "label": "recorded replacement not yet seen",
       "target": 3,
       "reason": "superseded_candidate",
@@ -153,13 +232,6 @@
       ]
     },
     {
-      "label": "outer revert reaches relay conflict",
-      "syntheticIntents": true,
-      "inclusion": "included_reverted_local",
-      "action": "blocked",
-      "reason": "relay_conflict"
-    },
-    {
       "label": "verified mined replacement advances window",
       "target": 4,
       "reason": "target_unrecorded",
@@ -169,6 +241,37 @@
           "reason": "target_unrecorded"
         }
       ]
+    },
+    {
+      "label": "outer revert reaches relay conflict",
+      "syntheticIntents": true,
+      "inclusion": "included_reverted_local",
+      "action": "blocked",
+      "reason": "relay_conflict"
+    },
+    {
+      "label": "changed canonical transactions",
+      "target": 4,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "changed canonical receipt",
+      "target": 4,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "changed canonical receiptsRoot",
+      "target": 4,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "changed canonical transactionsRoot",
+      "target": 4,
+      "reason": "evidence_unavailable",
+      "rows": []
     },
     {
       "label": "orphaned lower attempt becomes pending again",
@@ -189,8 +292,8 @@
       "label": "orphan with full synthetic intents stays blocked",
       "syntheticIntents": true,
       "inclusion": "orphaned_local",
-      "action": "blocked",
-      "reason": "relay_conflict"
+      "action": "wait",
+      "reason": "relay_predecessor_unresolved"
     },
     {
       "label": "new canonical receipt accounted for",
@@ -316,6 +419,47 @@
       "label": "torn record refuses",
       "target": 7,
       "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "fresh proof at nonce zero",
+      "target": 0,
+      "reason": "target_unrecorded",
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "target_unrecorded"
+        }
+      ]
+    },
+    {
+      "label": "all four relay consumptions verified across reopen",
+      "target": 4,
+      "reason": "target_unrecorded",
+      "rows": [
+        {
+          "nonce": 4,
+          "reason": "target_unrecorded"
+        }
+      ]
+    },
+    {
+      "label": "whole history still blocks",
+      "syntheticIntents": true,
+      "inclusion": "not_observed",
+      "action": "blocked",
+      "reason": "relay_conflict"
+    },
+    {
+      "label": "controlNonce drift blocks",
+      "target": 4,
+      "reason": "account_nonce_changed",
+      "rows": []
+    },
+    {
+      "label": "spendNonce drift blocks",
+      "target": 4,
+      "reason": "account_nonce_changed",
       "rows": []
     }
   ],
