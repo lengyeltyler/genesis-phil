@@ -1,10 +1,10 @@
 {
   "client": "Hardhat 2.30.0",
   "chainId": "31337",
-  "genesis": "0x10f2f2d6429720bdc09efe248d51e9b7ac9e46050b87020489245a0fe9043476",
+  "genesis": "0xdfd98b340ddb435ad81513d3230179ac22c60cbfb8f071d63303ee81b2983b96",
   "head": {
     "number": "0x0",
-    "hash": "0x10f2f2d6429720bdc09efe248d51e9b7ac9e46050b87020489245a0fe9043476"
+    "hash": "0xdfd98b340ddb435ad81513d3230179ac22c60cbfb8f071d63303ee81b2983b96"
   },
   "results": {
     "proof": "object",

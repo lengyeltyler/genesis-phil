@@ -1,0 +1,26 @@
+name: PQ-18 disposable Linux EDR
+on:
+  push:
+    branches: [research/pq18-recovery-progress]
+    paths:
+      - .github/workflows/pq18-edr.yml
+      - research/pq-18/edr-compare.cjs
+      - research/pq-18/relay-*.cjs
+      - research/pq-18/local-*.cjs
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.14.0
+      - run: npm ci --prefix research/pq-01 --include=optional --ignore-scripts --no-audit --no-fund
+      - run: npm ci --prefix research/pq-07 --include=optional --ignore-scripts --no-audit --no-fund
+      - run: node -e "require('node:assert/strict').equal(require('./research/pq-01/node_modules/@nomicfoundation/edr-linux-x64-gnu/package.json').version,'0.26.0')"
+      - run: node research/pq-18/edr-compare.cjs --check

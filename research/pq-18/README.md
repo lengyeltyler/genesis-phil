@@ -214,3 +214,7 @@ Run `node research/pq-18/journal-v3-inventory-tests.cjs` and `node research/pq-1
 ## Review 26 follow-up
 
 Run `node research/pq-18/local-node-tests.cjs` from the repository root using the existing PQ-01 and PQ-07 dependencies. This driver mutates only a disposable in-process Hardhat network and records read-only diagnoses. See [capabilities](LOCAL-NODE-CAPABILITIES.md), [results](LOCAL-NODE-RESULTS.md) and [review response](REVIEW26-RESPONSE.md).
+
+## Disposable relay history
+
+See [RELAY-LEDGER.md](RELAY-LEDGER.md) for the local EDR ledger, blocked read-only diagnoses and three-process comparison. [Review 27 response](REVIEW27-RESPONSE.md) distinguishes fresh, prior and independent checks.

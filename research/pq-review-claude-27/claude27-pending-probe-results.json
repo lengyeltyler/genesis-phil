@@ -1,0 +1,512 @@
+{
+  "scope": "Scripted mock RPC over synthetic MPT fixture (relay nonce 4). Not EDR.",
+  "cases": {
+    "relayNonce4_emptyPool": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "nonce_consumed",
+        "nonce_consumed",
+        "nonce_consumed"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "mined": "4",
+      "pending": [
+        "4",
+        "4"
+      ],
+      "ms": 1,
+      "calls": 13,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ]
+    },
+    "relayNonce4_targets4and5_inPool_pending6": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "nonce_consumed",
+        "nonce_consumed",
+        "nonce_consumed"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "mined": "4",
+      "pending": [
+        "6",
+        "6"
+      ],
+      "ms": 0,
+      "calls": 13,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ],
+      "note": "entries at nonce 4 and 5 are outside slots 0..2 and are not reported at all"
+    },
+    "relayNonce4_gapAt5_queued6": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "nonce_consumed",
+        "nonce_consumed",
+        "nonce_consumed"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "mined": "4",
+      "pending": [
+        "4",
+        "4"
+      ],
+      "ms": 0,
+      "calls": 13,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ],
+      "note": "queued nonce 6 with pending==mined; invisible"
+    },
+    "entryBelowMined": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 4,
+      "calls": 7,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ]
+    },
+    "latestDiffersFromNumbered": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 1,
+      "calls": 5,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount"
+      ]
+    },
+    "pendingBelowMined": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 0,
+      "calls": 6,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount"
+      ]
+    },
+    "pendingChangesBetweenSamples": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_changed",
+        "pool_changed",
+        "pool_changed"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "mined": "4",
+      "pending": [
+        "5",
+        "6"
+      ],
+      "ms": 0,
+      "calls": 13,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ]
+    },
+    "leadingZeroCount": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 1,
+      "calls": 4,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount"
+      ]
+    },
+    "headMovesAfterFirstSample": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 0,
+      "calls": 8,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ]
+    },
+    "pendingEntryWithBlockNumber": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 0,
+      "calls": 7,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ]
+    },
+    "pool257": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 0,
+      "calls": 7,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ]
+    },
+    "otherSenderOnly": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "nonce_consumed",
+        "nonce_consumed",
+        "nonce_consumed"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "mined": "4",
+      "pending": [
+        "4",
+        "4"
+      ],
+      "ms": 1,
+      "calls": 13,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ]
+    },
+    "copiedObservation": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 0,
+      "calls": 0,
+      "methods": []
+    },
+    "observationFromDifferentScope": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 0,
+      "calls": 0,
+      "methods": []
+    },
+    "expectedDuplicateRefs": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 1,
+      "calls": 0,
+      "methods": []
+    },
+    "expectedTwoRefs": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 0,
+      "calls": 0,
+      "methods": []
+    },
+    "hangingPool": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 2002,
+      "calls": 7,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ],
+      "unresolvedProviderPromises": 1
+    },
+    "slow1900msEveryCall": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "nonce_consumed",
+        "nonce_consumed",
+        "nonce_consumed"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "mined": "4",
+      "pending": [
+        "4",
+        "4"
+      ],
+      "ms": 24786,
+      "calls": 13,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount",
+        "eth_pendingTransactions"
+      ],
+      "note": "each call under the 2 s per-call deadline"
+    },
+    "minedCountContradictsProof": {
+      "executable": false,
+      "pendingRelay": "unknown",
+      "reasons": [
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable",
+        "pool_evidence_unavailable"
+      ],
+      "nonces": [
+        0,
+        1,
+        2
+      ],
+      "actions": [
+        "blocked"
+      ],
+      "ms": 2,
+      "calls": 4,
+      "methods": [
+        "eth_chainId",
+        "eth_getBlockByNumber",
+        "eth_getTransactionCount"
+      ],
+      "note": "node count 0 vs proof relay nonce 4"
+    }
+  },
+  "fuzz": {
+    "runs": 400,
+    "executable": 0,
+    "notUnknown": 0,
+    "notBlocked": 0,
+    "unknownReason": 0,
+    "reasons": {
+      "pool_evidence_unavailable": 840,
+      "nonce_consumed": 360
+    }
+  },
+  "source": {
+    "mentionsClear": false,
+    "executableTrue": false,
+    "methods": [
+      "eth_chainId",
+      "eth_getBlockByNumber",
+      "eth_getTransactionCount",
+      "eth_pendingTransactions"
+    ]
+  }
+}

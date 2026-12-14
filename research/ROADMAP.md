@@ -232,3 +232,7 @@ Claude reproduced 630 checks at d7fe9ca. A disposable bridge now verifies fixtur
 ## December 13 UTC review 26 follow-up
 
 Claude reproduced 659 checks on non-root Linux. Fixed restrictive-mask retirement and froze the fixture reader. The [local node packet](pq-18/LOCAL-NODE-RESULTS.md) demonstrates proof and receipt observation, rewinds, competing pending transactions and blocked outcomes. Fresh Mac passes total 405 plus 284 prior, for 689 recorded across eighteen suites. [Review 27](pq-18/CLAUDE-NEXT-REVIEW.md) precedes further A3 work.
+
+## December 14 UTC review 27 follow-up
+
+Claude reproduced 660 checks on Linux and confirmed restrictive cleanup. Native EDR was missing. The [relay packet](pq-18/RELAY-LEDGER.md) exercises proof-relative nonces, linked replacements, restart, orphaned receipts and foreign consumption. Mac passed 446 fresh plus 284 prior for 730 recorded. [Review 28](pq-18/CLAUDE-NEXT-REVIEW.md) covers both EDR suites. A3 needs authenticated source and enrolled intent evidence.

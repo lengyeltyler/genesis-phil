@@ -1,0 +1,11 @@
+Error: Cannot find native binding. npm has a bug related to optional dependencies (https://github.com/npm/cli/issues/4828). Please try `npm i` again after removing both package-lock.json and node_modules directory.
+    at Object.<anonymous> (~/mnt/phil-pq-study/research/pq-01/node_modules/@nomicfoundation/edr/index.js:726:19)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Module.require (node:internal/modules/cjs/loader:1527:12)
+    at require (node:internal/modules/helpers:147:16)
+    at Object.<anonymous> (~/mnt/phil-pq-study/research/pq-01/node_modules/hardhat/internal/hardhat-network/provider/provider.js:43:15)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)

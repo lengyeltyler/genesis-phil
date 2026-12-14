@@ -1,4 +1,4 @@
-# Phil roadmap status — December 13, 2026 UTC
+# Phil roadmap status — December 14, 2026 UTC
 
 Phil is in **software reliability and recovery validation**. The local wallet prototype exists; the newer reorg/evidence layer is deliberately disconnected from transaction execution. This is not yet a production-ready or real-funds migration wallet.
 
@@ -14,17 +14,17 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude review 26 reproduced all 659 parent checks on Linux. The restrictive cleanup fix passed on Mac. Fixture development is frozen. A disposable Hardhat node now exercises real proofs, receipt disappearance, alternate heads and relay replacements. A queued nonce 2 remained visible with both nonce counts at zero. All [diagnoses](pq-18/LOCAL-NODE-RESULTS.md) blocked.
+Claude verified cleanup and 660 checks on Linux at bb52387. Native EDR was unavailable there. The [relay ledger](pq-18/RELAY-LEDGER.md) now tracks disposable signed attempts from nonce 3 through replacement, restart, reorg and foreign consumption. Every outcome blocks.
 
-Fresh Mac passes total 405 across seven suites. Eleven unchanged suites contribute 284 prior checks, for 689 recorded across eighteen suites. See the [review response](pq-18/REVIEW26-RESPONSE.md).
+Mac passed 446 fresh checks across eight suites. Another 284 prior results bring the recorded total to 730 across nineteen suites. See the [review response](pq-18/REVIEW27-RESPONSE.md).
 
 ## Next sequence
 
-1. Obtain [independent local-node review](pq-18/CLAUDE-NEXT-REVIEW.md) and Linux confirmation of restrictive cleanup.
-2. Define the local relay history and account-wide predecessor evidence needed for [A3](TESTNET-MVP.md). Unknowns remain blocked. A2 still needs reviewed enrollment and trust assumptions.
+1. Obtain [independent review](pq-18/CLAUDE-NEXT-REVIEW.md) of both EDR suites and the relay history.
+2. Bind relay evidence to authenticated local source authority and enrolled operations for [A3](TESTNET-MVP.md). A2 still needs reviewed provider assumptions.
 3. Complete authorization, authoritative storage and disconnected reorg rehearsals before separately reviewing the execution bridge. Keep unlock optimization deferred.
 4. Demonstrate a fresh testnet wallet, two approvals, a test ETH transfer and restart recovery only after the bridge and network gates pass. Beta UX, physical custody, rollback and production assurance remain separate.
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW26-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW27-RESPONSE.md for this checkpoint.

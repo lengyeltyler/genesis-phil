@@ -1,0 +1,10 @@
+{
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v22.14.0",
+  "hardhat": "2.30.0",
+  "runs": 3,
+  "local": 29,
+  "relay": 41,
+  "normalizedSha256": "e8fda9c41f4c0da464291c1fe6cbcc74027a4205c13c03f9680fad9ca1da5580"
+}

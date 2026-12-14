@@ -1,0 +1,323 @@
+{
+  "passed": 41,
+  "checks": [
+    "proof anchored start at relay nonce three",
+    "other process refused while writer active",
+    "relative predecessor gaps",
+    "complete synthetic intents reach predecessor wait",
+    "complete synthetic intents reach relay conflict",
+    "inspection cap refuses distant target",
+    "writer rejects missing lower record",
+    "operation binding checked before write",
+    "fresh process reads flushed bytes before submission",
+    "attempt with no broadcast evidence",
+    "fresh process after submission with lost reply",
+    "original observed in pool",
+    "reported hash preserved but to changed",
+    "reported hash preserved but input changed",
+    "reported hash preserved but maxFeePerGas changed",
+    "reported hash preserved but v changed",
+    "reported hash preserved but nonce changed",
+    "reported hash preserved but from changed",
+    "recorded replacement not yet seen",
+    "linked two replacements without erasing original",
+    "outer revert reaches relay conflict",
+    "verified mined replacement advances window",
+    "real receipt orphaned by branch change",
+    "orphaned lower attempt becomes pending again",
+    "orphan with full synthetic intents stays blocked",
+    "same hash re-included at different block",
+    "new canonical receipt accounted for",
+    "higher queued while predecessor uncertain",
+    "another operation beyond target blocks account",
+    "two operations pending",
+    "unrecorded candidate beyond target",
+    "unrecorded mined transaction stops account",
+    "hanging read receives abort signal",
+    "total budget bounds successive reads",
+    "fabricated snapshot callback refused",
+    "missing tail detected against commit record",
+    "partial commit refuses",
+    "missing record refuses",
+    "extra ledger artifact refuses",
+    "torn record refuses",
+    "writer exit leaves lock and refuses automatic takeover"
+  ],
+  "traces": [
+    {
+      "label": "relative predecessor gaps",
+      "target": 5,
+      "reason": "predecessor_unknown",
+      "rows": [
+        {
+          "nonce": 3,
+          "reason": "predecessor_unknown"
+        },
+        {
+          "nonce": 4,
+          "reason": "predecessor_unknown"
+        },
+        {
+          "nonce": 5,
+          "reason": "target_unrecorded"
+        }
+      ]
+    },
+    {
+      "label": "complete synthetic intents reach predecessor wait",
+      "syntheticIntents": true,
+      "inclusion": "not_observed",
+      "action": "wait",
+      "reason": "relay_predecessor_unresolved"
+    },
+    {
+      "label": "complete synthetic intents reach relay conflict",
+      "syntheticIntents": true,
+      "inclusion": "not_observed",
+      "action": "blocked",
+      "reason": "relay_conflict"
+    },
+    {
+      "label": "inspection cap refuses distant target",
+      "target": 35,
+      "reason": "window_unavailable",
+      "rows": []
+    },
+    {
+      "label": "attempt with no broadcast evidence",
+      "target": 3,
+      "reason": "outcome_unknown",
+      "rows": [
+        {
+          "nonce": 3,
+          "reason": "outcome_unknown"
+        }
+      ]
+    },
+    {
+      "label": "original observed in pool",
+      "target": 3,
+      "reason": "local_pending",
+      "rows": [
+        {
+          "nonce": 3,
+          "reason": "local_pending"
+        }
+      ]
+    },
+    {
+      "label": "reported hash preserved but to changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but input changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but maxFeePerGas changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but v changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but nonce changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "reported hash preserved but from changed",
+      "target": 3,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "recorded replacement not yet seen",
+      "target": 3,
+      "reason": "superseded_candidate",
+      "rows": [
+        {
+          "nonce": 3,
+          "reason": "superseded_candidate"
+        }
+      ]
+    },
+    {
+      "label": "outer revert reaches relay conflict",
+      "syntheticIntents": true,
+      "inclusion": "included_reverted_local",
+      "action": "blocked",
+      "reason": "relay_conflict"
+    },
+    {
+      "label": "verified mined replacement advances window",
+      "target": 4,
+      "reason": "target_unrecorded",
+      "rows": [
+        {
+          "nonce": 4,
+          "reason": "target_unrecorded"
+        }
+      ]
+    },
+    {
+      "label": "orphaned lower attempt becomes pending again",
+      "target": 4,
+      "reason": "orphaned_pending",
+      "rows": [
+        {
+          "nonce": 3,
+          "reason": "orphaned_pending"
+        },
+        {
+          "nonce": 4,
+          "reason": "target_unrecorded"
+        }
+      ]
+    },
+    {
+      "label": "orphan with full synthetic intents stays blocked",
+      "syntheticIntents": true,
+      "inclusion": "orphaned_local",
+      "action": "blocked",
+      "reason": "relay_conflict"
+    },
+    {
+      "label": "new canonical receipt accounted for",
+      "target": 4,
+      "reason": "target_unrecorded",
+      "rows": [
+        {
+          "nonce": 4,
+          "reason": "target_unrecorded"
+        }
+      ]
+    },
+    {
+      "label": "higher queued while predecessor uncertain",
+      "target": 5,
+      "reason": "outcome_unknown",
+      "rows": [
+        {
+          "nonce": 4,
+          "reason": "outcome_unknown"
+        },
+        {
+          "nonce": 5,
+          "reason": "local_pending"
+        }
+      ]
+    },
+    {
+      "label": "another operation beyond target blocks account",
+      "target": 4,
+      "reason": "other_attempt_busy",
+      "rows": [
+        {
+          "nonce": 4,
+          "reason": "outcome_unknown"
+        }
+      ]
+    },
+    {
+      "label": "two operations pending",
+      "target": 5,
+      "reason": "predecessor_busy",
+      "rows": [
+        {
+          "nonce": 4,
+          "reason": "local_pending"
+        },
+        {
+          "nonce": 5,
+          "reason": "local_pending"
+        }
+      ]
+    },
+    {
+      "label": "unrecorded candidate beyond target",
+      "target": 5,
+      "reason": "foreign_candidate",
+      "rows": [
+        {
+          "nonce": 4,
+          "reason": "local_pending"
+        },
+        {
+          "nonce": 5,
+          "reason": "local_pending"
+        }
+      ]
+    },
+    {
+      "label": "unrecorded mined transaction stops account",
+      "target": 7,
+      "reason": "foreign_consumption",
+      "rows": [
+        {
+          "nonce": 7,
+          "reason": "target_unrecorded"
+        }
+      ]
+    },
+    {
+      "label": "hanging read receives abort signal",
+      "target": 7,
+      "reason": "call_timeout",
+      "rows": []
+    },
+    {
+      "label": "total budget bounds successive reads",
+      "target": 7,
+      "reason": "overall_timeout",
+      "rows": []
+    },
+    {
+      "label": "fabricated snapshot callback refused",
+      "target": 7,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "missing tail detected against commit record",
+      "target": 7,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "partial commit refuses",
+      "target": 7,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "missing record refuses",
+      "target": 7,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "extra ledger artifact refuses",
+      "target": 7,
+      "reason": "evidence_unavailable",
+      "rows": []
+    },
+    {
+      "label": "torn record refuses",
+      "target": 7,
+      "reason": "evidence_unavailable",
+      "rows": []
+    }
+  ],
+  "scope": "Private EDR relay, synthetic complete intents, no wallet authorization or execution capability."
+}

@@ -1,0 +1,29 @@
+# Review 27 reproduced counts (Linux aarch64, kernel 6.8.0-149, Node v22.23.5, uid 1001, umask 0022, ext4 temp)
+# Code: bb52387753e88578cddb6d2c658df178ade3560c; 173/173 runnable .cjs verified (aggregate 68cc7cf6...c091)
+# TMPDIR: private 0700 parent; 0 entries afterwards; shared temp phil-/claude2 names 0 -> 0
+journal-v3-inventory rc=0 pass=106 fail=0
+journal-v3-bundle rc=0 pass=52 fail=0
+journal-v3-stage rc=0 pass=90 fail=0
+journal-v3-codec rc=0 pass=36 fail=0
+exact-bytes rc=0 pass=26 fail=0
+tests rc=0 pass=66 fail=0
+snapshot-classifier rc=0 pass=26 fail=0
+evidence rc=0 pass=33 fail=0
+store-identity rc=0 pass=13 fail=0
+sealed-crash rc=0 pass=4 fail=0
+assembler rc=0 pass=32 fail=0
+sealed-journal rc=0 pass=36 fail=0
+authority rc=0 pass=13 fail=0
+inclusion rc=0 pass=32 fail=0
+plan rc=0 pass=54 fail=0
+plan-crash rc=0 pass=27 fail=0
+assembler-flow rc=0 pass=14 fail=0
+local-node rc=1 pass=0 fail=0
+total PASS lines: 660 across 17 runnable suites; local-node 0 (did not load: no native EDR binding for linux-arm64)
+fresh-equivalent subset: inventory 106 + bundle 52 + stage 90 + codec 36 + exact-bytes 26 + model 66 = 376 (Mac 405 includes local-node 29)
+prior 284 = snapshot 26, evidence 33, store-identity 13, sealed-crash 4, assembler 32, sealed-journal 36, authority 13, inclusion 32, plan 54, plan-crash 27, assembler-flow 14
+Mac total 689 = 660 + 29 local-node (not reproduced here)
+skips: inventory skipped=[]; none reported elsewhere
+fabricated ready flow: assembler-flow 14 (synthetic clear pool)
+simulated metadata: inventory timingTrials 'simulated equal'; platform: rewrites 200, unchangedTimes 187, minPositiveCtimeDeltaNs 1000000
+probes: mask-check 1 run (0277/0377/0022 + strace); pending-probe 1 run (19 scripted cases + 400 fuzz) on synthetic MPT fixture, not EDR
