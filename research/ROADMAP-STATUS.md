@@ -14,17 +14,17 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude ran 120 checks on 58f9507 and confirmed the previous digest offline. The [contract experiment](pq-18/REVIEW29-RESPONSE.md) proves the enrollment slots of a locally deployed Phil research account. Two signed test calls change the control and spend nonces independently. A separate witness process detects stale history after writer death while the witness survives.
+Claude ran 120 independent checks at 32fdb93. The [startup experiment](pq-18/REVIEW30-RESPONSE.md) binds enrollment to signed checkpoints and detects older witness history across child-process deaths. A surviving supervisor still retains the trusted receipt. Missing coverage now blocks before predecessor waits.
 
-Linux CI passed all 791 checks across 20 suites at d06ea35. The Mac run covered 507 fresh checks plus 284 prior results. Every recommendation remains blocked or waiting.
+Linux CI passed all 806 across 20 suites at 3fe5171. Mac passed 522 fresh checks plus 284 prior results. No execution authority was added.
 
 ## Next sequence
 
-1. Obtain [review 30](pq-18/CLAUDE-NEXT-REVIEW.md) of contract enrollment, process boundaries and Linux evidence.
-2. Address trusted bootstrap and witness loss for [A3](TESTNET-MVP.md). Keep uncertainty blocked.
+1. Obtain [review 31](pq-18/CLAUDE-NEXT-REVIEW.md) of the signed startup, witness-loss outcomes and coverage failure.
+2. Resolve [A3](TESTNET-MVP.md) trust across supervisor loss and unsupported account history. Preserve ambiguous attempts.
 3. Complete authorization, authoritative storage and disconnected reorg rehearsals before separately reviewing the execution bridge. Keep unlock optimization deferred.
 4. Demonstrate a fresh testnet wallet, two approvals, a test ETH transfer and restart recovery only after the bridge and network gates pass. Beta UX, physical custody, rollback and production assurance remain separate.
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW29-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW30-RESPONSE.md for this checkpoint.

@@ -18,6 +18,10 @@ The second experiment starts a separate relay at proved nonce zero. relay-lab.cj
 
 The closure remembers the original header and latest digest across writer close and reopen. Every snapshot in this experiment checks against that memory. Advancing requires the prior digest. Replacing a whole directory or truncating both records and commits disagrees with the remembered tip. This model ends at process exit. It supplies neither a durable external witness nor a trusted handoff to another process. Independent restart and rollback protection remain open. Do not infer key loss recovery from the separate low-level child reopen checks.
 
+### Contract experiment with a surviving supervisor
+
+[Review 30 response](REVIEW30-RESPONSE.md) documents the signed startup record and witness restart. The contract experiment uses a separate authority and witness role. Its supervisor retains the authority pin and latest acknowledged receipt beyond writer and witness exits. Empty reconciliation results carry an explicit coverage failure that blocks before predecessor logic. Nonzero starting control or spend nonces remain unsupported.
+
 ### Interrupted holds
 
 Validation failure after exclusive creation or append failure can leave a writer file. Its presence blocks opening. It cannot distinguish a live holder, abandoned writer or failed validation. An interrupted reservation also blocks normal progress. Do not reclaim based on age, PID or absence of a reply. A future recovery design must establish exclusive ownership and prior holder termination, compare a separately trusted header and tip against exact history, preserve ambiguous signed attempts and require explicit confirmation for any change. There is no recovery command. Only the driver removes its isolated temporary fixtures.
@@ -55,4 +59,4 @@ In a fresh disposable clone from repository root, use Node 22.14.0 and the platf
     npm ci --prefix research/pq-07 --include=optional --ignore-scripts --no-audit --no-fund
     node research/pq-18/edr-compare.cjs --check
 
-Each of three iterations launches fresh processes for 29 local-node, 74 relay and 28 contract and restart checks. The new driver uses real research bytecode and separate writer processes. Earlier injected-state controls remain in the other suites. The comparison includes check names, original traces and pool matrix excluding variable heads, all sanitized relay traces and the ordered enrollment/restart checks. See results/edr-comparison.json. The original diagnostic remains a fixed three-slot experiment.
+Each of three iterations launches fresh processes for 29 local-node, 76 relay and 41 contract and restart checks. The new driver uses real research bytecode and separate writer processes. Earlier injected-state controls remain in the other suites. The comparison includes check names, original traces and pool matrix excluding variable heads, all sanitized relay traces and the ordered enrollment/restart checks. See results/edr-comparison.json. The original diagnostic remains a fixed three-slot experiment.

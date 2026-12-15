@@ -244,3 +244,7 @@ Claude reproduced 660 checks on Linux and confirmed restrictive cleanup. Native 
 ## Review 29 follow-up
 
 [Local enrollment and writer restart](pq-18/REVIEW29-RESPONSE.md) exercise the Phil research contract, the two independent nonce changes and loss of a writer with a surviving signed witness. Mac passed 507 fresh plus 284 prior for 791 recorded. Linux CI passed all 791. [Review 30](pq-18/CLAUDE-NEXT-REVIEW.md) covers this packet. A3 stays open for independent trust, witness loss and account-wide history.
+
+## Review 30 follow-up
+
+[Signed startup and witness loss](pq-18/REVIEW30-RESPONSE.md) distinguish ledger-ahead from rollback and block unavailable coverage. Mac passed 522 fresh plus 284 prior for 806 recorded. Linux CI passed all 806. [Review 31](pq-18/CLAUDE-NEXT-REVIEW.md) should examine the surviving supervisor assumption, independent execution and unresolved account history.

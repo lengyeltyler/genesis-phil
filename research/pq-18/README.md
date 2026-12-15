@@ -222,3 +222,5 @@ See [RELAY-LEDGER.md](RELAY-LEDGER.md) for the local EDR ledger, blocked read-on
 The [review 28 response](REVIEW28-RESPONSE.md) covers root verification, proof-checked account nonces, a fresh disposable relay and the limits of an in-memory witness. See [Linux results](results/linux-edr-comparison.json) for the associated CI run.
 
 See [review 29](REVIEW29-RESPONSE.md) for the isolated contract driver, signed witness and ambiguous commit tests. The collector now exposes a digest of proved enrollment for verified observations. No runtime execution path consumes these experiments.
+
+[Review 30 response](REVIEW30-RESPONSE.md) covers the signed startup record, witness SIGKILL tests, surviving supervisor trust and coverage failure in the disconnected decision model.
