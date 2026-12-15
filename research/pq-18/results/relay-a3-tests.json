@@ -1,5 +1,5 @@
 {
-  "passed": 28,
+  "passed": 41,
   "checks": [
     "fresh private chain",
     "constructor enrolled three SLH keys",
@@ -15,6 +15,7 @@
     "modified proof value refused for readyAt",
     "modified proof value refused for entered",
     "modified proof value refused for spendNonce",
+    "authority pins three deployments before first write",
     "target_unrecorded",
     "invalidateNonce root-checked and isolated",
     "account_nonce_changed",
@@ -22,12 +23,24 @@
     "revokeSpend root-checked and isolated",
     "account_nonce_changed",
     "revokeSpend rollback restores baseline proof",
+    "startup refuses altered key",
+    "startup refuses altered layoutHash",
+    "startup refuses altered enrollment",
+    "startup refuses altered deployment",
+    "startup refuses altered authority",
+    "killed witness recovers signed count zero",
     "fresh writer reads signed tip after SIGKILL",
     "commit before witness advance blocks on restart",
     "witnessed reservation remains blocked after writer death",
     "stale counter and stale predecessor refused",
+    "witness reboot preserves signed count one",
+    "writer rejects old authentic receipt before opening",
+    "missing newest checkpoint blocks",
+    "replaced newest checkpoint blocks",
     "coordinated truncation rejected across processes",
     "whole tree restore rejected across processes",
-    "older signed witness rejected by live counter"
+    "missing witness directory blocks",
+    "joint restore blocked by supervisor receipt",
+    "key loss latches even if file reappears"
   ]
 }

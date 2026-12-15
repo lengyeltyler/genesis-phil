@@ -80,11 +80,24 @@ async function main(){
     check('modified proof value refused for '+k,true);
   }
   const parent=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'phil-relay-'));
+  const store=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'phil-witness-'));
   let book,tip=null;
   try {
+    async function creation(contract,codeHash){
+      const tx=contract.deploymentTransaction().hash;
+      const receipt=await read('eth_getTransactionReceipt',tx);
+      assert(receipt.transactionHash===tx && receipt.contractAddress===contract.target.toLowerCase());
+      const b=await read('eth_getBlockByNumber',receipt.blockNumber,false);
+      header(b);
+      assert(b.hash===receipt.blockHash && b.transactions[Number(BigInt(receipt.transactionIndex))]===tx);
+      return {address:receipt.contractAddress,codeHash,tx,receipt};
+    }
+    const session=require('./relay-bootstrap.cjs').enroll(store,anchor,{slots,
+      account:await creation(account,en.accountCodehash),verifier:await creation(verifier,vh),token:await creation(token,th)});
+    check('authority pins three deployments before first write',session.read().state.count===0 && !fs.readdirSync(parent).length);
     book=openLedger(parent,anchor,true,{
-      check(h,t){assert.deepEqual(h,anchor);assert(tip && t===tip);},
-      advance(old,next){assert.equal(old,tip);tip=next;}
+      check(h,t){assert.deepEqual(h,anchor);assert(tip && t===tip && t===session.read().state.tip);},
+      advance(old,next){assert.equal(old,tip);assert.equal(next,session.read().state.tip);tip=next;}
     });
     const diagnose=async(o,expected)=>{
       const r=await reconcile({rpc,observation:o,scope,snapshot:book.snapshot,target:0});
@@ -112,10 +125,10 @@ async function main(){
     }
     book.close();
     book=null;
-    await require('./relay-restart.cjs').experiment(parent,anchor,tip,check);
+    await require('./relay-restart.cjs').experiment(parent,anchor,tip,check,session,store);
   } finally {
     for(const p of pairs)p.secretKey.fill(0);
-    try {book?.close();} finally {fs.rmSync(parent,{recursive:true,force:true});}
+    try {book?.close();} finally {fs.rmSync(store,{recursive:true,force:true});fs.rmSync(parent,{recursive:true,force:true});}
   }
   fs.writeFileSync(path.join(__dirname,'results/relay-a3-tests.json'),JSON.stringify({passed:checks.length,checks},null,2)+'\n');
 }

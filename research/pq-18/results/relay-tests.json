@@ -1,5 +1,5 @@
 {
-  "passed": 74,
+  "passed": 76,
   "checks": [
     "proof anchored start at relay nonce three",
     "no witness refuses before creation",
@@ -10,6 +10,7 @@
     "complete synthetic intents reach predecessor wait",
     "complete synthetic intents reach relay conflict",
     "inspection cap refuses distant target",
+    "coverage failure blocks before predecessor wait",
     "writer rejects missing lower record",
     "operation binding checked before write",
     "reservation begins at proved nonzero floor",
@@ -54,6 +55,7 @@
     "hanging read receives abort signal",
     "total budget bounds successive reads",
     "fabricated snapshot callback refused",
+    "read failure blocks before relay conflict",
     "missing tail detected against commit record",
     "partial commit refuses",
     "missing record refuses",
@@ -115,6 +117,13 @@
       "target": 35,
       "reason": "window_unavailable",
       "rows": []
+    },
+    {
+      "label": "coverage failure blocks before predecessor wait",
+      "syntheticIntents": true,
+      "inclusion": "not_observed",
+      "action": "blocked",
+      "reason": "relay_coverage_unavailable"
     },
     {
       "label": "attempt with no broadcast evidence",
@@ -392,6 +401,13 @@
       "target": 7,
       "reason": "evidence_unavailable",
       "rows": []
+    },
+    {
+      "label": "read failure blocks before relay conflict",
+      "syntheticIntents": true,
+      "inclusion": "not_observed",
+      "action": "blocked",
+      "reason": "relay_coverage_unavailable"
     },
     {
       "label": "missing tail detected against commit record",

@@ -94,11 +94,12 @@ async function run() {
   }
   function decision(label,o,n,reason,review) {
     const digest=operationDigest('first');
-    const d=decide({observation:o,now,pendingRelay:review.pendingRelay,lowerRelayUnresolved:review.lowerRelayUnresolved,
+    const d=decide({observation:o,now,relayCoverageUnavailable:review.relayCoverageUnavailable,pendingRelay:review.pendingRelay,lowerRelayUnresolved:review.lowerRelayUnresolved,
       operation:{epoch:'0',nonce:'0',configuration:initial.state.configuration,method:'transfer',
         relayNonce:String(n),digest,signingSlots:[0,2],validAfter:String(BigInt(base.timestamp)),validUntil:String(BigInt(now)+600n)},
       intents:{coordinatorComplete:true,cancellation:false,epoch:'0',nonce:'0',signers:[0,2].map(slot=>({
         slot,floor:{epoch:'0',nonce:'0'},revision:'1',available:true,retained:true,revocation:false,transferDigest:digest}))}});
+    if(review.relayCoverageUnavailable)assert(d.action==='blocked' && !d.releaseEligible);
     check(label,d.reason===reason && ['blocked','wait'].includes(d.action) && !d.executable);
     traces.push({label,syntheticIntents:true,inclusion:o.inclusion.status,action:d.action,reason:d.reason});
   }
@@ -116,7 +117,9 @@ async function run() {
     check('EDR read adapter receives abort signal',signals>0);
     decision('complete synthetic intents reach predecessor wait',initial,5,'relay_predecessor_unresolved',gap);
     decision('complete synthetic intents reach relay conflict',initial,3,'relay_conflict',await reconcile({rpc,snapshot:book.snapshot,observation:initial,scope,target:3}));
-    assert((await inspect('inspection cap refuses distant target',35,'window_unavailable')).lowerRelayUnresolved);
+    const missing=await inspect('inspection cap refuses distant target',35,'window_unavailable');
+    assert(missing.lowerRelayUnresolved && missing.relayCoverageUnavailable);
+    decision('coverage failure blocks before predecessor wait',initial,35,'relay_coverage_unavailable',missing);
     const raw=await sign(3,'first'), raw4=await sign(4,'second'), raw5=await sign(5,'third');
     assert.throws(()=>book.record(raw5,'third',null,initial,scope));
     check('writer rejects missing lower record',book.snapshot().events.length===0);
@@ -213,7 +216,8 @@ async function run() {
     assert(aborted);
     await inspect('total budget bounds successive reads',7,'overall_timeout',advanced,{budgetMs:100,callMs:500,
       rpc:async(m,p)=>{await new Promise(r=>setTimeout(r,40));return rpc(m,p);}});
-    await inspect('fabricated snapshot callback refused',7,'evidence_unavailable',advanced,{snapshot:()=>book.snapshot()});
+    const error=await inspect('fabricated snapshot callback refused',7,'evidence_unavailable',advanced,{snapshot:()=>book.snapshot()});
+    decision('read failure blocks before relay conflict',advanced,7,'relay_coverage_unavailable',error);
     const lastFile=path.join(dir,String(book.snapshot().events.length).padStart(3,'0'));
     const tail=fs.readFileSync(lastFile);
     fs.unlinkSync(lastFile);

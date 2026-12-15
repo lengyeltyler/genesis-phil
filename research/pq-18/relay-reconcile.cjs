@@ -39,7 +39,7 @@ async function reconcile({rpc,snapshot,observation,scope,target,budgetMs=5000,ca
   const deadline=performance.now()+budgetMs;
   const stop=reason=>{throw Object.assign(Error(reason),{reason});};
   function checkTime(){if(performance.now()>=deadline) stop('overall_timeout');}
-  const result=(reason,rows=[])=>freeze({reason,rows,lowerRelayUnresolved:rows.length===0 || rows.some(r=>r.nonce<target),action:'blocked',pendingRelay:'unknown',executable:false});
+  const result=(reason,rows=[])=>freeze({reason,rows,relayCoverageUnavailable:rows.length===0,lowerRelayUnresolved:rows.length===0 || rows.some(r=>r.nonce<target),action:'blocked',pendingRelay:'unknown',executable:false});
   async function read(method,...params) {
     assert(methods.has(method));
     checkTime();
@@ -83,6 +83,7 @@ async function reconcile({rpc,snapshot,observation,scope,target,budgetMs=5000,ca
     const en=scope.trusted.enrollment;
     const baseline=await accountAt(base,en,read);
     assert.equal(baseline.digest,a.enrollment);
+    if(height===start)assert.equal(current.enrollment,a.enrollment);
     const drift=p=>p.state.controlNonce!=='0' || p.state.spendNonce!=='0';
     if(drift(baseline)) return result('account_start_unknown');
     // Check the named head first. EDR debug writes can invalidate old proofs.

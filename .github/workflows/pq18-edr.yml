@@ -46,9 +46,11 @@ jobs:
             echo "Running $name"
             result="research/pq-18/results/$name.json"
             expected=$(node -p "require('./$result').passed")
+            cp "$result" "$RUNNER_TEMP/expected.json"
             rm "$result"
             node "$suite" > "$RUNNER_TEMP/phil-test.log" 2>&1
             actual=$(node -p "require('./$result').passed")
             test "$expected" = "$actual"
+            node -e "const a=require('node:assert/strict'),x=require('./'+process.argv[1]),y=require(process.argv[2]);a.deepEqual(x.checks,y.checks);a.equal(x.checks.length,x.passed);a.deepEqual(x.skipped??[],[])" "$result" "$RUNNER_TEMP/expected.json"
             echo "PQ18_PASS $name $actual"
           done

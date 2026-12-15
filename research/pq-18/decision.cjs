@@ -7,6 +7,9 @@ function decide(input){
   const out=(action,reason,extra={})=>freeze({schema:'Phil.PQ18.Decision.v1',executable:false,action,reason,releaseEligible:false,...extra});
   try{
     const {observation:o,operation:p,intents:i,now,pendingRelay,lowerRelayUnresolved}=input;
+    // Only a negative input. Missing coverage cannot authorize or release anything.
+    if(input.relayCoverageUnavailable!==undefined && input.relayCoverageUnavailable!==false)
+      return out('blocked','relay_coverage_unavailable');
     if(!o||o.status!=='ok')return out('blocked','observation_unavailable');
     uint(now,64);uint(o.head.timestamp,64);uint(o.head.number);word(o.head.hash);
     const s=o.state;for(const k of ['epoch','nonce','relayNonce'])uint(s[k]);word(s.configuration);

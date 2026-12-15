@@ -136,7 +136,7 @@ function openLedger(parent,anchor,create=false,witness=null) {
       if(i) events.push(data);
     }
     verify();
-    witness.check(anchor,tip);
+    witness.check(anchor,tip,events.length,events.length?commits.subarray(-64,-32).toString('hex'):null);
     return freeze({anchor,events,attempts,tip});
   }
   function commit(b) {

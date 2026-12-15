@@ -1,0 +1,23 @@
+Review 30 reproduced counts (Claude)
+clone HEAD 32fdb93aba0991cb576f9ba3ddd9634a5c82db45 (research/pq18-recovery-progress); code/workflow equal to d06ea35
+platform: cloud workspace linux x86_64, uid 0, Node v22.23.5; disposable copy, isolated TMPDIR
+package installs: unavailable (cloud shell network off; Mac VM aarch64 npm registry 403). Recorded once. Mac dependencies not copied or linked.
+
+ran (actual, 0 failed, 0 skipped):
+  exact-bytes   26
+  authority     13
+  plan          54
+  plan-crash    27
+  total        120
+
+not run (Cannot find module 'ethers'), 16 suites, committed counts only:
+  journal-v3-inventory 106, journal-v3-bundle 52, journal-v3-stage 90, journal-v3-codec 36,
+  tests/isolated 66, snapshot-classifier 26, evidence 33, store-identity 13, sealed-crash 4,
+  assembler 32, sealed-journal 36, inclusion 32, assembler-flow 14,
+  local-node 29, relay 74, relay-a3 28
+
+EDR process groups (RELAY-LEDGER.md): 0 run independently.
+CI (run 49461095332, job 152258063768, d06ea35): 3 identical groups 29/74/28,
+  normalizedSha256 cc815bd91230d113170b01ed245360bdf5e8f88b860553de6084abcd0e163d33
+  recomputed offline; equals Mac edr-comparison.json. Artifact 16841219116 digest not independently verified.
+Committed total 791 = 29 + 74 + 28 + 660. Repetitions not counted as cases.
