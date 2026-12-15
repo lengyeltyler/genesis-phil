@@ -4,10 +4,18 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const assert=require('node:assert/strict');
 const {spawnSync}=require('node:child_process');
 const {anchorFor,operationDigest,openLedger}=require('./relay-ledger.cjs');
+// Retained by the controlling test process for the original nonce-three experiment.
+function pin(header,tip=null) {
+  return {
+    check(h,t){assert.deepEqual(h,header);assert(tip && t===tip);},
+    advance(previous,next){assert.equal(previous,tip);tip=next;},
+    get tip(){return tip;}
+  };
+}
 if(process.argv[2]==='--reopen') {
-  const {parent,anchor}=JSON.parse(fs.readFileSync(0,'utf8'));
+  const {parent,anchor,tip}=JSON.parse(fs.readFileSync(0,'utf8'));
   try {
-    const book=openLedger(parent,anchor);
+    const book=openLedger(parent,anchor,false,pin(anchor,tip));
     process.stdout.write(book.snapshot().tip);
     if(process.argv[3]!=='abandon') book.close();
   } catch(error) { process.exitCode=error.code==='EEXIST'?23:1; }
@@ -63,15 +71,16 @@ async function run() {
   check('proof anchored start at relay nonce three',anchor.floor==='3');
   const parent=fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()),'phil-relay-'));
   const dir=path.join(parent,relay);
+  const witness=pin(anchor);
   let book;
   const reopen=(mode='clean')=>spawnSync(process.execPath,[__filename,'--reopen',mode],{
-    input:JSON.stringify({parent,anchor}),encoding:'utf8',timeout:10000});
+    input:JSON.stringify({parent,anchor,tip:witness.tip}),encoding:'utf8',timeout:10000});
   function restart(label) {
     const tip=book.snapshot().tip;
     book.close();
     const child=reopen();
     check(label,child.status===0 && child.stdout===tip);
-    book=openLedger(parent,anchor);
+    book=openLedger(parent,anchor,false,witness);
   }
   const sign=(nonce,operation,price=3)=>wallet.signTransaction({type:2,chainId:31337,nonce,
     gasLimit:60000n,maxFeePerGas:BigInt(price)*1000000000n,maxPriorityFeePerGas:BigInt(price-2)*1000000000n,
@@ -94,7 +103,9 @@ async function run() {
     traces.push({label,syntheticIntents:true,inclusion:o.inclusion.status,action:d.action,reason:d.reason});
   }
   try {
-    book=openLedger(parent,anchor,true);
+    assert.throws(()=>openLedger(parent,anchor,true),/missing witness/);
+    check('no witness refuses before creation',!fs.existsSync(dir));
+    book=openLedger(parent,anchor,true,witness);
     check('other process refused while writer active',reopen().status===23);
     const cancelled=new AbortController();
     cancelled.abort();
@@ -105,12 +116,17 @@ async function run() {
     check('EDR read adapter receives abort signal',signals>0);
     decision('complete synthetic intents reach predecessor wait',initial,5,'relay_predecessor_unresolved',gap);
     decision('complete synthetic intents reach relay conflict',initial,3,'relay_conflict',await reconcile({rpc,snapshot:book.snapshot,observation:initial,scope,target:3}));
-    await inspect('inspection cap refuses distant target',35,'window_unavailable');
+    assert((await inspect('inspection cap refuses distant target',35,'window_unavailable')).lowerRelayUnresolved);
     const raw=await sign(3,'first'), raw4=await sign(4,'second'), raw5=await sign(5,'third');
     assert.throws(()=>book.record(raw5,'third',null,initial,scope));
     check('writer rejects missing lower record',book.snapshot().events.length===0);
     assert.throws(()=>book.record(raw,'other',null,initial,scope));
     check('operation binding checked before write',book.snapshot().events.length===0);
+    const unsigned=nonce=>e.Transaction.from({type:2,chainId:31337,nonce,gasLimit:60000n,
+      maxFeePerGas:3000000000n,maxPriorityFeePerGas:1000000000n,to:en.account,data:operationDigest('first')}).unsignedSerialized;
+    assert.throws(()=>book.reserve(unsigned(0),'first'));
+    book.reserve(unsigned(3),'first');
+    check('reservation begins at proved nonzero floor',book.snapshot().events[0].kind==='reservation');
     const h3=book.record(raw,'first',null,initial,scope);
     restart('fresh process reads flushed bytes before submission');
     await inspect('attempt with no broadcast evidence',3,'outcome_unknown');
@@ -138,7 +154,7 @@ async function run() {
     const receipt=await rpc('eth_getTransactionReceipt',[winner]);
     assert.equal(receipt.status,'0x0');
     assert.throws(()=>book.receipt(receipt));
-    check('caller receipt refused',book.snapshot().events.length===3);
+    check('caller receipt refused',book.snapshot().attempts.length===3);
     const operation={hash:winner,digest:operationDigest('first'),relay,relayNonce:'3',
       data:operationDigest('first'),method:'transfer',request:{nonce:'0'}};
     const withTx={trusted,operation,previousInclusion:null};

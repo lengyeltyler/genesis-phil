@@ -26,7 +26,7 @@ function anchorFor(observation,scope) {
     genesis:word(trusted.genesisHash),relay:address(trusted.relay),
     account:address(trusted.enrollment.account),floor:observation.state.relayNonce,
     height:observation.head.number,block:observation.head.hash,root:observation.head.stateRoot,
-    enrollment:sha(bytes(trusted.enrollment))});
+    enrollment:require('./observe.cjs').provedEnrollment(observation)});
   anchors.add(anchor);
   return anchor;
 }
@@ -51,7 +51,7 @@ function event(input,attempts,anchor) {
     assert(!tx.isSigned() && tx.unsignedSerialized===input.unsigned && tx.chainId===31337n && tx.type===2);
     assert(tx.data===operationDigest(input.operation) && address(tx.to)===anchor.account && tx.value===0n);
     assert(tx.gasLimit===60000n && tx.accessList.length===0 && tx.maxFeePerGas>=tx.maxPriorityFeePerGas);
-    assert.equal(tx.nonce,new Set(attempts.map(x=>x.nonce)).size);
+    assert.equal(BigInt(tx.nonce),BigInt(anchor.floor)+BigInt(new Set(attempts.map(x=>x.nonce)).size));
     assert(!attempts.some(x=>x.operation===input.operation));
     return {kind:'reservation',operation:input.operation,unsigned:tx.unsignedSerialized};
   }
@@ -89,6 +89,7 @@ function readRecord(file) {
   } finally { fs.closeSync(fd); }
 }
 function openLedger(parent,anchor,create=false,witness=null) {
+  assert(witness && typeof witness.check==='function' && typeof witness.advance==='function','missing witness');
   assert.equal(fs.realpathSync(parent),parent);
   assert.equal(path.dirname(parent),fs.realpathSync(require('node:os').tmpdir()));
   assert(/^phil-relay-[A-Za-z0-9]{6}$/.test(path.basename(parent)));
@@ -135,7 +136,7 @@ function openLedger(parent,anchor,create=false,witness=null) {
       if(i) events.push(data);
     }
     verify();
-    if(witness) witness.check(anchor,tip);
+    witness.check(anchor,tip);
     return freeze({anchor,events,attempts,tip});
   }
   function commit(b) {
@@ -159,7 +160,7 @@ function openLedger(parent,anchor,create=false,witness=null) {
     try {
       persist(path.join(dir,String(seq).padStart(3,'0')),b);
       commit(b);
-      if(witness) witness.advance(base.tip,sha(b));
+      witness.advance(base.tip,sha(b));
       assert.equal(snapshot().tip,sha(b));
       return data.hash;
     } catch(error) { failed=true; throw error; }
@@ -183,7 +184,7 @@ function openLedger(parent,anchor,create=false,witness=null) {
       const header=bytes({seq:0,previous:null,data:anchor});
       persist(path.join(dir,'000'),header);
       persist(path.join(dir,'commits'),Buffer.from(sha(header),'hex'));
-      if(witness) witness.advance(null,sha(header));
+      witness.advance(null,sha(header));
     }
     snapshot();
   } catch(error) {

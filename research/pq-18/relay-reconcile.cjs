@@ -39,7 +39,7 @@ async function reconcile({rpc,snapshot,observation,scope,target,budgetMs=5000,ca
   const deadline=performance.now()+budgetMs;
   const stop=reason=>{throw Object.assign(Error(reason),{reason});};
   function checkTime(){if(performance.now()>=deadline) stop('overall_timeout');}
-  const result=(reason,rows=[])=>freeze({reason,rows,lowerRelayUnresolved:rows.some(r=>r.nonce<target),action:'blocked',pendingRelay:'unknown',executable:false});
+  const result=(reason,rows=[])=>freeze({reason,rows,lowerRelayUnresolved:rows.length===0 || rows.some(r=>r.nonce<target),action:'blocked',pendingRelay:'unknown',executable:false});
   async function read(method,...params) {
     assert(methods.has(method));
     checkTime();
@@ -62,7 +62,7 @@ async function reconcile({rpc,snapshot,observation,scope,target,budgetMs=5000,ca
     assert([budgetMs,callMs].every(x=>Number.isSafeInteger(x)&&x>0&&x<=10000));
     assert(isReader(snapshot));
     const current=anchorFor(observation,scope),ledger=snapshot(),a=ledger.anchor;
-    for(const key of ['chain','genesis','account','relay','enrollment']) assert.equal(a[key],current[key]);
+    for(const key of ['chain','genesis','account','relay']) assert.equal(a[key],current[key]);
     if(ledger.events.at(-1)?.kind==='reservation') return result('signature_incomplete');
     const m=Number(current.floor),floor=Number(a.floor),height=Number(current.height),start=Number(a.height);
     if(![target,m,floor,height,start].every(Number.isSafeInteger) || m<floor || height<start ||
@@ -82,13 +82,18 @@ async function reconcile({rpc,snapshot,observation,scope,target,budgetMs=5000,ca
     let endRoot=base.stateRoot,receiptEvent;
     const en=scope.trusted.enrollment;
     const baseline=await accountAt(base,en,read);
-    if(baseline.some(x=>x!=='0')) return result('account_start_unknown');
+    assert.equal(baseline.digest,a.enrollment);
+    const drift=p=>p.state.controlNonce!=='0' || p.state.spendNonce!=='0';
+    if(drift(baseline)) return result('account_start_unknown');
     // Check the named head first. EDR debug writes can invalidate old proofs.
     if(height!==start) {
       const end=await block(q(height));
       header(end);
       assert(end.hash===current.block && end.stateRoot===current.root && number(end.number)===height);
-      if((await accountAt(end,en,read)).some(x=>x!=='0')) return result('account_nonce_changed');
+      const last=await accountAt(end,en,read);
+      assert.equal(last.digest,current.enrollment);
+      if(drift(last)) return result('account_nonce_changed');
+      if(last.digest!==baseline.digest) return result('enrollment_changed');
     }
     const known=new Map(ledger.attempts.map(x=>[x.hash,x]));
     const mined=new Map(), canonical=new Map([[start,a.block]]);
@@ -100,7 +105,11 @@ async function reconcile({rpc,snapshot,observation,scope,target,budgetMs=5000,ca
       assert(Array.isArray(b.transactions) && b.transactions.length<=256);
       const receipts=await body(b,read);
       endRoot=b.stateRoot;
-      if(i<height && (await accountAt(b,en,read)).some(x=>x!=='0')) return result('account_nonce_changed');
+      if(i<height) {
+        const history=await accountAt(b,en,read);
+        if(drift(history)) return result('account_nonce_changed');
+        if(history.digest!==baseline.digest) return result('enrollment_changed');
+      }
       for(const tx of b.transactions) {
         if(address(tx.from)!==a.relay) {
           assert(!known.has(word(tx.hash)));

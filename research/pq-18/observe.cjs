@@ -1,4 +1,5 @@
 'use strict';
+const proved=new WeakMap();
 // Read-only local research collector. No signer, workflow, storage writer or send API.
 const assert = require('node:assert/strict');
 const req = require('node:module').createRequire(require('node:path').join(__dirname,'../pq-01/package.json'));
@@ -94,9 +95,10 @@ async function collect({rpc,trusted,signerCheckpoints,operation=null,previousInc
       // Bracket every historical number read as well as H. No mining or mutation.
       for(const [n,b] of [...seen])assert.deepEqual(await at(n),b);
       const result=freeze({schema:'Phil.PQ18.Observation.v1',status:'ok',attempts:attempt,head:H,state,ancestry,inclusion,pendingRelay:'unknown',trust:'Local RPC headers; MPT-verified state; provider-observed receipts; no consensus finality.'});
+      proved.set(result,require('./relay-enrollment.cjs').enrollment(en,ap).digest);
       checked.add(result);scopes.set(result,{trusted,operation,previousInclusion});return result;
     } catch(err){last=['rpc_timeout','chain_changed','stale_or_future_head','receipt_not_canonical'].includes(err.code)?err.code:'evidence_invalid_or_unavailable';}
   }
   return freeze({schema:'Phil.PQ18.Observation.v1',status:'unavailable',reason:last,attempts:3});
 }
-module.exports={collect,isCollected:x=>checked.has(x),isCollectedFor:(x,scope)=>{try{assert.deepEqual(scopes.get(x),scope);return checked.has(x);}catch{return false;}}};
+module.exports={collect,provedEnrollment:x=>proved.get(x),isCollected:x=>checked.has(x),isCollectedFor:(x,scope)=>{try{assert.deepEqual(scopes.get(x),scope);return checked.has(x);}catch{return false;}}};

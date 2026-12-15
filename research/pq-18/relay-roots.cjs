@@ -42,11 +42,11 @@ async function body(b,read) {
   return verified;
 }
 async function accountAt(b,en,read) {
-  const slots=[en.slots.controlNonce,en.slots.spendNonce];
+  const slots=Object.values(en.slots);
   const p=await read('eth_getProof',en.account,slots.map(n=>e.toBeHex(BigInt(n),32)),b.number);
   assert(Buffer.byteLength(JSON.stringify(p))<=2097152);
   const a=await accountProof(b.stateRoot,en.account,p,slots);
   assert.equal(a.codehash,en.accountCodehash);
-  return slots.map(k=>String(a.values[k]));
+  return require('./relay-enrollment.cjs').enrollment(en,a);
 }
 module.exports={body,header,accountAt};

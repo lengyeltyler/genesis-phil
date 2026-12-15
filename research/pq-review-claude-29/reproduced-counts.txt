@@ -1,0 +1,21 @@
+Review 29 reproduced counts (Claude)
+clone HEAD 58f95076dadaaaa9b98fc5e635c1e6e0b2d22a36 (research/pq18-recovery-progress)
+platform: cloud workspace linux x64, uid 0, Node v22.23.5; disposable copy, isolated TMPDIR
+package downloads: unavailable (cloud bash network off; VM npm registry 403). Recorded once. Mac dependencies not copied or linked.
+
+ran (actual, 0 failed, 0 skipped):
+  exact-bytes   26
+  authority     13
+  plan          54
+  plan-crash    27
+  total        120
+
+not run (Cannot find module 'ethers'), 15 suites:
+  journal-v3-inventory 106, bundle 52, stage 90, codec 36, tests/isolated 66,
+  snapshot-classifier 26, evidence 33, store-identity 13, sealed-crash 4,
+  assembler 32, sealed-journal 36, inclusion 32, assembler-flow 14,
+  local-node 29, relay 72   (committed counts, not reproduced)
+
+EDR process pairs (RELAY-LEDGER.md): 0 run independently.
+CI pairs verified offline only: 3 identical; normalizedSha256 addefa6e0e7e6f332c7815c01735565567589890f702a82bb2af8d3d0b7f1cf9 (linux 162be2e == darwin)
+Repetitions not counted as cases. Committed total 761 = 29 + 72 + 660.

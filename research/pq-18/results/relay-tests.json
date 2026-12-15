@@ -1,7 +1,8 @@
 {
-  "passed": 72,
+  "passed": 74,
   "checks": [
     "proof anchored start at relay nonce three",
+    "no witness refuses before creation",
     "other process refused while writer active",
     "already aborted request never dispatched to EDR",
     "relative predecessor gaps",
@@ -11,6 +12,7 @@
     "inspection cap refuses distant target",
     "writer rejects missing lower record",
     "operation binding checked before write",
+    "reservation begins at proved nonzero floor",
     "fresh process reads flushed bytes before submission",
     "attempt with no broadcast evidence",
     "fresh process after submission with lost reply",

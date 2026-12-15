@@ -1,0 +1,33 @@
+{
+  "passed": 28,
+  "checks": [
+    "fresh private chain",
+    "constructor enrolled three SLH keys",
+    "account nonce and all ten slots proved",
+    "anchor binds proved slot digest",
+    "modified proof value refused for key0",
+    "modified proof value refused for key1",
+    "modified proof value refused for key2",
+    "modified proof value refused for epoch",
+    "modified proof value refused for controlNonce",
+    "modified proof value refused for pendingId",
+    "modified proof value refused for pendingConfig",
+    "modified proof value refused for readyAt",
+    "modified proof value refused for entered",
+    "modified proof value refused for spendNonce",
+    "target_unrecorded",
+    "invalidateNonce root-checked and isolated",
+    "account_nonce_changed",
+    "invalidateNonce rollback restores baseline proof",
+    "revokeSpend root-checked and isolated",
+    "account_nonce_changed",
+    "revokeSpend rollback restores baseline proof",
+    "fresh writer reads signed tip after SIGKILL",
+    "commit before witness advance blocks on restart",
+    "witnessed reservation remains blocked after writer death",
+    "stale counter and stale predecessor refused",
+    "coordinated truncation rejected across processes",
+    "whole tree restore rejected across processes",
+    "older signed witness rejected by live counter"
+  ]
+}

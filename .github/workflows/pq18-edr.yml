@@ -24,13 +24,23 @@ jobs:
       - run: npm ci --prefix research/pq-07 --include=optional --ignore-scripts --no-audit --no-fund
       - run: node -e "require('node:assert/strict').equal(require('./research/pq-01/node_modules/@nomicfoundation/edr-linux-x64-gnu/package.json').version,'0.26.0')"
       - run: node research/pq-18/edr-compare.cjs --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pq18-disposable-evidence
+          retention-days: 14
+          if-no-files-found: error
+          path: |
+            research/pq-18/results/runner-comparison.json
+            research/pq-18/results/local-node-tests.json
+            research/pq-18/results/relay-tests.json
+            research/pq-18/results/relay-a3-tests.json
       - name: Reproduce remaining disconnected suites
         run: |
           set -euo pipefail
           for suite in research/pq-18/*tests.cjs; do
             name=$(basename "$suite" .cjs)
             case "$name" in
-              relay-tests|local-node-tests) continue ;;
+              relay-tests|local-node-tests|relay-a3-tests) continue ;;
               tests) name=isolated-tests ;;
             esac
             echo "Running $name"
