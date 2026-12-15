@@ -220,3 +220,5 @@ Run `node research/pq-18/local-node-tests.cjs` from the repository root using th
 See [RELAY-LEDGER.md](RELAY-LEDGER.md) for the local EDR ledger, blocked read-only diagnoses and three-process comparison. [Review 27 response](REVIEW27-RESPONSE.md) distinguishes fresh, prior and independent checks.
 
 The [review 28 response](REVIEW28-RESPONSE.md) covers root verification, proof-checked account nonces, a fresh disposable relay and the limits of an in-memory witness. See [Linux results](results/linux-edr-comparison.json) for the associated CI run.
+
+See [review 29](REVIEW29-RESPONSE.md) for the isolated contract driver, signed witness and ambiguous commit tests. The collector now exposes a digest of proved enrollment for verified observations. No runtime execution path consumes these experiments.

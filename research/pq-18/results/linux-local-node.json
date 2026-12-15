@@ -1,0 +1,660 @@
+{
+  "passed": 29,
+  "checks": [
+    "preflight before setup, chain 31337 and restricted RPC",
+    "real numbered account and storage proofs at stable H",
+    "actual reverted receipt and transaction agree",
+    "missing receipt at canonical block blocks",
+    "snapshot rewind puts head below previous inclusion",
+    "alternate branch orphans receipt without authorizing retry",
+    "old branch checkpoints refuse",
+    "pruned checkpoint exhausts bounded retries",
+    "unavailable proofs exhausts bounded retries",
+    "stale head exhausts bounded retries",
+    "wrong code binding exhausts bounded retries",
+    "chain gate unchanged",
+    "missing locally is never clear",
+    "pending count equals mined with nonce 2 present",
+    "partial contiguous prefix",
+    "all original hashes visible locally",
+    "wrong relay binding refused",
+    "copied observation lacks provenance",
+    "count without entries stays blocked",
+    "duplicate hashes are invalid evidence",
+    "oversized pool is unavailable",
+    "entries disappearing between samples block",
+    "two node samples disagree on each candidate",
+    "same nonce replacements visible",
+    "ambiguous lists block every slot",
+    "unsupported pool evidence blocks all slots",
+    "mid-sample head advance refuses every slot",
+    "old H rejected after mining",
+    "mined relay nonces do not consume wallet authorization"
+  ],
+  "genesis": "0xa813eacfab98a0bf66435dfaafa599a85428d663c477841c43831db015620b2a",
+  "traces": [
+    {
+      "name": "stable",
+      "source": "EDR",
+      "status": "ok",
+      "attempts": 1,
+      "head": {
+        "number": "1",
+        "hash": "0x23004ba98b784af1834747116c3a2ddde1547e49ed009304b67d6f0f416ef42b",
+        "stateRoot": "0x6e472f34edd4b2646895fc38be4950eeb21f411d1599769f5d622ab1d7cece0a",
+        "timestamp": "1797307981"
+      },
+      "relayNonce": "0",
+      "inclusion": "not_observed",
+      "ancestry": [
+        {
+          "slot": 0,
+          "status": "compatible"
+        },
+        {
+          "slot": 2,
+          "status": "compatible"
+        }
+      ],
+      "decision": "intent_evidence_incomplete"
+    },
+    {
+      "name": "mined outer revert",
+      "source": "EDR",
+      "status": "ok",
+      "attempts": 1,
+      "head": {
+        "number": "2",
+        "hash": "0xaffb753022f7b8b1d107ac8372331b7af2c5ce74c30ba28b11302475b5a2881b",
+        "stateRoot": "0x2a532b3cac57186adc02749cce4962f9c8c29b7ae0d381410b44ed852fd13dcd",
+        "timestamp": "1797307982"
+      },
+      "relayNonce": "1",
+      "inclusion": "included_reverted_local",
+      "ancestry": [
+        {
+          "slot": 0,
+          "status": "compatible"
+        },
+        {
+          "slot": 2,
+          "status": "compatible"
+        }
+      ],
+      "decision": "intent_evidence_incomplete"
+    },
+    {
+      "name": "canonical receipt withheld",
+      "source": "injected omission",
+      "status": "ok",
+      "attempts": 1,
+      "head": {
+        "number": "2",
+        "hash": "0xaffb753022f7b8b1d107ac8372331b7af2c5ce74c30ba28b11302475b5a2881b",
+        "stateRoot": "0x2a532b3cac57186adc02749cce4962f9c8c29b7ae0d381410b44ed852fd13dcd",
+        "timestamp": "1797307982"
+      },
+      "relayNonce": "1",
+      "inclusion": "missing_after_observation",
+      "ancestry": [
+        {
+          "slot": 0,
+          "status": "compatible"
+        },
+        {
+          "slot": 2,
+          "status": "compatible"
+        }
+      ],
+      "decision": "receipt_data_uncertain"
+    },
+    {
+      "name": "behind inclusion",
+      "source": "EDR",
+      "status": "ok",
+      "attempts": 1,
+      "head": {
+        "number": "1",
+        "hash": "0x23004ba98b784af1834747116c3a2ddde1547e49ed009304b67d6f0f416ef42b",
+        "stateRoot": "0x6e472f34edd4b2646895fc38be4950eeb21f411d1599769f5d622ab1d7cece0a",
+        "timestamp": "1797307981"
+      },
+      "relayNonce": "0",
+      "inclusion": "orphaned_local",
+      "ancestry": [
+        {
+          "slot": 0,
+          "status": "regressed"
+        },
+        {
+          "slot": 2,
+          "status": "regressed"
+        }
+      ],
+      "decision": "head_below_previous_inclusion"
+    },
+    {
+      "name": "alternate block",
+      "source": "EDR",
+      "status": "ok",
+      "attempts": 1,
+      "head": {
+        "number": "2",
+        "hash": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+        "stateRoot": "0x6e472f34edd4b2646895fc38be4950eeb21f411d1599769f5d622ab1d7cece0a",
+        "timestamp": "1797307982"
+      },
+      "relayNonce": "0",
+      "inclusion": "orphaned_local",
+      "ancestry": [
+        {
+          "slot": 0,
+          "status": "compatible"
+        },
+        {
+          "slot": 2,
+          "status": "compatible"
+        }
+      ],
+      "decision": "intent_evidence_incomplete"
+    },
+    {
+      "name": "conflicting checkpoints",
+      "source": "EDR",
+      "status": "ok",
+      "attempts": 1,
+      "head": {
+        "number": "2",
+        "hash": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+        "stateRoot": "0x6e472f34edd4b2646895fc38be4950eeb21f411d1599769f5d622ab1d7cece0a",
+        "timestamp": "1797307982"
+      },
+      "relayNonce": "0",
+      "inclusion": "orphaned_local",
+      "ancestry": [
+        {
+          "slot": 0,
+          "status": "conflict"
+        },
+        {
+          "slot": 2,
+          "status": "conflict"
+        }
+      ],
+      "decision": "checkpoint_conflict"
+    },
+    {
+      "name": "pruned checkpoint",
+      "source": "injected missing history",
+      "status": "unavailable",
+      "reason": "evidence_invalid_or_unavailable",
+      "attempts": 3,
+      "decision": "observation_unavailable"
+    },
+    {
+      "name": "unavailable proofs",
+      "source": "injected unavailable",
+      "status": "unavailable",
+      "reason": "evidence_invalid_or_unavailable",
+      "attempts": 3,
+      "decision": "observation_unavailable"
+    },
+    {
+      "name": "stale head",
+      "source": "injected clock",
+      "status": "unavailable",
+      "reason": "stale_or_future_head",
+      "attempts": 3,
+      "decision": "observation_unavailable"
+    },
+    {
+      "name": "wrong code binding",
+      "source": "injected bad enrollment",
+      "status": "unavailable",
+      "reason": "evidence_invalid_or_unavailable",
+      "attempts": 3,
+      "decision": "observation_unavailable"
+    },
+    {
+      "name": "wrong chain",
+      "source": "injected bad enrollment",
+      "status": "unavailable",
+      "reason": "invalid_input",
+      "attempts": 0,
+      "decision": "observation_unavailable"
+    },
+    {
+      "name": "replacement transactions mined",
+      "source": "EDR",
+      "status": "ok",
+      "attempts": 1,
+      "head": {
+        "number": "3",
+        "hash": "0x11b191f11662c6aa310e1429b84fc6e7264620aef47681bc68aaccbbe02179b1",
+        "stateRoot": "0x23834e2ae1b19e2198d1e847f95d7d9ba94179eddf760adf681d54708b248841",
+        "timestamp": "1797307983"
+      },
+      "relayNonce": "3",
+      "inclusion": "not_observed",
+      "ancestry": [
+        {
+          "slot": 0,
+          "status": "compatible"
+        },
+        {
+          "slot": 2,
+          "status": "compatible"
+        }
+      ],
+      "decision": "intent_evidence_incomplete"
+    }
+  ],
+  "matrix": [
+    {
+      "name": "empty",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "missing_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "missing_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "missing_local",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "queued target",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "missing_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "missing_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "occupied_local",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "0",
+        "0"
+      ]
+    },
+    {
+      "name": "missing predecessor 1",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "occupied_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "missing_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "occupied_local",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "name": "all occupied",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "occupied_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "occupied_local",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "occupied_local",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "3",
+        "3"
+      ]
+    },
+    {
+      "name": "omitted list entries",
+      "source": "injected empty list",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "count_without_entry",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "count_without_entry",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "count_without_entry",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "3",
+        "3"
+      ]
+    },
+    {
+      "name": "duplicate",
+      "source": "injected duplicate",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        }
+      ]
+    },
+    {
+      "name": "oversized",
+      "source": "injected size",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        }
+      ]
+    },
+    {
+      "name": "changed list",
+      "source": "injected second omission",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "pool_changed",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "pool_changed",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "pool_changed",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "3",
+        "3"
+      ]
+    },
+    {
+      "name": "replacement between samples",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "competing_views",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "competing_views",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "competing_views",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "3",
+        "3"
+      ]
+    },
+    {
+      "name": "replaced",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "different_candidate",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "different_candidate",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "different_candidate",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "3",
+        "3"
+      ]
+    },
+    {
+      "name": "two candidates per slot",
+      "source": "injected union of real lists",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "ambiguous_candidates",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "ambiguous_candidates",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "ambiguous_candidates",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x5084641ca58d8c8928b433922e555910342f09eeb213cd7966934d57b712f16b",
+      "mined": "0",
+      "pending": [
+        "3",
+        "3"
+      ]
+    },
+    {
+      "name": "list unavailable",
+      "source": "injected omission",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        }
+      ]
+    },
+    {
+      "name": "mine during sampling",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        }
+      ]
+    },
+    {
+      "name": "head changed",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "pool_evidence_unavailable",
+          "action": "blocked"
+        }
+      ]
+    },
+    {
+      "name": "consumed",
+      "source": "EDR",
+      "pendingRelay": "unknown",
+      "executable": false,
+      "rows": [
+        {
+          "nonce": 0,
+          "reason": "nonce_consumed",
+          "action": "blocked"
+        },
+        {
+          "nonce": 1,
+          "reason": "nonce_consumed",
+          "action": "blocked"
+        },
+        {
+          "nonce": 2,
+          "reason": "nonce_consumed",
+          "action": "blocked"
+        }
+      ],
+      "head": "0x11b191f11662c6aa310e1429b84fc6e7264620aef47681bc68aaccbbe02179b1",
+      "mined": "3",
+      "pending": [
+        "3",
+        "3"
+      ]
+    }
+  ],
+  "scope": "In-process local EDR, dummy code and storage, synthetic checkpoints and incomplete intents. No wallet signing, readiness or public chain."
+}

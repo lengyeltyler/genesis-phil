@@ -1,4 +1,4 @@
-# Phil roadmap status — December 14, 2026 UTC
+# Phil roadmap status — December 15, 2026 UTC
 
 Phil is in **software reliability and recovery validation**. The local wallet prototype exists; the newer reorg/evidence layer is deliberately disconnected from transaction execution. This is not yet a production-ready or real-funds migration wallet.
 
@@ -14,17 +14,17 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude independently ran 120 checks at 9dc84bf. Linux installation restrictions prevented the rest. The [relay experiment](pq-18/RELAY-LEDGER.md) now verifies transaction and receipt roots, checks spend and control nonces, and follows four consumptions from a fresh key. A remembered tip catches older directory copies while the parent process survives.
+Claude ran 120 checks on 58f9507 and confirmed the previous digest offline. The [contract experiment](pq-18/REVIEW29-RESPONSE.md) proves the enrollment slots of a locally deployed Phil research account. Two signed test calls change the control and spend nonces independently. A separate witness process detects stale history after writer death while the witness survives.
 
-Linux CI passed all 761 across 19 suites at 162be2e. Mac passed 477 fresh checks. Eleven unchanged suites contribute 284 prior Mac results. See the [response](pq-18/REVIEW28-RESPONSE.md) and [Linux CI evidence](pq-18/results/linux-edr-comparison.json). No positive recommendation exists.
+Linux CI passed all 791 checks across 20 suites at d06ea35. The Mac run covered 507 fresh checks plus 284 prior results. Every recommendation remains blocked or waiting.
 
 ## Next sequence
 
-1. Obtain [review 29](pq-18/CLAUDE-NEXT-REVIEW.md) of the root checks, custody simulation and sanitized Linux results.
-2. Define the independent witness and authenticated enrolled operation history required for [A3](TESTNET-MVP.md). Keep missing or stale evidence blocked across restart.
+1. Obtain [review 30](pq-18/CLAUDE-NEXT-REVIEW.md) of contract enrollment, process boundaries and Linux evidence.
+2. Address trusted bootstrap and witness loss for [A3](TESTNET-MVP.md). Keep uncertainty blocked.
 3. Complete authorization, authoritative storage and disconnected reorg rehearsals before separately reviewing the execution bridge. Keep unlock optimization deferred.
 4. Demonstrate a fresh testnet wallet, two approvals, a test ETH transfer and restart recovery only after the bridge and network gates pass. Beta UX, physical custody, rollback and production assurance remain separate.
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW28-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW29-RESPONSE.md for this checkpoint.

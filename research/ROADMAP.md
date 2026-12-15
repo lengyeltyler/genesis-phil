@@ -240,3 +240,7 @@ Claude reproduced 660 checks on Linux and confirmed restrictive cleanup. Native 
 ## Review 28 follow-up
 
 [Root checks and disposable custody](pq-18/REVIEW28-RESPONSE.md) extend A3 through four consecutive relay nonces. The prototype detects rollback only while the lab retains the expected tip. Mac passed 477 fresh plus 284 prior for 761 recorded. [Linux CI](https://github.com/lengyeltyler/genesis-phil/actions/runs/49371625518) passed all 761. [Review 29](pq-18/CLAUDE-NEXT-REVIEW.md) includes offline review of Linux results. No execution bridge or public testnet use.
+
+## Review 29 follow-up
+
+[Local enrollment and writer restart](pq-18/REVIEW29-RESPONSE.md) exercise the Phil research contract, the two independent nonce changes and loss of a writer with a surviving signed witness. Mac passed 507 fresh plus 284 prior for 791 recorded. Linux CI passed all 791. [Review 30](pq-18/CLAUDE-NEXT-REVIEW.md) covers this packet. A3 stays open for independent trust, witness loss and account-wide history.
