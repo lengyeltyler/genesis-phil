@@ -224,3 +224,5 @@ The [review 28 response](REVIEW28-RESPONSE.md) covers root verification, proof-c
 See [review 29](REVIEW29-RESPONSE.md) for the isolated contract driver, signed witness and ambiguous commit tests. The collector now exposes a digest of proved enrollment for verified observations. No runtime execution path consumes these experiments.
 
 [Review 30 response](REVIEW30-RESPONSE.md) covers the signed startup record, witness SIGKILL tests, surviving supervisor trust and coverage failure in the disconnected decision model.
+
+[Review 31 response](REVIEW31-RESPONSE.md) adds a disposable custodian, joint process exits and required coverage. The [PQAI assessment](PQAI-ALIGNMENT.md) tracks both Hegotá parameter sets separately from the existing contract.

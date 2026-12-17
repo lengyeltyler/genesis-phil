@@ -1,12 +1,12 @@
 {
-  "commit": "3fe5171c0eb1efd98cfbc6dd2d652085b4ebcd7a",
-  "url": "https://github.com/lengyeltyler/genesis-phil/actions/runs/49579746042",
-  "job": 152667544425,
+  "commit": "01f57430b4bf6c5a141ee04e58ebd827b511969a",
+  "url": "https://github.com/lengyeltyler/genesis-phil/actions/runs/49971329106",
+  "job": 154030043327,
   "artifact": {
-    "id": 16899253572,
+    "id": 17077799021,
     "name": "pq18-disposable-evidence",
-    "digest": "sha256:41df4bb37c7854a59722c2637de833121896eb9a1a638fda028ec125b28fb623",
-    "expires": "2026-12-29T15:45:57Z"
+    "digest": "sha256:fc80929db59cd4be3cbfb00d8273ee99fe92749a1f6a4c4625e678c845f7aeb2",
+    "expires": "2026-12-31T03:55:36Z"
   },
   "comparison": {
     "platform": "linux",
@@ -16,13 +16,13 @@
     "runs": 3,
     "local": 29,
     "relay": 76,
-    "a3": 41,
-    "normalizedSha256": "625f42935186bd908d09345d0d2e1cf1b7913d6c2de8675b8425e1b3c01232a7"
+    "a3": 42,
+    "normalizedSha256": "d032cabf5bae545dd92136d600b30484d31b5ddf6d2eee0a6a5d4fd678787c85"
   },
   "processPairs": [
-    "1 29 76 41 625f42935186bd908d09345d0d2e1cf1b7913d6c2de8675b8425e1b3c01232a7",
-    "2 29 76 41 625f42935186bd908d09345d0d2e1cf1b7913d6c2de8675b8425e1b3c01232a7",
-    "3 29 76 41 625f42935186bd908d09345d0d2e1cf1b7913d6c2de8675b8425e1b3c01232a7"
+    "1 29 76 42 d032cabf5bae545dd92136d600b30484d31b5ddf6d2eee0a6a5d4fd678787c85",
+    "2 29 76 42 d032cabf5bae545dd92136d600b30484d31b5ddf6d2eee0a6a5d4fd678787c85",
+    "3 29 76 42 d032cabf5bae545dd92136d600b30484d31b5ddf6d2eee0a6a5d4fd678787c85"
   ],
   "otherSuites": {
     "assembler-flow-tests": 14,
@@ -37,12 +37,13 @@
     "journal-v3-stage-tests": 90,
     "plan-crash-tests": 27,
     "plan-tests": 54,
+    "relay-custodian-tests": 15,
     "sealed-crash-tests": 4,
     "sealed-journal-tests": 36,
     "snapshot-classifier-tests": 26,
     "store-identity-tests": 13,
-    "isolated-tests": 66
+    "isolated-tests": 72
   },
   "conclusion": "success",
-  "total": 806
+  "total": 828
 }

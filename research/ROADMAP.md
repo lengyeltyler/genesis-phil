@@ -2,7 +2,9 @@
 
 See the [current status](ROADMAP-STATUS.md) and [testnet MVP roadmap](TESTNET-MVP.md). The next delivery target is a repeatable test ETH transfer and restart rehearsal after the disconnected recovery gates pass. Historical entries below describe earlier checkpoints.
 
-Decision recorded December 8, 2026, following the Vitalik post supplied by Tyler. This updates research priorities; it does not change code, deploy anything or certify compatibility.
+**December 16 decision.** Begin [versioned PQAI compatibility tests](pq-18/PQAI-ALIGNMENT.md) alongside A3. Preserve direct two-of-three SLH-DSA for regression. Before the bridge review, compare the December 11 devnet and December 14 leanSPHINCS formats, recovery and EOA migration semantics, and two-approval fees without aggregation. Record the security model for each layer. No silent verifier upgrades.
+
+Historical decision recorded December 8, 2026, following the Vitalik post supplied by Tyler. This updates research priorities; it does not change code, deploy anything or certify compatibility.
 
 ## Target
 
@@ -248,3 +250,7 @@ Claude reproduced 660 checks on Linux and confirmed restrictive cleanup. Native 
 ## Review 30 follow-up
 
 [Signed startup and witness loss](pq-18/REVIEW30-RESPONSE.md) distinguish ledger-ahead from rollback and block unavailable coverage. Mac passed 522 fresh plus 284 prior for 806 recorded. Linux CI passed all 806. [Review 31](pq-18/CLAUDE-NEXT-REVIEW.md) should examine the surviving supervisor assumption, independent execution and unresolved account history.
+
+## Review 31 follow-up
+
+[Joint process loss](pq-18/REVIEW31-RESPONSE.md) tests six cuts around one reservation. The lab custodian must survive. [Review 32](pq-18/CLAUDE-NEXT-REVIEW.md) should challenge that boundary. A3 remains open and no live path is enabled.

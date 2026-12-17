@@ -1,5 +1,5 @@
 {
-  "passed": 41,
+  "passed": 42,
   "checks": [
     "fresh private chain",
     "constructor enrolled three SLH keys",
@@ -15,13 +15,14 @@
     "modified proof value refused for readyAt",
     "modified proof value refused for entered",
     "modified proof value refused for spendNonce",
+    "real enrollment survives family loss with custodian and rejects rollback",
     "authority pins three deployments before first write",
     "target_unrecorded",
     "invalidateNonce root-checked and isolated",
-    "account_nonce_changed",
+    "invalidateNonce nonce change blocks",
     "invalidateNonce rollback restores baseline proof",
     "revokeSpend root-checked and isolated",
-    "account_nonce_changed",
+    "revokeSpend nonce change blocks",
     "revokeSpend rollback restores baseline proof",
     "startup refuses altered key",
     "startup refuses altered layoutHash",

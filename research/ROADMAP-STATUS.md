@@ -1,4 +1,4 @@
-# Phil roadmap status — December 15, 2026 UTC
+# Phil roadmap status — December 16, 2026
 
 Phil is in **software reliability and recovery validation**. The local wallet prototype exists; the newer reorg/evidence layer is deliberately disconnected from transaction execution. This is not yet a production-ready or real-funds migration wallet.
 
@@ -14,17 +14,19 @@ Phil is in **software reliability and recovery validation**. The local wallet pr
 
 ## What changed in this step
 
-Claude ran 120 independent checks at 32fdb93. The [startup experiment](pq-18/REVIEW30-RESPONSE.md) binds enrollment to signed checkpoints and detects older witness history across child-process deaths. A surviving supervisor still retains the trusted receipt. Missing coverage now blocks before predecessor waits.
+[Review 31 follow-up](pq-18/REVIEW31-RESPONSE.md) preserves a single reservation across loss of the supervisor, writer and witness while a separate lab custodian survives. Recovery remains blocked. Missing relay coverage now blocks even when the operation appears included.
 
-Linux CI passed all 806 across 20 suites at 3fe5171. Mac passed 522 fresh checks plus 284 prior results. No execution authority was added.
+[Linux CI](https://github.com/lengyeltyler/genesis-phil/actions/runs/49971329106) passed 828 checks across 21 suites at 01f5743. Mac passed 544 fresh checks with 284 prior results. The total includes 14 synthetic ready-flow checks. Independent EDR reproduction remains open.
+
+[The Ethereum assessment](pq-18/PQAI-ALIGNMENT.md) adds an offline comparison of two leanSPHINCS versions, EOA migration semantics and unaggregated cost alongside the existing SLH-DSA baseline.
 
 ## Next sequence
 
-1. Obtain [review 31](pq-18/CLAUDE-NEXT-REVIEW.md) of the signed startup, witness-loss outcomes and coverage failure.
-2. Resolve [A3](TESTNET-MVP.md) trust across supervisor loss and unsupported account history. Preserve ambiguous attempts.
+1. Obtain [review 32](pq-18/CLAUDE-NEXT-REVIEW.md) of custodian trust, joint exits and missing evidence. Start the versioned compatibility study separately.
+2. Resolve [A3](TESTNET-MVP.md) trust across custodian loss, authentic enrollment and account history. Preserve ambiguous attempts.
 3. Complete authorization, authoritative storage and disconnected reorg rehearsals before separately reviewing the execution bridge. Keep unlock optimization deferred.
 4. Demonstrate a fresh testnet wallet, two approvals, a test ETH transfer and restart recovery only after the bridge and network gates pass. Beta UX, physical custody, rollback and production assurance remain separate.
 
 ## GitHub publication
 
-Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW30-RESPONSE.md for this checkpoint.
+Research publication branch: `research/pq18-recovery-progress` in `lengyeltyler/genesis-phil`. Research sources, public test fixtures, reviews, recorded results and progress notes are published together. Dependencies, build caches and local runtime sessions are excluded. The branch is not a production deployment or approval to merge. See pq-18/REVIEW31-RESPONSE.md for this checkpoint.

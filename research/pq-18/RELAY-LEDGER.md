@@ -59,4 +59,20 @@ In a fresh disposable clone from repository root, use Node 22.14.0 and the platf
     npm ci --prefix research/pq-07 --include=optional --ignore-scripts --no-audit --no-fund
     node research/pq-18/edr-compare.cjs --check
 
-Each of three iterations launches fresh processes for 29 local-node, 76 relay and 41 contract and restart checks. The new driver uses real research bytecode and separate writer processes. Earlier injected-state controls remain in the other suites. The comparison includes check names, original traces and pool matrix excluding variable heads, all sanitized relay traces and the ordered enrollment/restart checks. See results/edr-comparison.json. The original diagnostic remains a fixed three-slot experiment.
+Each of three iterations launches fresh processes for 29 local-node, 76 relay and 42 contract and restart checks. The new driver uses real research bytecode and separate writer processes. Earlier injected-state controls remain in the other suites. The comparison includes check names, original traces and pool matrix excluding variable heads, all sanitized relay traces and the ordered enrollment/restart checks. See results/edr-comparison.json. The original diagnostic remains a fixed three-slot experiment.
+
+## Supervisor loss experiment
+
+Run `node research/pq-18/relay-custodian-tests.cjs` from a disposable clone with just Node. This uses a restricted writer for record zero and one fixed unsigned reservation. A separate Ed25519 custodian signs a bounded append-only event chain. The first entry binds the startup pin, paths and signed zero checkpoint. The next entry records intent before the ledger write. The witness requires a controller signature bound to startup, previous acknowledgement and next tip. The supervisor treats the reply as provisional until the custodian checks both files and co-signs it. A fresh supervisor challenges the surviving custodian and verifies the signed history with its public key.
+
+| Last completed boundary before killing supervisor, witness and writer | New supervisor |
+|---|---|
+| Zero or co-recorded receipt | resume_blocked |
+| Intent, ledger, witness persistence or provisional reply | uncertain_forward |
+| Both local histories restored after receipt | rollback_suspected |
+| Both restored before receipt but after intent | uncertain_forward |
+| Another enrollment on occupied custodian | prior_enrollment_exists |
+| Different stored binding | bootstrap_mismatch |
+| Key observed missing, including subsequent key restoration | witness_lost |
+
+All labels block. The key-loss event is appended on observation by the custodian. A transient loss between observations can escape detection. The harness routes private IPC and keeps the custodian alive. Its key and remembered head are volatile. Loss of that process, a compromised same-user host, fabricated initial evidence, simultaneous rollback of all trust anchors and physical durability remain unresolved. No automatic repair, signing of wallet transactions, retry or release follows. The earlier supervisor-only rollback control remains for comparison.

@@ -44,7 +44,7 @@
     "changed canonical transactionsRoot",
     "real receipt orphaned by branch change",
     "orphaned lower attempt becomes pending again",
-    "orphan with full synthetic intents stays blocked",
+    "orphan with full synthetic intents waits on predecessor",
     "same hash re-included at different block",
     "new canonical receipt accounted for",
     "higher queued while predecessor uncertain",
@@ -300,7 +300,7 @@
       ]
     },
     {
-      "label": "orphan with full synthetic intents stays blocked",
+      "label": "orphan with full synthetic intents waits on predecessor",
       "syntheticIntents": true,
       "inclusion": "orphaned_local",
       "action": "wait",
