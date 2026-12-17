@@ -17,7 +17,7 @@
     "journal change during collection refuses mixed snapshots",
     "stale head refuses observation",
     "new chain head changes derived context",
-    "already included outcome changes the derived decision without creating a plan",
+    "included outcome with unavailable coverage still blocks without a plan",
     "unqueried signing slot refuses pair 0/1",
     "unqueried signing slot refuses pair 1/2",
     "lost prior inclusion never becomes absence of history",

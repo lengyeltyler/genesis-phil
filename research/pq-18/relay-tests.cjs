@@ -187,7 +187,7 @@ async function run() {
     const orphan=await observe(prior);
     check('real receipt orphaned by branch change',orphan.inclusion.status==='orphaned_local');
     const stale=await inspect('orphaned lower attempt becomes pending again',4,'orphaned_pending',orphan,{scope:prior});
-    decision('orphan with full synthetic intents stays blocked',orphan,4,'relay_predecessor_unresolved',stale);
+    decision('orphan with full synthetic intents waits on predecessor',orphan,4,'relay_predecessor_unresolved',stale);
     // Driver-only replay of the same disposable revert to simulate reinclusion.
     await send('eth_sendRawTransaction',third);
     await send('evm_mine');

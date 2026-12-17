@@ -1,0 +1,21 @@
+{
+  "passed": 15,
+  "checks": [
+    "family SIGKILL after zero gives resume_blocked",
+    "second authority refused for held account",
+    "substituted binding gives bootstrap_mismatch",
+    "key absent gives witness_lost",
+    "restored key after supervisor replacement gives witness_lost",
+    "family SIGKILL after intent gives uncertain_forward",
+    "family SIGKILL after ledger gives uncertain_forward",
+    "joint restore after ledger gives uncertain_forward",
+    "public pin alone cannot advance",
+    "permit cannot be redirected",
+    "family SIGKILL after persisted gives uncertain_forward",
+    "extra signed checkpoint has a forward reason",
+    "family SIGKILL after received gives uncertain_forward",
+    "family SIGKILL after recorded gives resume_blocked",
+    "joint restore after recorded gives rollback_suspected"
+  ],
+  "scope": "Synthetic built-in-only process suite. No chain or wallet."
+}

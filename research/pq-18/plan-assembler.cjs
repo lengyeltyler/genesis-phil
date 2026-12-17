@@ -41,7 +41,7 @@ function open(options){
     // If H has not consumed lower relay nonces, treat them as unresolved. This is
     // not an account-wide dependency release policy or a pending-pool observation.
     const lowerRelayUnresolved=BigInt(observation.state.relayNonce)<BigInt(operation.relayNonce);
-    const decision=decide({observation,operation,intents:after,now:String(now),pendingRelay:observation.pendingRelay,lowerRelayUnresolved});
+    const decision=decide({observation,operation,intents:after,now:String(now),pendingRelay:observation.pendingRelay,relayCoverageUnavailable:observation.relayCoverageUnavailable!==false || observation.pendingRelay==='unknown',lowerRelayUnresolved});
     const context={sourceSessionId:binding.sessionId,bindingFingerprint,evidenceFingerprint:after.snapshotFingerprint,operationId,
       originalHash:selected.observation.hash,digest:selected.digest,journalFingerprint:selected.journalFingerprint,
       epoch:r.epoch,nonce:r.nonce,validUntil:r.validUntil,head:observation.head,

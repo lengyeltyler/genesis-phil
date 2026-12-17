@@ -36,7 +36,7 @@ function checkpoint(record,pin,signed){
   if(!state.count)assert(state.tip===s.tip && state.previous===null);
   return state;
 }
-function role({mode,dir,record,anchor,evidence,key,expected,change}){
+function role({mode,dir,record,anchor,evidence,key,expected,change,authorization}){
   if(mode==='authority'){
     const sk=crypto.generateKeyPairSync('ed25519').privateKey;
     const state={domain:'Phil.PQ18.DisposableBootstrap.v1',...evidence,layoutHash:digest(evidence.slots),
@@ -80,12 +80,16 @@ function role({mode,dir,record,anchor,evidence,key,expected,change}){
   }
   if(mode==='initialize'){
     assert.deepEqual(fs.readdirSync(dir),['lab-key']);
+    persist('binding',encode(pin.id));
     return commit(0,s.tip,null);
   }
+  try {assert(read('binding').equals(encode(pin.id)));}
+  catch {return {reason:'bootstrap_mismatch'};}
   let signed,state;
   try {
     assert(Number.isSafeInteger(expected.count) && expected.count>=0 && expected.count<=64);
-    assert.equal(fs.readdirSync(dir).length,expected.count+2);
+    const extra=fs.readdirSync(dir).length-(expected.count+3);
+    assert(extra===0 || (extra===1 && expected.count<64));
     for(let i=0;i<=expected.count;i++){
       const previous=state?.tip??null;
       const bytes=read('checkpoint-'+i);
@@ -95,8 +99,16 @@ function role({mode,dir,record,anchor,evidence,key,expected,change}){
       assert(state.count===i && state.previous===previous);
     }
     assert.equal(digest(signed),expected.hash);
+    if(extra){
+      const b=read('checkpoint-'+(expected.count+1)),c=JSON.parse(b);
+      const forward=checkpoint(record,pin,c);
+      assert(b.equals(encode(c)) && forward.previous===state.tip && forward.count===state.count+1);
+      return {reason:'uncertain_forward'};
+    }
   } catch {return {reason:'witness_rollback_suspected'};}
   if(mode==='advance'){
+    try {assert.deepEqual(verify(s.controller,authorization),advanceRequest(pin,expected,change));}
+    catch {return {reason:'caller_refused'};}
     assert(change.count===state.count && change.previous===state.tip && state.count<64);
     assert(/^[0-9a-f]{64}$/.test(change.next) && change.next!==state.tip);
     return commit(state.count+1,change.next,state.tip);
@@ -111,7 +123,12 @@ function call(input,pin){
   else assert.equal(child.status,0,'role refused');
   return JSON.parse(child.stdout);
 }
-function enroll(dir,anchor,evidence){
+function advanceRequest(pin,expected,change){
+  return {domain:'Phil.PQ18.WitnessAdvance.v1',bootstrap:pin.id,expected,change};
+}
+function enroll(dir,anchor,evidence,controllerKey){
+  const local=controllerKey?null:crypto.generateKeyPairSync('ed25519').privateKey;
+  evidence={...evidence,controller:controllerKey||pem(local)};
   const {key}=call({mode:'create',dir});
   const {record,pin}=call({mode:'authority',anchor,evidence,key});
   const s=startup(record,pin);
@@ -120,7 +137,8 @@ function enroll(dir,anchor,evidence){
   let expected,lost=false;
   function request(mode,change){
     if(lost)throw Error('witness_lost');
-    const out=call({mode,record,dir,expected,change},pin);
+    const authorization=mode==='advance'?sign(local,advanceRequest(pin,expected,change)):undefined;
+    const out=call({mode,record,dir,expected,change,authorization},pin);
     if(out.reason==='witness_lost')lost=true;
     if(out.reason)throw Error(out.reason);
     const state=checkpoint(record,pin,out.signed);
@@ -143,4 +161,4 @@ if(require.main===module){
     if(input.mode==='kill')process.kill(process.pid,'SIGKILL');
   } catch {process.exitCode=1;}
 }
-module.exports={enroll,checkpoint,startup,digest};
+module.exports={enroll,checkpoint,startup,digest,advanceRequest,role};

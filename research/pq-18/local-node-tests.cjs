@@ -51,7 +51,7 @@ async function main() {
       relayNonce:'0',digest:word(501),signingSlots:[0,2],validAfter:String(BigInt(base.timestamp)),validUntil:String(BigInt(now)+600n)},
       intents:{coordinatorComplete:false,cancellation:false,epoch:'0',nonce:'0',signers:[0,2].map(slot=>({
         slot,floor:{epoch:'0',nonce:'0'},revision:'0',available:false,retained:false,revocation:false,transferDigest:null}))},
-      pendingRelay:o.pendingRelay,lowerRelayUnresolved:true});
+      pendingRelay:o.pendingRelay,relayCoverageUnavailable:false,lowerRelayUnresolved:true});
     assert.equal(d.executable,false);
     assert.equal(d.action,'blocked');
     traces.push({name,source,status:o.status,reason:o.reason,attempts:o.attempts,head:o.head,

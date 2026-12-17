@@ -8,7 +8,7 @@ function decide(input){
   try{
     const {observation:o,operation:p,intents:i,now,pendingRelay,lowerRelayUnresolved}=input;
     // Only a negative input. Missing coverage cannot authorize or release anything.
-    if(input.relayCoverageUnavailable!==undefined && input.relayCoverageUnavailable!==false)
+    if(!Object.hasOwn(input,'relayCoverageUnavailable') || input.relayCoverageUnavailable!==false)
       return out('blocked','relay_coverage_unavailable');
     if(!o||o.status!=='ok')return out('blocked','observation_unavailable');
     uint(now,64);uint(o.head.timestamp,64);uint(o.head.number);word(o.head.hash);

@@ -1,0 +1,65 @@
+{
+  "passed": 12,
+  "results": [
+    {
+      "name": "P1 record-zero tip equals sha256 of ledger header bytes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P2 layoutHash is self-derived from signed slots",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P3 authority signs fabricated deployment evidence",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P4a unauthenticated caller with public pin advances witness",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P4b supervisor then sees forward witness as rollback",
+      "ok": true,
+      "detail": "witness_rollback_suspected"
+    },
+    {
+      "name": "P4c state persists as blocked (no repair route)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P5a key loss reported witness_lost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P5b same session stays latched",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P5c fresh supervisor with retained pin reads after key returns",
+      "ok": true,
+      "detail": "latch not durable"
+    },
+    {
+      "name": "P6a new authority can sign a fresh statement for the same witness key",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "P6b old checkpoints refuse under the new pin",
+      "ok": true,
+      "detail": "\"witness_rollback_suspected\""
+    },
+    {
+      "name": "P7 extra hard link to checkpoint blocks (nlink)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -12,7 +12,8 @@ for(let i=0;i<3;i++) {
   }
   const local=read('local-node-tests'),relay=read('relay-tests');
   const a3=read('relay-a3-tests');
-  assert(local.passed===29 && relay.passed===76 && a3.passed===41);
+  assert(local.passed===29 && relay.passed===76 && a3.passed===42);
+  for(const suite of [a3,relay])assert.equal(new Set(suite.checks).size,suite.passed);
   const normalized=[local.checks,local.traces.map(({head,...t})=>t),local.matrix.map(({head,...m})=>m),relay.checks,relay.traces,a3.checks];
   const hash=require('node:crypto').createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
   console.log(i+1,local.passed,relay.passed,a3.passed,hash);
@@ -21,7 +22,7 @@ for(let i=0;i<3;i++) {
 assert.equal(new Set(hashes).size,1);
 const report={platform:process.platform,arch:process.arch,node:process.version,
   hardhat:require('../pq-01/node_modules/hardhat/package.json').version,
-  runs:3,local:29,relay:76,a3:41,normalizedSha256:hashes[0]};
+  runs:3,local:29,relay:76,a3:42,normalizedSha256:hashes[0]};
 if(process.argv[2]==='--check') assert.equal(hashes[0],read('edr-comparison').normalizedSha256);
 else fs.writeFileSync(path.join(__dirname,'results/edr-comparison.json'),JSON.stringify(report,null,2)+'\n');
 

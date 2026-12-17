@@ -92,16 +92,19 @@ async function main(){
       assert(b.hash===receipt.blockHash && b.transactions[Number(BigInt(receipt.transactionIndex))]===tx);
       return {address:receipt.contractAddress,codeHash,tx,receipt};
     }
-    const session=require('./relay-bootstrap.cjs').enroll(store,anchor,{slots,
-      account:await creation(account,en.accountCodehash),verifier:await creation(verifier,vh),token:await creation(token,th)});
+    const evidence={slots,
+      account:await creation(account,en.accountCodehash),verifier:await creation(verifier,vh),token:await creation(token,th)};
+    const family=await require('./relay-custodian-tests.cjs').main({anchor,evidence});
+    check('real enrollment survives family loss with custodian and rejects rollback',family.length===2);
+    const session=require('./relay-bootstrap.cjs').enroll(store,anchor,evidence);
     check('authority pins three deployments before first write',session.read().state.count===0 && !fs.readdirSync(parent).length);
     book=openLedger(parent,anchor,true,{
       check(h,t){assert.deepEqual(h,anchor);assert(tip && t===tip && t===session.read().state.tip);},
       advance(old,next){assert.equal(old,tip);assert.equal(next,session.read().state.tip);tip=next;}
     });
-    const diagnose=async(o,expected)=>{
+    const diagnose=async(o,expected,label=expected)=>{
       const r=await reconcile({rpc,observation:o,scope,snapshot:book.snapshot,target:0});
-      check(expected,r.reason===expected && r.pendingRelay==='unknown' && r.action==='blocked' && r.executable===false);
+      check(label,r.reason===expected && r.pendingRelay==='unknown' && r.action==='blocked' && r.executable===false);
     };
     await diagnose(base.o,'target_unrecorded');
     for(const control of [true,false]){
@@ -119,7 +122,7 @@ async function main(){
       const key=control?'controlNonce':'spendNonce';
       check(method+' root-checked and isolated',receipts.has(tx.hash) && head.p.digest!==base.p.digest &&
         labels.every(k=>head.p.state[k]===(k===key?'1':base.p.state[k])));
-      await diagnose(head.o,'account_nonce_changed');
+      await diagnose(head.o,'account_nonce_changed',method+' nonce change blocks');
       assert(await send('evm_revert',[snap]));
       check(method+' rollback restores baseline proof',(await inspect()).p.digest===base.p.digest);
     }

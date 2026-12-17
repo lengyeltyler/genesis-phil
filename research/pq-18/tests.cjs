@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {collect,isCollected}=require('./observe.cjs'),{decide}=require('./decision.cjs'),{fixture,h}=require('./fixtures.cjs');
 const checks=[];
 async function test(name,fn){await fn();checks.push(name);console.log('PASS '+name);}
-function model(){return {observation:{status:'ok',head:{number:'10',hash:h(310),timestamp:'1000'},ancestry:[{slot:0,status:'compatible'},{slot:2,status:'compatible'}],state:{epoch:'0',nonce:'7',relayNonce:'4',configuration:h(1),pending:false,entered:false},inclusion:{status:'orphaned_local'}},operation:{method:'transfer',epoch:'0',nonce:'7',relayNonce:'4',configuration:h(1),digest:h(501),signingSlots:[0,2],validAfter:'999',validUntil:'1100'},intents:{epoch:'0',nonce:'7',coordinatorComplete:true,cancellation:false,signers:[0,2].map(slot=>({slot,revision:'1',floor:{epoch:'0',nonce:'7'},retained:true,available:true,revocation:false,transferDigest:h(501)}))},now:'1000',pendingRelay:'clear_local',lowerRelayUnresolved:false};}
+function model(){return {observation:{status:'ok',head:{number:'10',hash:h(310),timestamp:'1000'},ancestry:[{slot:0,status:'compatible'},{slot:2,status:'compatible'}],state:{epoch:'0',nonce:'7',relayNonce:'4',configuration:h(1),pending:false,entered:false},inclusion:{status:'orphaned_local'}},operation:{method:'transfer',epoch:'0',nonce:'7',relayNonce:'4',configuration:h(1),digest:h(501),signingSlots:[0,2],validAfter:'999',validUntil:'1100'},intents:{epoch:'0',nonce:'7',coordinatorComplete:true,cancellation:false,signers:[0,2].map(slot=>({slot,revision:'1',floor:{epoch:'0',nonce:'7'},retained:true,available:true,revocation:false,transferDigest:h(501)}))},now:'1000',pendingRelay:'clear_local',relayCoverageUnavailable:false,lowerRelayUnresolved:false};}
 (async()=>{
   await test('real MPT proofs derive account and relay state at one block; input preserved',async()=>{const f=await fixture(),before=JSON.stringify(f.trusted),o=await collect(f);assert.equal(o.status,'ok');assert.equal(o.state.nonce,'7');assert.equal(o.state.relayNonce,'4');assert(isCollected(o));assert(Object.isFrozen(o.state));assert.equal(JSON.stringify(f.trusted),before);assert(!Object.isFrozen(f.trusted));assert(f.calls.every(c=>!c.method.includes('mine')&&!c.method.includes('send')));assert(f.calls.filter(c=>c.method==='eth_getProof').every(c=>c.args[2]==='0xa'));});
   await test('wrong genesis refuses evidence after bounded attempts',async()=>{const f=await fixture();f.trusted.genesisHash=h(999);const o=await collect(f);assert.equal(o.status,'unavailable');assert.equal(o.attempts,3);});
@@ -25,6 +25,13 @@ function model(){return {observation:{status:'ok',head:{number:'10',hash:h(310),
   for(const kind of ['retry','revocation','release'])await test('head below prior inclusion blocks '+kind,()=>{const m=model();m.observation.inclusion.previous={number:'11',hash:h(311)};if(kind==='revocation')m.intents.cancellation=true;if(kind==='release')m.observation.state.nonce='8';const r=decide(m);assert.equal(r.action,'blocked');assert.equal(r.reason,'head_below_previous_inclusion');assert.equal(r.releaseEligible,false);});
   await test('head at prior inclusion does not trigger head-behind guard',()=>{const m=model();m.observation.inclusion.previous={number:'10',hash:h(900)};assert.equal(decide(m).action,'review_exact_retry');});
   await test('malformed prior inclusion is refused',()=>{const m=model();m.observation.inclusion.previous={number:'not-a-number',hash:h(900)};assert.equal(decide(m).reason,'invalid_model_input');});
+  for(const mode of ['missing','inherited','null','undefined','zero','true'])await test('coverage refuses '+mode,()=>{
+    const x=model();
+    delete x.relayCoverageUnavailable;
+    if(mode==='inherited')Object.setPrototypeOf(x,{relayCoverageUnavailable:false});
+    else if(mode!=='missing')x.relayCoverageUnavailable=({null:null,zero:0,true:true})[mode];
+    const d=decide(x);assert.equal(d.reason,'relay_coverage_unavailable');assert(!d.releaseEligible && !d.executable);
+  });
   const cases=[
     ['normal orphan offers exact review',x=>{},'review_exact_retry','same_envelope_only'],
     ['unknown evidence blocks',x=>{x.observation.status='unavailable';},'blocked','observation_unavailable'],

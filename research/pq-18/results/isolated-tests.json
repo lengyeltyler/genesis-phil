@@ -27,6 +27,12 @@
     "head below prior inclusion blocks release",
     "head at prior inclusion does not trigger head-behind guard",
     "malformed prior inclusion is refused",
+    "coverage refuses missing",
+    "coverage refuses inherited",
+    "coverage refuses null",
+    "coverage refuses undefined",
+    "coverage refuses zero",
+    "coverage refuses true",
     "normal orphan offers exact review",
     "unknown evidence blocks",
     "branch conflict wins over cancellation and relay advancement",
@@ -70,5 +76,5 @@
     "wrong required signing slots fail closed",
     "collector output feeds model conservatively with pending unknown"
   ],
-  "passed": 66
+  "passed": 72
 }
