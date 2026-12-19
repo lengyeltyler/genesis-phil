@@ -2,6 +2,12 @@
 
 December 16, 2026. This is the delivery plan for a test-only wallet. The first demo uses a fresh account, three disposable signers, two distinct approvals, a public native test ETH transfer and a CLI. A public network, provider and funding budget have yet to be selected. This plan authorizes no deployment. Token UX, privacy, alternative signatures and mainnet migration are separate workstreams.
 
+## Build on existing work
+
+Use the [offline replay](replay/README.md) to review the transaction experience without spending funds. Next, connect a read-only activity view to the existing disposable workflow’s public snapshots. Keep signing, approvals and recovery authority outside the viewer.
+
+Before adding a new implementation or test suite, identify the decision it will change. Reuse existing Phil workflows, maintained libraries and versioned upstream Ethereum fixtures where their assumptions fit. Check the integration points Phil owns, especially two distinct approvals, interrupted delivery and restored access. Repeat prior work when behavior, dependencies or trust assumptions change, or when independent evidence is missing. Preserve the release gates below.
+
 ## What the repository demonstrates
 
 | Evidence | Demonstrated | Still missing |

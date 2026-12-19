@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Phil · Transaction replay</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132f2b;--muted:#516660;--line:#d6dfd8;--mint:#c7f3a8}
+body{margin:auto;background:#f4f6f1;color:var(--ink);font:16px/1.5 system-ui,sans-serif;max-width:1110px;padding:0 32px}
+header,footer,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:1px solid var(--line)}
+.logo{font-size:28px;font-weight:800;letter-spacing:-1.6px;display:flex;gap:10px;align-items:center}
+small,.label{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+small{background:#e1ebdd;border-radius:20px;padding:6px 14px}
+h1,h2{letter-spacing:-.045em;line-height:1.12;margin:0}
+h1{font-size:clamp(34px,5vw,52px);margin:36px 0 10px}
+p{margin:0;color:var(--muted)}
+main{display:grid;grid-template-columns:265px 1fr;gap:30px;margin:32px 0}
+button,select{color:inherit;font:inherit;cursor:pointer;border:0;background:transparent;border-radius:12px}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bc7322;outline-offset:3px}
+nav button{padding:16px;text-align:left;font-weight:600;display:block;width:100%;margin-bottom:5px}
+nav span{display:block;font-weight:400;color:var(--muted);font-size:14px;margin-top:4px}
+nav button:hover,button:hover{background:#e5ebe3}
+nav [aria-pressed=true]{background:#dfeadb;box-shadow:inset 3px 0 #327461}
+article{background:white;border-radius:22px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.hero{background:#113b35;color:white;padding:28px 32px 32px;position:relative;isolation:isolate;overflow:hidden}
+.hero svg{position:absolute;right:-75px;top:-85px;opacity:.32;z-index:-1}
+.hero .label{color:var(--mint)}
+h2{font-size:clamp(29px,4vw,42px);margin:20px 0 10px}
+.hero p{color:#e1eee8;max-width:490px;min-height:48px}
+section{padding:24px 32px}
+.track{display:flex;gap:6px;margin-bottom:16px}
+.track button{flex:1;padding:9px 0}
+.track button:after{content:'';display:block;height:6px;border-radius:8px;background:#dce4dd}
+.track .filled:after{background:#2b7058}
+.track [aria-current=step]:after{background:#b87416}
+.tools button{font-weight:600;padding:12px 16px}
+#next{background:var(--ink);color:white}
+#next:hover{background:#235749}
+button:disabled{opacity:.4;cursor:default}
+dl{margin:19px 0 0;border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:9px 14px;font-size:15px}
+dt{color:var(--muted)}
+dd{margin:0;font-weight:550;text-align:right}
+details{border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:550;font-size:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 ui-monospace,monospace;margin-bottom:0}
+footer{padding:15px 0 24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+select{display:none}
+@media(max-width:760px){
+body{padding:0 16px}main{grid-template-columns:100%;gap:14px;margin:18px 0}nav{display:none}
+select{display:block;width:100%;background:white;border:1px solid var(--line);padding:13px}
+section,.hero{padding:18px}h1{margin-top:22px}header{padding:12px 0}
+footer{display:block}.tools{gap:3px}.tools button{font-size:14px;padding:10px}small,.label{font-size:11px}dl{font-size:13px}}
+</style>
+<header><div class="logo"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#133c35"/><path d="M10 25V8H18A6 6 0 0 1 18 20H15V14" stroke="#c7f3a8" stroke-width="3" fill="none"/></svg>Phil</div><small>Offline replay</small></header>
+<h1>What happened to my transaction?</h1>
+<p>Step through five recorded lab operations. Nothing here can sign, send or retry a transaction.</p>
+<main>
+<nav aria-label="Recorded operations"></nav>
+<select aria-label="Recorded operation"></select>
+<article>
+<div class="hero">
+<svg width="350" height="350" viewBox="0 0 350 350" aria-hidden="true"><g stroke="#b5e2ae" stroke-width="1.3" fill="none" id="rings"></g></svg>
+<div class="row label"><span id="kind"></span><span id="count"></span></div>
+<div aria-live="polite" aria-atomic="true"><h2 id="title"></h2><p id="message"></p></div>
+</div>
+<section>
+<div class="track" aria-label="Jump to a step" role="group"></div>
+<div class="tools"><button id="prev">← Back</button><button id="next"></button></div>
+<dl id="facts"></dl>
+<details><summary>Inspect recorded evidence</summary><pre id="raw"></pre></details>
+</section>
+</article>
+</main>
+<footer><span>Phil research &nbsp; / &nbsp; PQ-10 · Local chain 31337</span><span>Historical replay only. No live account or network access.</span></footer>
+<!-- records --><script type="application/json" id="records">[{"id":"2","kind":"transfer","amount":"1000","recipient":"0x70997970c51812dc3a010c7d01b50e0d17dc79c8","asset":"0x5fbdb2315678afecb367f032d93f642f64180aa3","nonce":"1","fee":"10","digest":"0x320065df28442f30c294ce0b62fda594a674e2d0cef080acd366b9eb60ba87f7","steps":[{"state":"reviewed","signers":[],"hash":null,"outcome":null},{"state":"partially_signed","signers":[0],"hash":null,"outcome":null},{"state":"signed","signers":[0,2],"hash":null,"outcome":null},{"state":"submission_unknown","signers":[0,2],"hash":"0x371f7ff359e6db760c54709ceb647128ef83ec9338a43576bff5175bbad012fb","outcome":"Submission uncertain; reconcile the known hash before any retry."},{"state":"confirmed_local","signers":[0,2],"hash":"0x371f7ff359e6db760c54709ceb647128ef83ec9338a43576bff5175bbad012fb","outcome":"Asset transfer committed on the local chain. This is not Ethereum finality."}]},{"id":"5","kind":"revoke","nonce":"3","digest":"0x06b6b7cf78fbdad13b43ebbf091afdf992587aa6feefb86ddf4b72f814ed1ded","steps":[{"state":"reviewed","signers":[],"hash":null,"outcome":null},{"state":"partially_signed","signers":[0],"hash":null,"outcome":null},{"state":"signed","signers":[0,2],"hash":null,"outcome":null},{"state":"submitted","signers":[0,2],"hash":"0x3ab2dd9fc6c4686b3e29bbf704ea6fbd951795590e0bfa0a64f8d4f40767b668","outcome":null},{"state":"confirmed_local","signers":[0,2],"hash":"0x3ab2dd9fc6c4686b3e29bbf704ea6fbd951795590e0bfa0a64f8d4f40767b668","outcome":"Spending nonce revoked on the local chain; no asset transfer. This is not Ethereum finality."},{"state":"reorged","signers":[0,2],"hash":"0x3ab2dd9fc6c4686b3e29bbf704ea6fbd951795590e0bfa0a64f8d4f40767b668","outcome":"Previously observed receipt disappeared. No automatic retry. Revoked signatures may be live again."}]},{"id":"3","kind":"transfer","amount":"1000","recipient":"0x70997970c51812dc3a010c7d01b50e0d17dc79c8","asset":"0x5fbdb2315678afecb367f032d93f642f64180aa3","nonce":"2","fee":"10","digest":"0x9f33b16dc9ef05879a2108ba6e93a37723b9c61d551fd75d5c077306ce4aab15","steps":[{"state":"reviewed","signers":[],"hash":null,"outcome":null},{"state":"partially_signed","signers":[0],"hash":null,"outcome":null},{"state":"signed","signers":[0,2],"hash":null,"outcome":null},{"state":"submitted","signers":[0,2],"hash":"0xdfed6d553f193af42b388fa934b49ff5a6046fa26743b02534dab8ebae57d6c4","outcome":null},{"state":"confirmed_failed_local","signers":[0,2],"hash":"0xdfed6d553f193af42b388fa934b49ff5a6046fa26743b02534dab8ebae57d6c4","outcome":"Asset transfer failed; spending nonce consumed, no wallet relay fee. This is not Ethereum finality."}]},{"id":"4","kind":"transfer","amount":"1000","recipient":"0x70997970c51812dc3a010c7d01b50e0d17dc79c8","asset":"0x0000000000000000000000000000000000000000","nonce":"3","fee":"10","digest":"0x3fd0f180b1a8fc8f8695f6424cc5aee54f11a427a44cb951fe5f9a3465b8ff33","steps":[{"state":"submission_unknown","signers":[0,2],"hash":"0xc4219d05f55afb92542bd125073d1212e146dae385cbc98ad3b0f35d497563d1","outcome":"Submission uncertain; reconcile the known hash before any retry."},{"state":"reverted_local","signers":[0,2],"hash":"0xc4219d05f55afb92542bd125073d1212e146dae385cbc98ad3b0f35d497563d1","outcome":"Outer transaction reverted; no wallet operation committed. This is not Ethereum finality."}]},{"id":"1","kind":"transfer","amount":"1000","recipient":"0x70997970c51812dc3a010c7d01b50e0d17dc79c8","asset":"0x0000000000000000000000000000000000000000","nonce":"0","fee":"10","digest":"0xde52b1062c7b55d33a353c12bfbd513e11746a5ded5b9c37c26f8f2cf3be6c7a","steps":[{"state":"reviewed","signers":[],"hash":null,"outcome":null},{"state":"submitted","signers":[0,2],"hash":"0x3d5aa93a38c501829fe8b9ff1e870fc33a591d7907ec99aa2659554d5ee9fb8b","outcome":null},{"state":"confirmed_local","signers":[0,2],"hash":"0x3d5aa93a38c501829fe8b9ff1e870fc33a591d7907ec99aa2659554d5ee9fb8b","outcome":"Asset transfer committed on the local chain. This is not Ethereum finality."}]}]</script><!-- end records -->
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const cases=JSON.parse($('#records').textContent);
+const names={'1':'ETH transfer','2':'Lost reply','3':'Failed token transfer','4':'Transaction reverted','5':'Receipt disappeared'};
+const subtitles={'1':'A normal transfer','2':'Check before retrying','3':'A receipt can mislead','4':'No wallet change','5':'A revocation in doubt'};
+const descriptions={
+  reviewed:['Ready for review','Check the amount, destination and fee. This request still needs two distinct approvals.'],
+  partially_signed:['One approval recorded','A second, different signer must approve the same request. The first signer cannot approve twice.'],
+  signed:['Two approvals recorded','Both signers approved the request. This alone tells us nothing about delivery.'],
+  submitted:['Submitted to the lab chain','The lab recorded a transaction hash. It still needs a receipt and an outcome check.'],
+  submission_unknown:['Did it go through?','Hold off on retrying. The lab saved the transaction hash, so it can look up the original attempt even without a reply.'],
+  confirmed_local:['Transfer confirmed locally','The lab verified the transfer. This local result does not establish Ethereum finality.'],
+  confirmed_failed_local:['Token transfer failed','The transaction was included, but the token transfer failed. The wallet used its spending nonce and paid no relay fee.'],
+  reverted_local:['Transaction reverted','No wallet change took effect. The recorded attempt still matters when checking what happened.'],
+  reorged:['Revocation in doubt','The receipt disappeared after a local rollback. Earlier signed transfers may be valid again. Keep the evidence and pause.']
+};
+for(let i=0;i<15;i++){
+  const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  ring.setAttribute('cx',203+i*3);ring.setAttribute('cy',158+i*2);
+  ring.setAttribute('r',160-i*7);$('#rings').append(ring);
+}
+let selected=0,step=0;
+function choose(i){selected=i;step=0;$('details').open=false;render()}
+cases.forEach(({id},i)=>{
+  const b=document.createElement('button'),sub=document.createElement('span');
+  b.textContent=names[id];sub.textContent=subtitles[id];b.append(sub);
+  b.onclick=()=>choose(i);$('nav').append(b);
+  $('select').add(new Option(names[id]+' · '+subtitles[id],i));
+});
+$('select').onchange=e=>choose(Number(e.target.value));
+$('#prev').onclick=()=>{if(step>0){step--;render()}};
+$('#next').onclick=()=>{step=(step+1)%cases[selected].steps.length;render()};
+function render(){
+  const c=cases[selected], r=c.steps[step], revoke=c.kind==='revoke';
+  const eth=c.asset==='0x'+'0'.repeat(40);
+  const asset=revoke?'Spending revocation':eth?'ETH transfer':'Token transfer';
+  $('select').value=selected;
+  [...$('nav').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===selected));
+  $('#kind').textContent=asset;
+  $('#count').textContent='Step '+(step+1)+' / '+c.steps.length;
+  let [title,message]=descriptions[r.state];
+  if(revoke && r.state==='reviewed')message='The request would invalidate older transfers signed for this spending nonce. It moves no funds.';
+  if(revoke && r.state==='confirmed_local'){
+    title='Revoked on the local chain';
+    message='The receipt shows the spending nonce advanced. This observation can still change if the chain rolls back.';
+  }
+  if(c.id==='2' && r.state==='confirmed_local')message='The original hash led to a confirmed token transfer on the lab chain. No second submission was needed.';
+  $('#title').textContent=title;$('#message').textContent=message;
+  $('#prev').disabled=step===0;
+  $('#next').textContent=step===c.steps.length-1?'Replay from start':r.state==='submission_unknown'?'See lookup result →':'Next step →';
+  const track=$('.track'),focused=track.contains(document.activeElement);
+  track.replaceChildren(...c.steps.map((s,i)=>{
+    const b=document.createElement('button');
+    b.setAttribute('aria-label','Step '+(i+1)+' of '+c.steps.length);
+    if(i<step)b.className='filled';
+    if(i===step)b.setAttribute('aria-current','step');
+    b.onclick=()=>{step=i;render()};return b;
+  }));
+  if(focused)track.children[step].focus();
+  const facts=revoke?[['Asset movement','None']]:[
+    ['Requested amount',c.amount+(eth?' wei':' raw units')],
+    ['Recipient',c.recipient.slice(0,8)+'…'+c.recipient.slice(-6)],
+    ['Requested relay fee',c.fee+' wei']];
+  facts.push(['Spending nonce',c.nonce],['Approvals',r.signers.length+' of 2 required']);
+  $('#facts').replaceChildren();
+  for(const [k,v] of facts){
+    const dt=document.createElement('dt'),dd=document.createElement('dd');
+    dt.textContent=k;dd.textContent=v;$('#facts').append(dt,dd);
+  }
+  const {steps,...op}=c;
+  $('#raw').textContent='PQ-10 / results/workflow.json\n'+JSON.stringify({...op,...r},null,2);
+}
+render();
+</script>
+</html>
