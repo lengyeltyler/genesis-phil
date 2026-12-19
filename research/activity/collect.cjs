@@ -18,15 +18,39 @@ async function collect() {
   assert.equal(await rpc.send('eth_chainId', []), '0x7a69');
   const lab = await require('../pq-10/workflow.cjs').openLab();
   try {
-    const {account,chain,token} = lab.info();
-    const balance = await rpc.send('eth_getBalance', [account,'latest']);
-    const accountView = {account,chain,token,eth:req('ethers').formatEther(balance)};
+    const {account,chain,token,signerSlots} = lab.info();
+    const {Interface,formatEther,keccak256,ZeroAddress} = req('ethers');
+    const block = await rpc.send('eth_blockNumber', []);
+    const abi = new Interface([
+      'function balanceOf(address) view returns (uint256)',
+      'function spendNonce() view returns (uint256)',
+      'function keys(uint256) view returns (bytes32)'
+    ]);
+    async function read(to,method,...args) {
+      const data = abi.encodeFunctionData(method,args);
+      const raw = await rpc.send('eth_call',[{to,data},block]);
+      return abi.decodeFunctionResult(method,raw)[0];
+    }
+    const balance = await rpc.send('eth_getBalance', [account,block]);
+    const units = await read(token,'balanceOf',account);
+    const nonceAtStart = String(await read(account,'spendNonce'));
+    const slots = [];
+    for (const slot of [0,1,2]) {
+      const key = await read(account,'keys',slot);
+      assert(BigInt(key)!==0n);
+      slots.push({slot,fingerprint:keccak256(key),configured:signerSlots.includes(slot)});
+    }
+    assert.equal(new Set(slots.map(s=>s.fingerprint)).size,3);
+    const accountView = {account,chain,token,eth:formatEther(balance),wei:String(BigInt(balance)),
+      units:String(units),slots,block:String(BigInt(block)),nonceAtStart};
     const publish = () => {
       const drafts = lab.list().map(({id,kind,state,request,digest,signers,hash}) => {
         assert(['prepared','reviewed'].includes(state) && hash===null && signers.length===0);
         const {nonce,asset,amount,recipient,fee,feeRecipient,validAfter,validUntil} = request;
         const type = kind==='revoke' ? 'revoke' : asset===token ? 'token' : 'eth';
-        if (type==='eth') assert.equal(asset,req('ethers').ZeroAddress);
+        assert.equal(nonce,nonceAtStart);
+        if (type==='eth') assert.equal(asset,ZeroAddress);
+        else if (type==='token') assert.equal(asset,token);
         return {id,type,state,nonce,amount,recipient,fee,feeRecipient,validAfter,validUntil,digest};
       });
       process.send({...accountView,drafts});

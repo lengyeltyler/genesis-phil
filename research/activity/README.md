@@ -10,6 +10,14 @@ The viewer starts a separate fixed-purpose process. It receives selected public 
 
 The lab closes and removes temporary signer stores after review. A hard interruption could leave temporary files. The page labels the final snapshot and stops polling. Ctrl+C closes the listener, otherwise it stops after 15 minutes. An open page may retain the snapshot until closed. Relaunch for fresh data.
 
+## Explore the wallet
+
+- **Requests** compares the successful outcome of each alternative using exact integer arithmetic. The worker reads the ETH balance, raw token balance, spending nonce and three enrolled public keys at one setup block. Review happens at later local checkpoints. Amounts assume the fixed lab recipients and fee beneficiaries. Network gas is separate from the wallet relay fee. No transfer is simulated or executed by this preview.
+- **Signers** identifies three distinct contract keys by their Keccak-256 fingerprints. Only slots 0 and 2 have configured signers in PQ-10. Uncheck either to see how the example falls below the two-key requirement, then reset. This is local page state only. Configuration describes the run and cannot establish current access, separate devices or a recoverable backup.
+- **Recovery** explains missing signers, ambiguous submissions, missing receipts and the scope of revocation. This is guidance only. No request goes back to the worker.
+
 ## Focused validation
 
 On macOS the worker produced an initial account view, then prepared and reviewed each of three requests with zero approvals. The viewer served the page and snapshot and refused the bare root, POST, wrong Host, foreign Origin, cross-site fetch, sign path and extra query. Browser inspection covered all three detail views. These checks cover the new connection only. The 828 previously recorded PQ-18 checks were not repeated.
+
+The overview run read 10 test ETH and 1,000,000 raw lab-token units. The browser showed the 1,010 wei ETH cost, the 999,000 remaining token units after a hypothetical transfer and zero asset movement for revocation. The local exercise went from two available signers to one, then zero, then two after reset. The missing-receipt guidance opened. No approvals were collected.

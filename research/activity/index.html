@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Phil · Lab activity</title>
+<title>Phil · Wallet overview</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;background:#f4f6f1;color:#132f2b;font:16px/1.5 system-ui,sans-serif;max-width:1100px;padding:0 30px}
@@ -34,22 +34,72 @@ dd{margin:2px 0;overflow-wrap:anywhere;font-weight:550}
 footer{font-size:13px;color:#516660;border-top:1px solid #d6dfd8;margin:26px 0;padding-top:16px}
 #status{font-weight:550}
 @media(max-width:720px){body{padding:0 16px}.grid{grid-template-columns:1fr;gap:6px}.hero,article{padding:18px}button{padding:12px}small{font-size:10px}footer{display:block}code{font-size:13px}}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:24px;margin:20px 0}
+.tabs button{width:auto;padding:8px 0;border:0;border-bottom:3px solid transparent;background:none;border-radius:0;font-weight:650;margin:0;color:#516660}
+.tabs button[aria-pressed=true]{box-shadow:none;color:#113b35;border-color:#327461}
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin-bottom:18px}
+.hero strong{font-size:clamp(28px,4vw,43px);letter-spacing:-.045em;margin:0}
+.hero:after{opacity:.4}
+.wide{grid-column:1/-1}
+summary{cursor:pointer;font-weight:600;padding:12px 0}
+details{margin-top:15px;border-top:1px solid #d6dfd8}
+details dl{margin:0}
+.effect{background:#edf5ea;border-radius:12px;padding:15px;margin:12px 0}
+.effect p{margin-top:6px;color:#21443b}
+.warn{background:#fff2d9}
+article h3{margin:16px 0 8px}
+.slot{padding:12px 0;border-bottom:1px solid #d6dfd8}
+.slot label{display:block;cursor:pointer;font-weight:600}
+.slot input{width:18px;height:18px;vertical-align:middle;accent-color:#327461}
+.slot code{color:#516660;margin:5px 0}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #be762d;outline-offset:2px}
+@media(max-width:720px){.hero{grid-template-columns:1fr 1fr;gap:10px}.hero strong{font-size:23px}.tabs{gap:14px}.tabs button{font-size:14px}.label{font-size:10px}strong{overflow-wrap:anywhere}}
 </style>
 <header><div class="logo line"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#133c35"/><path d="M10 25V8H18A6 6 0 0 1 18 20H15V14" stroke="#c7f3a8" stroke-width="3" fill="none"/></svg>Phil</div><small>Read only · Local 31337</small></header>
 <main>
-<h1>Wallet activity</h1>
+<h1>Wallet overview</h1>
 <p id="status" role="status">Starting the disposable chain. This can take a minute.</p>
 <div class="hero">
-<div class="label">Disposable balance</div>
-<strong id="balance">Loading…</strong>
-<code id="account"></code>
-<p>Test account only. Never send funds to this address.</p>
+<div><div class="label">Test ETH</div><strong id="balance">Loading…</strong></div>
+<div><div class="label">Lab token · raw units</div><strong id="tokens">—</strong></div>
+<div class="wide"><code id="account"></code>
+<p>Test account only. Never send funds to this address.</p></div>
 </div>
-<h2>Review requests</h2>
-<p>Each draft uses the same spending nonce. These are alternatives. No transfer or revocation was signed or sent.</p>
+<div id="workspace" hidden>
+<nav class="tabs" aria-label="Wallet views">
+<button aria-pressed="true" aria-controls="requests">Requests</button>
+<button aria-pressed="false" aria-controls="access">Signers</button>
+<button aria-pressed="false" aria-controls="help">Recovery</button>
+</nav>
+<section id="requests"><h2>Compare requests</h2>
+<p>These drafts compete for the same spending slot. Only one can take effect. None was signed or sent.</p>
 <div class="grid">
-<nav aria-label="Select a draft"></nav>
+<nav id="choices" aria-label="Select a draft"></nav>
 <article aria-live="polite"><p>Waiting for the first draft.</p></article>
+</div>
+</section>
+<section id="access" hidden>
+<h2>Who could approve?</h2>
+<p>Two different keys must agree. All three keys were enrolled. Only two were set up for signing on this computer.</p>
+<div class="grid">
+<article><h3>Test a lost signer</h3><p>Uncheck a signer to see what would happen. This changes only the example.</p>
+<div id="slots"></div><button id="reset">Reset example</button></article>
+<article><div id="availability" role="status" class="effect"></div>
+<h3>After the lab closes</h3><p>The disposable signer stores are removed on normal shutdown. A fingerprint identifies a public key. It cannot restore access.</p>
+<details><summary>How these keys are identified</summary><p>Each short fingerprint comes from the Keccak-256 hash of a public key read from the local contract. Signer numbers start at one here. The corresponding contract slots start at zero.</p><div id="fingerprints"></div></details></article>
+</div>
+</section>
+<section id="help" hidden>
+<h2>When something goes wrong</h2>
+<p>Practice only. This screen cannot recover keys, resend a request or cancel a transfer.</p>
+<article>
+<details open><summary>A signer is missing</summary><p>Check which independent signers are still available. With fewer than two, this account cannot approve a change through its normal two-key policy. Check the Signers tab to see which enrolled key had no configured signer. Starting another lab creates new keys and does not restore the old ones.</p></details>
+<details><summary>I never got a reply after sending</summary><p>Keep the original transaction hash and check that attempt before considering another transfer. A lost reply does not prove failure. These unsigned drafts have no transaction hash. The request digest below each preview cannot substitute for one.</p></details>
+<details><summary>A receipt disappeared</summary><p>Pause. A chain change can undo an earlier confirmation. An older signed request may become usable again. Preserve the original evidence and check the account’s current spending slot and transaction history before acting.</p></details>
+<details><summary>I want to cancel a request</summary><p>These drafts have no approvals. A spending revocation would invalidate all outstanding transfers for the current spending slot only once it takes effect. A transfer could win the race. Revocation does not remove a signer or cancel a pending key change.</p></details>
+</article>
+</section>
 </div>
 </main>
 <footer><span>Phil research · PQ-10</span><span>Local proofs only · Both test signers share one computer</span></footer>
@@ -63,10 +113,48 @@ function element(tag,text){
   el.textContent=text;
   return el;
 }
+for(const tab of document.querySelectorAll('.tabs button')){
+  tab.onclick=()=>{
+    for(const b of document.querySelectorAll('.tabs button')){
+      b.setAttribute('aria-pressed',b===tab);
+      document.getElementById(b.getAttribute('aria-controls')).hidden=b!==tab;
+    }
+  };
+}
+function availability(){
+  const count=$('#slots').querySelectorAll('input:checked').length;
+  const box=$('#availability');
+  box.classList.toggle('warn',count<2);
+  box.replaceChildren(element('b',count+' of 2 required signers in this example'),
+    element('p',count>=2?'The example meets the signer count. No approval has been given.':'Approval would stop. The same key cannot count twice.'));
+}
+function showSlots(){
+  for(const {slot,fingerprint,configured} of snapshot.slots){
+    const row=element('div',''),label=element('label',''),check=document.createElement('input');
+    row.className='slot';
+    check.type='checkbox';check.disabled=!configured;check.checked=configured;check.onchange=availability;
+    label.append(check,' Signer '+(slot+1));
+    row.append(label,element('code',fingerprint.slice(0,10)+'…'+fingerprint.slice(-6)),
+      element('p',configured?'Configured in this run':'Enrolled only'));
+    $('#slots').append(row);
+    $('#fingerprints').append(element('p','Slot '+slot),element('code',fingerprint));
+  }
+  $('#reset').onclick=()=>{
+    for(const check of $('#slots').querySelectorAll('input'))check.checked=!check.disabled;
+    availability();
+  };
+  availability();
+}
+const format=value=>BigInt(value).toLocaleString('en-US');
+function ether(wei){
+  const unit=10n**18n;
+  const fraction=String(wei%unit).padStart(18,'0').replace(/0+$/,'');
+  return String(wei/unit)+(fraction?'.'+fraction:'');
+}
 function showDraft(){
   const draft=snapshot.drafts.find(d=>d.id===selected);
   if(!draft)return;
-  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',button.value===selected);
+  for(const button of document.querySelectorAll('#choices button'))button.setAttribute('aria-pressed',button.value===selected);
   const fields=document.createElement('dl');
   const add=(key,value,mono=false)=>{
     const dd=document.createElement('dd');
@@ -74,7 +162,20 @@ function showDraft(){
     fields.append(element('dt',key),dd);
   };
   const revoke=draft.type==='revoke';
-  const message=revoke?'This would invalidate transfers signed for the current spending nonce. It would move no assets.':'The amount and relay fee are proposed values. The balance has not changed.';
+  const token=draft.type==='token';
+  const fee=revoke?0n:BigInt(draft.fee);
+  const wei=fee+(draft.type==='eth'?BigInt(draft.amount):0n);
+  const units=token?BigInt(draft.amount):0n;
+  const effect=element('div','');
+  effect.className='effect';
+  effect.append(element('b',revoke?'No assets would move':token?
+    format(units)+' token units + '+format(fee)+' wei relay fee':format(wei)+' wei total, including the relay fee'),
+    element('p',revoke?'If included first, this would invalidate all transfers signed for this spending slot. It cannot undo a completed payment.':
+    'On success, the wallet would have '+ether(BigInt(snapshot.wei)-wei)+' test ETH and '+format(BigInt(snapshot.units)-units)+' raw token units left.'));
+  const message=revoke?'A pending transfer could still be included first. The wallet pays no revocation fee.':
+    'If this transfer takes effect, the other drafts can no longer be used. A failed asset transfer can also use the spending slot.';
+  const technical=element('details','');
+  technical.append(element('summary','Technical details'));
   if(!revoke){
     add('Amount',draft.amount+(draft.type==='eth'?' wei':' raw token units'));
     add('Recipient',draft.recipient,true);
@@ -82,17 +183,24 @@ function showDraft(){
     add('Relay fee',draft.fee+' wei');
     add('Fee recipient',draft.feeRecipient,true);
   }
-  add('Spending nonce',draft.nonce);
-  add('Approvals','0 of 2 required');
-  add('Request digest',draft.digest||'Awaiting proof review',true);
-  $('article').replaceChildren(element('h2',names[draft.type]),element('p',message),fields);
+  const evidence=element('dl','');
+  const raw=(k,v)=>evidence.append(element('dt',k),element('dd',v));
+  raw('Balance snapshot · local block',snapshot.block);
+  if(!revoke)raw('Wallet cost in test ETH',ether(wei)+' ETH · 1 wei is the smallest unit of ETH');
+  raw('Spending nonce if successful',draft.nonce+' → '+(BigInt(draft.nonce)+1n));
+  raw('Request window · Unix seconds',draft.validAfter+' – '+draft.validUntil);
+  raw('Request digest',draft.digest||'Awaiting proof review');
+  technical.append(evidence);
+  $('#requests article').replaceChildren(element('h2',names[draft.type]),element('p','0 of 2 approvals · Preview only'),effect,element('p',message),fields,technical);
 }
 function unavailable(message){
   $('#status').textContent=message;
+  $('#workspace').hidden=true;
+  $('#tokens').textContent='—';
   $('#balance').textContent='Unavailable';
   $('#account').textContent='';
-  $('nav').replaceChildren();
-  $('article').replaceChildren(element('p','No verified view available.'));
+  $('#choices').replaceChildren();
+  $('#requests article').replaceChildren(element('p','No verified view available.'));
 }
 async function refresh(){
   try{
@@ -107,11 +215,14 @@ async function refresh(){
     if(previous!==version){
       previous=version;snapshot=data;
       $('#status').textContent=closed?'Snapshot from '+new Date(data.finished).toLocaleTimeString()+'. Lab closed. Drafts are for inspection only.':'Lab open. Reviewing disposable requests…';
-      $('#balance').textContent=data.eth+' test ETH';
+      $('#balance').textContent=data.eth;
+      $('#tokens').textContent=format(data.units);
+      if(!$('#slots').children.length)showSlots();
+      $('#workspace').hidden=false;
       $('#account').textContent=data.account;
       selected??=data.drafts[0]?.id;
-      const focused=document.activeElement.closest('nav button')?.value;
-      $('nav').replaceChildren(...data.drafts.map(d=>{
+      const focused=document.activeElement.closest('#choices button')?.value;
+      $('#choices').replaceChildren(...data.drafts.map(d=>{
         const b=document.createElement('button');
         b.value=d.id;
         b.append(element('b',names[d.type]),element('span',d.state==='reviewed'?'Proofs checked · Unsigned':'Draft · Awaiting review'));
