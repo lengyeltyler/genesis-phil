@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phil · Lab activity</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#f4f6f1;color:#132f2b;font:16px/1.5 system-ui,sans-serif;max-width:1100px;padding:0 30px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:22px 0;border-bottom:1px solid #d6dfd8}
+.logo{font-size:28px;font-weight:800;letter-spacing:-1.6px}
+small,.label{font:600 12px/1.6 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}
+small{background:#e1ebdd;border-radius:20px;padding:6px 14px}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.14;margin:0}
+h1{font-size:clamp(34px,5vw,48px);margin:28px 0 12px}
+h2{font-size:25px;margin-bottom:12px}
+p{margin:0;color:#516660}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:28px 32px;background:#113b35;border-radius:22px;color:white;margin:24px 0 30px}
+.hero p{color:#dceadb;font-size:14px}
+.hero .label{color:#c7f3a8}
+.hero strong{display:block;font-size:clamp(34px,5vw,50px);letter-spacing:-.05em;margin-bottom:8px}
+.hero:after{content:"";position:absolute;width:450px;height:450px;top:-130px;right:-90px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 12px,#a4d8b839 13px 14px);z-index:-1}
+code{display:block;overflow-wrap:anywhere;font-size:14px}
+.grid{display:grid;grid-template-columns:2fr 3fr;gap:24px;margin-top:18px}
+button{font:inherit;text-align:left;color:inherit;cursor:pointer;background:white;border:1px solid #d6dfd8;width:100%;margin-bottom:10px;border-radius:15px;padding:18px}
+button:hover{border-color:#327461}
+button[aria-pressed=true]{background:#dfeadb;box-shadow:inset 4px 0 #327461}
+button span{display:block;color:#516660;font-size:14px}
+article{background:white;border-radius:18px;border:1px solid #d6dfd8;min-width:0;padding:23px}
+article p{font-size:15px}
+dl{margin:14px 0 0}
+dt{padding-top:10px;font-size:13px;color:#516660}
+dd{margin:2px 0;overflow-wrap:anywhere;font-weight:550}
+footer{font-size:13px;color:#516660;border-top:1px solid #d6dfd8;margin:26px 0;padding-top:16px}
+#status{font-weight:550}
+@media(max-width:720px){body{padding:0 16px}.grid{grid-template-columns:1fr;gap:6px}.hero,article{padding:18px}button{padding:12px}small{font-size:10px}footer{display:block}code{font-size:13px}}
+</style>
+<header><div class="logo line"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#133c35"/><path d="M10 25V8H18A6 6 0 0 1 18 20H15V14" stroke="#c7f3a8" stroke-width="3" fill="none"/></svg>Phil</div><small>Read only · Local 31337</small></header>
+<main>
+<h1>Wallet activity</h1>
+<p id="status" role="status">Starting the disposable chain. This can take a minute.</p>
+<div class="hero">
+<div class="label">Disposable balance</div>
+<strong id="balance">Loading…</strong>
+<code id="account"></code>
+<p>Test account only. Never send funds to this address.</p>
+</div>
+<h2>Review requests</h2>
+<p>Each draft uses the same spending nonce. These are alternatives. No transfer or revocation was signed or sent.</p>
+<div class="grid">
+<nav aria-label="Select a draft"></nav>
+<article aria-live="polite"><p>Waiting for the first draft.</p></article>
+</div>
+</main>
+<footer><span>Phil research · PQ-10</span><span>Local proofs only · Both test signers share one computer</span></footer>
+<script>
+'use strict';
+const $=selector=>document.querySelector(selector);
+const names={eth:'ETH transfer',token:'Token transfer',revoke:'Spending revocation'};
+let selected, snapshot, previous;
+function element(tag,text){
+  const el=document.createElement(tag);
+  el.textContent=text;
+  return el;
+}
+function showDraft(){
+  const draft=snapshot.drafts.find(d=>d.id===selected);
+  if(!draft)return;
+  for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',button.value===selected);
+  const fields=document.createElement('dl');
+  const add=(key,value,mono=false)=>{
+    const dd=document.createElement('dd');
+    dd.append(mono?element('code',value):document.createTextNode(value));
+    fields.append(element('dt',key),dd);
+  };
+  const revoke=draft.type==='revoke';
+  const message=revoke?'This would invalidate transfers signed for the current spending nonce. It would move no assets.':'The amount and relay fee are proposed values. The balance has not changed.';
+  if(!revoke){
+    add('Amount',draft.amount+(draft.type==='eth'?' wei':' raw token units'));
+    add('Recipient',draft.recipient,true);
+    if(draft.type==='token')add('Lab token',snapshot.token,true);
+    add('Relay fee',draft.fee+' wei');
+    add('Fee recipient',draft.feeRecipient,true);
+  }
+  add('Spending nonce',draft.nonce);
+  add('Approvals','0 of 2 required');
+  add('Request digest',draft.digest||'Awaiting proof review',true);
+  $('article').replaceChildren(element('h2',names[draft.type]),element('p',message),fields);
+}
+function unavailable(message){
+  $('#status').textContent=message;
+  $('#balance').textContent='Unavailable';
+  $('#account').textContent='';
+  $('nav').replaceChildren();
+  $('article').replaceChildren(element('p','No verified view available.'));
+}
+async function refresh(){
+  try{
+    const response=await fetch('snapshot',{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(5000)});
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(data.phase==='failed')return unavailable('The lab did not finish. Check the terminal before restarting.');
+    if(data.phase==='starting')return setTimeout(refresh,800);
+    if(data.chain!==31337||!['collecting','closed'].includes(data.phase))throw Error();
+    const closed=data.phase==='closed';
+    const version=JSON.stringify(data);
+    if(previous!==version){
+      previous=version;snapshot=data;
+      $('#status').textContent=closed?'Snapshot from '+new Date(data.finished).toLocaleTimeString()+'. Lab closed. Drafts are for inspection only.':'Lab open. Reviewing disposable requests…';
+      $('#balance').textContent=data.eth+' test ETH';
+      $('#account').textContent=data.account;
+      selected??=data.drafts[0]?.id;
+      const focused=document.activeElement.closest('nav button')?.value;
+      $('nav').replaceChildren(...data.drafts.map(d=>{
+        const b=document.createElement('button');
+        b.value=d.id;
+        b.append(element('b',names[d.type]),element('span',d.state==='reviewed'?'Proofs checked · Unsigned':'Draft · Awaiting review'));
+        b.onclick=()=>{selected=d.id;showDraft()};
+        if(b.value===focused)requestAnimationFrame(()=>b.focus());
+        return b;
+      }));
+      showDraft();
+    }
+    if(!closed)setTimeout(refresh,650);
+  }catch{unavailable('Local connection unavailable. Start a fresh lab from the launcher.')}
+}
+refresh();
+</script>
+</html>

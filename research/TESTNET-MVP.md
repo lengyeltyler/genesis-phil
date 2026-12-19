@@ -4,7 +4,7 @@ December 16, 2026. This is the delivery plan for a test-only wallet. The first d
 
 ## Build on existing work
 
-Use the [offline replay](replay/README.md) to review the transaction experience without spending funds. Next, connect a read-only activity view to the existing disposable workflow’s public snapshots. Keep signing, approvals and recovery authority outside the viewer.
+Use the [offline replay](replay/README.md) to review the transaction experience without spending funds. The [local activity view](activity/README.md) now reads fresh PQ-10 snapshots for three unsigned requests. Next, make review easier by showing what changes for each alternative and how it affects outstanding approvals. Keep signing, approvals and recovery authority outside the viewer.
 
 Before adding a new implementation or test suite, identify the decision it will change. Reuse existing Phil workflows, maintained libraries and versioned upstream Ethereum fixtures where their assumptions fit. Check the integration points Phil owns, especially two distinct approvals, interrupted delivery and restored access. Repeat prior work when behavior, dependencies or trust assumptions change, or when independent evidence is missing. Preserve the release gates below.
 
