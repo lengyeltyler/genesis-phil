@@ -3,7 +3,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const req=require('node:module').createRequire(path.join(__dirname,'../pq-01/package.json')),e=req('ethers'),solc=req('solc'),hre=req('hardhat'),E=require('../pq-09/encoding.cjs'),{review}=require('../pq-09/review.cjs');
 const S=require('../pq-09/signer.cjs');
 const root=__dirname,cap=16777216n,clone=x=>JSON.parse(JSON.stringify(x)),json=x=>JSON.stringify(x,(_,v)=>typeof v==='bigint'?v.toString():v,2);
-async function openLab({testing=false}={}){
+async function openLab({testing=false,readOnlySetup=false}={}){
+ assert(typeof readOnlySetup==='boolean' && !(readOnlySetup && testing),'invalid lab mode');
  const sources={};for(const f of ['ControlV6Study.sol','TransferStudy.sol','Adversaries.sol'])sources[f]={content:fs.readFileSync(path.join(root,'../pq-06',f),'utf8')};sources['SLH128sV5Study.sol']={content:fs.readFileSync(path.join(root,'../pq-05/SLH128sV5Study.sol'),'utf8')};
  sources['TransferRevokeStudy.sol']={content:fs.readFileSync(path.join(root,'../pq-09/TransferRevokeStudy.sol'),'utf8')};
  const compiled=JSON.parse(solc.compile(JSON.stringify({language:'Solidity',sources,settings:{viaIR:true,optimizer:{enabled:true,runs:200},evmVersion:'cancun',outputSelection:{'*':{'*':['abi','evm.bytecode.object','storageLayout']}}}})));
@@ -35,7 +36,7 @@ async function openLab({testing=false}={}){
   temp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'phil-pq10-'));fs.chmodSync(temp,0o700);
   publisher=sph.keygen();const crypto=require('node:crypto');
   const update=anchor=>({anchor,signature:e.hexlify(sph.sign(e.getBytes(S.checkpointDigest(anchor)),publisher.secretKey,{context:e.toUtf8Bytes('Phil.PQ08.Checkpoint.v1')}))});
-  const devices=[0,2].map(slot=>({slot,password:crypto.randomBytes(32).toString('hex'),paths:{state:path.join(temp,'state',slot+'.json'),witness:path.join(temp,'witness',slot+'.json')}}));
+  const devices=(readOnlySetup?[0,1,2]:[0,2]).map(slot=>({slot,password:crypto.randomBytes(32).toString('hex'),paths:{state:path.join(temp,'state',slot+'.json'),witness:path.join(temp,'witness',slot+'.json')}}));
   let clockFloor=0,closed=false,busy=false;
   const clock=()=>Math.max(Math.floor(Date.now()/1000),clockFloor);
   async function fresh(){await rpc('evm_mine');const c=await capture();clockFloor=c.now;return c;}
@@ -63,7 +64,7 @@ async function openLab({testing=false}={}){
   }
   let afterSimulation=null,dropReply=false;
   const api={
-   info:()=>({chain:31337,account:enrollment.account,recipient:recipient.toLowerCase(),token:enrollment.token,signerSlots:[0,2],limits:'Disposable local lab; shared host and trusted checkpoint publisher; no Ethereum finality.'}),
+   info:()=>({chain:31337,account:enrollment.account,recipient:recipient.toLowerCase(),token:enrollment.token,signerSlots:devices.map(d=>d.slot),limits:'Disposable local lab; shared host and trusted checkpoint publisher; no Ethereum finality.'}),
    list:()=>[...operations.values()].map(snapshot),
    prepare:(kind)=>exclusive(async()=>{
     assert(['eth','token','revoke'].includes(kind),'choose eth, token or revoke');const c=await fresh();let request=c.packet.request;
@@ -111,6 +112,16 @@ async function openLab({testing=false}={}){
    }),
    close:async()=>{assert(!busy,'action in progress');closed=true;pairs.forEach(p=>p.secretKey.fill(0));publisher.secretKey.fill(0);fs.rmSync(temp,{recursive:true,force:true});}
   };
+  if(readOnlySetup){
+   // Confirm the three disposable stores open against their enrolled public keys.
+   for(const d of devices){
+    const saved=await S.inspect(d.paths,d.password);
+    assert.equal(saved.publicKey,keys[d.slot]);
+    assert.equal(saved.intents,0);
+   }
+   const {info,list,prepare,review,close}=api;
+   return Object.freeze({info,list,prepare,review,close});
+  }
   if(testing)api.testing={
    lostReply:()=>{dropReply=true;},
    tokenFailure:()=>{afterSimulation=()=>tx(token,'configure',[1,e.ZeroAddress,'0x']);},

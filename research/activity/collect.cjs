@@ -16,9 +16,11 @@ async function collect() {
   assert.equal(hre.network.name, 'hardhat');
   const rpc = hre.network.provider;
   assert.equal(await rpc.send('eth_chainId', []), '0x7a69');
-  const lab = await require('../pq-10/workflow.cjs').openLab();
+  const lab = await require('../pq-10/workflow.cjs').openLab({readOnlySetup:true});
   try {
+    assert.deepEqual(Object.keys(lab).sort(),['close','info','list','prepare','review']);
     const {account,chain,token,signerSlots} = lab.info();
+    assert.deepEqual(signerSlots,[0,1,2]);
     const {Interface,formatEther,keccak256,ZeroAddress} = req('ethers');
     const block = await rpc.send('eth_blockNumber', []);
     const abi = new Interface([

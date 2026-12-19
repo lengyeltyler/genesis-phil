@@ -55,11 +55,48 @@ article h3{margin:16px 0 8px}
 .slot code{color:#516660;margin:5px 0}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #be762d;outline-offset:2px}
 @media(max-width:720px){.hero{grid-template-columns:1fr 1fr;gap:10px}.hero strong{font-size:23px}.tabs{gap:14px}.tabs button{font-size:14px}.label{font-size:10px}strong{overflow-wrap:anywhere}}
+#setup{margin:24px 0}
+#setup article{padding:clamp(18px,4vw,42px)}
+#setup h2{font-size:clamp(27px,4vw,38px);margin:14px 0}
+#setup p{max-width:650px;font-size:16px}
+#setup .line{flex-wrap:wrap}
+.steps{display:flex;gap:6px;flex:1;max-width:200px}
+.steps span{height:5px;background:#d6dfd8;border-radius:5px;flex:1}
+.steps .done{background:#327461}
+.devices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0}
+.device{padding:18px;border-radius:15px;background:#edf5ea;min-width:0}
+.device b,.device code{display:block;margin-top:10px}
+.device svg{display:block;width:34px;height:34px;color:#276250}
+.device code{font-size:13px}
+.device span{font-size:14px}
+.devices button{margin:0;padding:17px}
+.devices button[aria-pressed=true]{background:#fff2d9;box-shadow:inset 3px 0 #b87920}
+.actions{margin-top:24px;display:flex;gap:10px;flex-wrap:wrap}
+.actions button,#tour{width:auto;padding:12px 18px;margin:0;font-weight:600}
+.actions .primary{background:#113b35;color:white}
+.actions .primary:hover{background:#235749}
+.actions button:disabled{opacity:.55;cursor:wait}
+#tour{font-size:14px;padding:9px 14px}
+#setup .note{font-size:14px;margin-top:16px}
+#lesson{margin:18px 0}
+@media(max-width:720px){.devices{grid-template-columns:1fr;gap:8px;margin:16px 0}.device{padding:12px}.device svg{float:left;margin:8px 14px 10px 0}.device b,.device code{margin:0}.device span{display:block}.steps{max-width:100px}}
 </style>
 <header><div class="logo line"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#133c35"/><path d="M10 25V8H18A6 6 0 0 1 18 20H15V14" stroke="#c7f3a8" stroke-width="3" fill="none"/></svg>Phil</div><small>Read only · Local 31337</small></header>
 <main>
-<h1>Wallet overview</h1>
+<h1>Welcome to Phil</h1>
 <p id="status" role="status">Starting the disposable chain. This can take a minute.</p>
+<section id="setup">
+<article>
+<div class="line"><span id="progress" class="label">Step 1 of 3</span><div class="steps" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<h2 tabindex="-1" id="prompt"></h2>
+<p id="intro"></p>
+<div class="devices"></div>
+<div id="lesson" class="effect" role="status" hidden></div>
+<p class="note" id="note"></p>
+<div class="actions"><button id="back">Back</button><button class="primary" id="forward"></button><button id="skip">Skip to overview</button></div>
+</article>
+</section>
+<div id="overview" hidden>
 <div class="hero">
 <div><div class="label">Test ETH</div><strong id="balance">Loading…</strong></div>
 <div><div class="label">Lab token · raw units</div><strong id="tokens">—</strong></div>
@@ -81,7 +118,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 </section>
 <section id="access" hidden>
 <h2>Who could approve?</h2>
-<p>Two different keys must agree. All three keys were enrolled. Only two were set up for signing on this computer.</p>
+<p>Two different keys must agree. All three keys were enrolled. All three disposable signers were created on this computer.</p>
 <div class="grid">
 <article><h3>Test a lost signer</h3><p>Uncheck a signer to see what would happen. This changes only the example.</p>
 <div id="slots"></div><button id="reset">Reset example</button></article>
@@ -94,15 +131,17 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <h2>When something goes wrong</h2>
 <p>Practice only. This screen cannot recover keys, resend a request or cancel a transfer.</p>
 <article>
-<details open><summary>A signer is missing</summary><p>Check which independent signers are still available. With fewer than two, this account cannot approve a change through its normal two-key policy. Check the Signers tab to see which enrolled key had no configured signer. Starting another lab creates new keys and does not restore the old ones.</p></details>
+<details open><summary>A signer is missing</summary><p>Check which independent signers are still available. With fewer than two, this account cannot approve a change through its normal two-key policy. If two remain, check both before considering replacement of the missing signer. Starting another lab creates new keys and does not restore the old ones.</p></details>
 <details><summary>I never got a reply after sending</summary><p>Keep the original transaction hash and check that attempt before considering another transfer. A lost reply does not prove failure. These unsigned drafts have no transaction hash. The request digest below each preview cannot substitute for one.</p></details>
 <details><summary>A receipt disappeared</summary><p>Pause. A chain change can undo an earlier confirmation. An older signed request may become usable again. Preserve the original evidence and check the account’s current spending slot and transaction history before acting.</p></details>
 <details><summary>I want to cancel a request</summary><p>These drafts have no approvals. A spending revocation would invalidate all outstanding transfers for the current spending slot only once it takes effect. A transfer could win the race. Revocation does not remove a signer or cancel a pending key change.</p></details>
 </article>
 </section>
 </div>
+<button id="tour">Replay setup</button>
+</div>
 </main>
-<footer><span>Phil research · PQ-10</span><span>Local proofs only · Both test signers share one computer</span></footer>
+<footer><span>Phil research · PQ-10</span><span>Local proofs only · All test signers share one computer</span></footer>
 <script>
 'use strict';
 const $=selector=>document.querySelector(selector);
@@ -125,17 +164,17 @@ function availability(){
   const count=$('#slots').querySelectorAll('input:checked').length;
   const box=$('#availability');
   box.classList.toggle('warn',count<2);
-  box.replaceChildren(element('b',count+' of 2 required signers in this example'),
-    element('p',count>=2?'The example meets the signer count. No approval has been given.':'Approval would stop. The same key cannot count twice.'));
+  box.replaceChildren(element('b',count+' available · 2 required'),
+    element('p',count===3?'One could be lost and two would remain.':count===2?'The remaining two meet the threshold. Losing another would stop approval.':'Approval would stop. The same key cannot count twice.'));
 }
 function showSlots(){
   for(const {slot,fingerprint,configured} of snapshot.slots){
     const row=element('div',''),label=element('label',''),check=document.createElement('input');
     row.className='slot';
     check.type='checkbox';check.disabled=!configured;check.checked=configured;check.onchange=availability;
-    label.append(check,' Signer '+(slot+1));
+    label.append(check,' Signer '+(slot+1)+' · '+roles[slot]);
     row.append(label,element('code',fingerprint.slice(0,10)+'…'+fingerprint.slice(-6)),
-      element('p',configured?'Configured in this run':'Enrolled only'));
+      element('p',configured?'Example role · Local test key':'Enrolled only'));
     $('#slots').append(row);
     $('#fingerprints').append(element('p','Slot '+slot),element('code',fingerprint));
   }
@@ -194,6 +233,10 @@ function showDraft(){
   $('#requests article').replaceChildren(element('h2',names[draft.type]),element('p','0 of 2 approvals · Preview only'),effect,element('p',message),fields,technical);
 }
 function unavailable(message){
+  $('#setup').hidden=true;
+  $('#tour').hidden=true;
+  $('#overview').hidden=false;
+  $('h1').textContent='Lab unavailable';
   $('#status').textContent=message;
   $('#workspace').hidden=true;
   $('#tokens').textContent='—';
@@ -214,10 +257,14 @@ async function refresh(){
     const version=JSON.stringify(data);
     if(previous!==version){
       previous=version;snapshot=data;
-      $('#status').textContent=closed?'Snapshot from '+new Date(data.finished).toLocaleTimeString()+'. Lab closed. Drafts are for inspection only.':'Lab open. Reviewing disposable requests…';
+      $('#status').textContent=closed?'Local snapshot · '+new Date(data.finished).toLocaleTimeString()+' · Lab closed. Practice only.':'Three test signers created. Checking unsigned drafts…';
       $('#balance').textContent=data.eth;
       $('#tokens').textContent=format(data.units);
-      if(!$('#slots').children.length)showSlots();
+      if(!$('#slots').children.length){
+        if(data.slots.length!==3||!data.slots.every((s,i)=>s.slot===i && s.configured))throw Error();
+        showSlots();
+        if(!$('#setup').hidden)setupPage();
+      }
       $('#workspace').hidden=false;
       $('#account').textContent=data.account;
       selected??=data.drafts[0]?.id;
@@ -235,6 +282,92 @@ async function refresh(){
     if(!closed)setTimeout(refresh,650);
   }catch{unavailable('Local connection unavailable. Start a fresh lab from the launcher.')}
 }
+// Example roles exist only in this page. No pairing, secrets or device identifiers.
+const roles=['Computer','Phone','Offline device'];
+const icons=[
+  'M3 4H29V22H3ZM16 22V27M10 28H22',
+  'M9 2H23Q25 2 25 4V28Q25 30 23 30H9Q7 30 7 28V4Q7 2 9 2ZM13 6H19M15 26H17',
+  'M4 6H28V26H4ZM8 11H24V17H8ZM10 22H11M15 22H16M20 22H21'
+];
+let page=0,lost=null;
+function deviceCard(i){
+  const slot=snapshot?.slots[i];
+  const card=document.createElement(page===2?'button':'div');
+  card.className='device';
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'), path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 32 32');
+  svg.setAttribute('aria-hidden','true');
+  path.setAttribute('d',icons[i]);
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke','currentColor');
+  path.setAttribute('stroke-width','2');
+  svg.append(path);
+  card.append(svg,element('b',roles[i]));
+  if(page===0)card.append(element('span','Example signer '+(i+1)));
+  else if(page===1)card.append(element('code',slot?slot.fingerprint.slice(0,10)+'…'+slot.fingerprint.slice(-6):'Creating key…'));
+  else {
+    card.append(element('span','Available'));
+    card.onclick=()=>{lost=i;showLoss()};
+  }
+  return card;
+}
+function showLoss(){
+  const cards=[...document.querySelectorAll('.devices button')];
+  cards.forEach((card,i)=>{
+    card.setAttribute('aria-pressed',i===lost);
+    card.querySelector('span').textContent=i===lost?'Missing in example':'Available';
+  });
+  $('#lesson').hidden=lost===null;
+  if(lost===null)return;
+  const pair=roles.filter((_,i)=>i!==lost);
+  $('#lesson').replaceChildren(element('b',pair.join(' + ')+' · 2 remaining'),
+    element('p','These two would still meet the approval rule if they were independent and accessible. Losing either one now would stop approvals. The missing key is still enrolled.'));
+  $('#forward').disabled=false;
+}
+function setupPage(){
+  $('#progress').textContent='Step '+(page+1)+' of 3';
+  document.querySelectorAll('.steps span').forEach((bar,i)=>bar.classList.toggle('done',i<=page));
+  $('#prompt').textContent=['One wallet, three signers','Meet your test keys','Imagine losing a device'][page];
+  $('#intro').textContent=[
+    'A signer is a key that can approve a request. Phil requires two different keys. With three independent signers, you could lose one and still have two.',
+    'Each public key has its own short identifier. In this lab, Phil checks that each saved signer opens with the key enrolled in its place.',
+    'Choose the device you lost. See which two would still be able to approve together. You can try any of the three.'
+  ][page];
+  $('#note').textContent=[
+    'This rehearsal uses one computer. The device names are examples. No phone or offline device is paired. Never enter a recovery phrase.',
+    'A fingerprint cannot restore a key. The lab removes its temporary stores on normal exit. Starting again creates different keys.',
+    'All three test signers share this computer. Losing it could affect all three. This exercise changes no keys and grants no approval.'
+  ][page];
+  $('.devices').replaceChildren(...roles.map((_,i)=>deviceCard(i)));
+  $('#back').hidden=page===0;
+  $('#forward').textContent=['Explore setup',snapshot?'Try device loss':'Waiting for test keys…','View wallet'][page];
+  $('#forward').disabled=(page===1&&!snapshot)||(page===2&&lost===null);
+  $('#lesson').hidden=true;
+  if(page===2)showLoss();
+}
+function navigate(next){
+  const overview=next===3;
+  $('#setup').hidden=overview;
+  $('#overview').hidden=!overview;
+  $('h1').textContent=overview?'Wallet overview':'Welcome to Phil';
+  if(!overview){
+    page=next;
+    setupPage();
+    $('#prompt').focus({preventScroll:true});
+  }else{
+    $('.tabs button').click();
+    $('#reset').click();
+    $('h1').tabIndex=-1;
+    $('h1').focus({preventScroll:true});
+  }
+  window.scrollTo(0,0);
+}
+$('#tour').onclick=()=>{lost=null;navigate(0)};
+$('#back').onclick=()=>navigate(page-1);
+$('#forward').onclick=()=>navigate(page+1);
+$('#skip').onclick=()=>navigate(3);
+setupPage();
 refresh();
 </script>
 </html>

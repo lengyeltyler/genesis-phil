@@ -4,6 +4,8 @@ Double-click [Start-Phil-Activity.command](../../Start-Phil-Activity.command) in
 
 Allow about a minute. A new [PQ-10 lab](../pq-10/README.md) creates test keys, deploys disposable contracts and funds them inside Hardhat on chain 31337. The deterministic deployment address may repeat on different runs. Never send funds there. The underlying lab signs its own test checkpoints. Neither the worker nor the page calls the operation signing or submission functions.
 
+Follow the three setup screens or skip to the overview. The local worker starts independently of browser clicks. Computer, phone and offline device are illustrative labels for the three slots. No device is connected. Selecting a missing role shows which two remain under the contract policy. It never tests signing, destroys a key or recovers a device. Replay setup uses the current snapshot. Relaunch to create fresh keys.
+
 Select ETH, token or revocation to inspect one of three competing drafts. All use the same spending nonce. A nonce identifies the spending position that an operation would consume. A checked proof means the lab reviewed a draft and matched its digest to the local contract. It grants no approval. The page shows the account balance read during setup. For recorded examples of later stages see the [offline replay](../replay/README.md).
 
 The viewer starts a separate fixed-purpose process. It receives selected public snapshot fields over IPC. Only GET requests for the page and snapshot at a random local path are supported. Keep the URL private. This assumes a trusted local machine and trusted dependencies. The viewer sees no signer store, approval command, wallet connection or RPC endpoint. PQ-18 stays disconnected.
@@ -13,11 +15,13 @@ The lab closes and removes temporary signer stores after review. A hard interrup
 ## Explore the wallet
 
 - **Requests** compares the successful outcome of each alternative using exact integer arithmetic. The worker reads the ETH balance, raw token balance, spending nonce and three enrolled public keys at one setup block. Review happens at later local checkpoints. Amounts assume the fixed lab recipients and fee beneficiaries. Network gas is separate from the wallet relay fee. No transfer is simulated or executed by this preview.
-- **Signers** identifies three distinct contract keys by their Keccak-256 fingerprints. Only slots 0 and 2 have configured signers in PQ-10. Uncheck either to see how the example falls below the two-key requirement, then reset. This is local page state only. Configuration describes the run and cannot establish current access, separate devices or a recoverable backup.
+- **Signers** identifies three distinct contract keys by their Keccak-256 fingerprints. The activity worker opts into three configured signers. Uncheck one to see two remain, then another to see approval stop. Reset to restore the example. This is local page state only. Configuration describes the run and cannot establish current access, separate devices or a recoverable backup.
 - **Recovery** explains missing signers, ambiguous submissions, missing receipts and the scope of revocation. This is guidance only. No request goes back to the worker.
 
 ## Focused validation
 
 On macOS the worker produced an initial account view, then prepared and reviewed each of three requests with zero approvals. The viewer served the page and snapshot and refused the bare root, POST, wrong Host, foreign Origin, cross-site fetch, sign path and extra query. Browser inspection covered all three detail views. These checks cover the new connection only. The 828 previously recorded PQ-18 checks were not repeated.
 
-The overview run read 10 test ETH and 1,000,000 raw lab-token units. The browser showed the 1,010 wei ETH cost, the 999,000 remaining token units after a hypothetical transfer and zero asset movement for revocation. The local exercise went from two available signers to one, then zero, then two after reset. The missing-receipt guidance opened. No approvals were collected.
+The overview run read 10 test ETH and 1,000,000 raw lab-token units. The browser showed the 1,010 wei ETH cost, the 999,000 remaining token units after a hypothetical transfer and zero asset movement for revocation. The original two-store exercise went from two available signers to one, then zero, then two after reset. The missing-receipt guidance opened. No approvals were collected.
+
+The December 19 onboarding check opened all three signer stores and returned three reviewed unsigned drafts. The default workflow separately retained slots 0 and 2 and reviewed an ETH draft. Mixed setup and testing mode was refused. Browser checks covered all three hypothetical missing devices, the drop to one remaining signer after two losses, replay and skip. The surviving pairs were displayed, not asked to sign.
