@@ -1,28 +1,48 @@
-# Phil local activity
+# PQ-10: combined local workflow
 
-Double-click [Start-Phil-Activity.command](../../Start-Phil-Activity.command) in the Mac checkout. Alternatively run `node research/activity/view.cjs` from the repository root and open the printed loopback URL. Use Node 22.14.0 with the existing locked PQ-01 and PQ-07 dependencies. For a clean checkout, follow the two npm ci steps in [the lab setup](../pq-18/RELAY-LEDGER.md#reproduce). The launcher installs nothing.
+This milestone integrates the unchanged PQ-09 account, proof reviewer and encrypted signers into a disposable terminal rehearsal. It is not the production Phil app. The integration review was performed by Codex; Claude has not reviewed PQ-10.
 
-Allow about a minute. A new [PQ-10 lab](../pq-10/README.md) creates test keys, deploys disposable contracts and funds them inside Hardhat on chain 31337. The deterministic deployment address may repeat on different runs. Never send funds there. The underlying lab signs its own test checkpoints. Neither the worker nor the page calls the operation signing or submission functions.
+## Run
 
-Follow the three setup screens or skip to the overview. The local worker starts independently of browser clicks. Computer, phone and offline device are illustrative labels for the three slots. No device is connected. Selecting a missing role shows which two remain under the contract policy. It never tests signing, destroys a key or recovers a device. Replay setup uses the current snapshot. Relaunch to create fresh keys.
+With existing PQ-01 and PQ-07 locked dependencies installed, from the repository root:
 
-Select ETH, token or revocation to inspect one of three competing drafts. All use the same spending nonce. A nonce identifies the spending position that an operation would consume. A checked proof means the lab reviewed a draft and matched its digest to the local contract. It grants no approval. The page shows the account balance read during setup. For recorded examples of later stages see the [offline replay](../replay/README.md).
+```sh
+node research/pq-10/cli.cjs
+```
 
-The viewer starts a separate fixed-purpose process. It receives selected public snapshot fields over IPC. Only GET requests for the page and snapshot at a random local path are supported. Keep the URL private. This assumes a trusted local machine and trusted dependencies. The viewer sees no signer store, approval command, wallet connection or RPC endpoint. PQ-18 stays disconnected.
+Startup compiles and deploys a fresh local chain and creates disposable keys. Allow roughly a minute depending on the machine. The CLI selects the existing PQ-01 Hardhat project itself. No external RPC endpoint is accepted. For automated validation, from `research/pq-01`:
 
-The lab closes and removes temporary signer stores after review. A hard interruption could leave temporary files. The page labels the final snapshot and stops polling. Ctrl+C closes the listener, otherwise it stops after 15 minutes. An open page may retain the snapshot until closed. Relaunch for fresh data.
+```sh
+node ../pq-10/run.cjs
+```
 
-## Explore the wallet
+A normal interactive sequence is:
 
-- **Requests** compares the successful outcome of each alternative using exact integer arithmetic. The worker reads the ETH balance, raw token balance, spending nonce and three enrolled public keys at one setup block. Review happens at later local checkpoints. Amounts assume the fixed lab recipients and fee beneficiaries. Network gas is separate from the wallet relay fee. No transfer is simulated or executed by this preview.
-- **Signers** identifies three distinct contract keys by their Keccak-256 fingerprints. The activity worker opts into three configured signers. Uncheck one to see two remain, then another to see approval stop. Reset to restore the example. This is local page state only. Configuration describes the run and cannot establish current access, separate devices or a recoverable backup.
-- **Recovery** explains missing signers, ambiguous submissions, missing receipts and the scope of revocation. This is guidance only. No request goes back to the worker.
+```text
+prepare eth
+review 1
+sign 1 0
+sign 1 2
+submit 1
+check 1
+exit
+```
 
-## Focused validation
+For each signature, inspect the displayed account, asset, recipient, raw amount, fee, validity and nonce, then type the complete `APPROVE <digest>` shown by that signer. Submission requires a separate `SUBMIT 1`. Use `prepare token` or `prepare revoke` to exercise the other operations. All amounts and recipients are fixed laboratory fixtures, not an arbitrary-send interface. `list` displays snapshots; `check ID` reconciles a submitted hash. No human approval is automated by this CLI. The test runner uses explicit automatic approval callbacks on test keys only.
 
-On macOS the worker produced an initial account view, then prepared and reviewed each of three requests with zero approvals. The viewer served the page and snapshot and refused the bare root, POST, wrong Host, foreign Origin, cross-site fetch, sign path and extra query. Browser inspection covered all three detail views. These checks cover the new connection only. The 828 previously recorded PQ-18 checks were not repeated.
+## States and integrity
 
-The overview run read 10 test ETH and 1,000,000 raw lab-token units. The browser showed the 1,010 wei ETH cost, the 999,000 remaining token units after a hypothetical transfer and zero asset movement for revocation. The original two-store exercise went from two available signers to one, then zero, then two after reset. The missing-receipt guidance opened. No approvals were collected.
+Prepared, reviewed, partially signed, signed, submitted and confirmed-local are distinct. Review checks data; it does not mean consent or signature. Each signature refreshes the proof/checkpoint without changing the request, checks the current contract digest, verifies the signer response, and requires a distinct key. Submission refreshes and simulates again. A simulation is not a guarantee of the later result.
+
+The relay signs its own disposable Ethereum transaction before broadcasting and computes its hash locally. A lost response becomes `submission_unknown`; reconciliation looks up that exact hash. The coordinator does not silently create a replacement transaction. An unresolved or reorged operation blocks other submissions. There is no recovery/resubmission UI yet.
+
+Receipt status 1 is insufficient: a matching wallet event must confirm the digest and nonce. A false TransferResult becomes `confirmed_failed_local`, distinct from an outer revert (`reverted_local`). Previously observed receipts that disappear become `reorged`; revoked old signatures can become live again. These are observations of a local canonical chain, never Ethereum finality claims.
+
+## Boundaries
+
+Both signers, publisher and relay are on one computer. This does not establish device independence, physical isolation or malware resistance. Checkpoint publication remains trusted. Encrypted signer state and witness are individually atomic, not jointly atomic; paired rollback remains undetected. The coordinator's operation/hash journal is memory-only: ambiguous submission reconciliation works only within the current session. Normal exit deletes disposable signer stores. Abrupt termination can leave disposable files in the OS temporary directory; JavaScript memory wiping is best effort. Do not import real keys or use this with real assets.
+
+Control-key rotation and recovery remain in earlier standalone studies, not this interface. No production migration, recovery policy, durable relay journal, public-network finality, independent audit, proven worst-case gas bound or physical-device validation has been completed. No new crypto algorithm, dependency or contract change was made in PQ-10.
 
 ## Disposable onboarding mode
 
