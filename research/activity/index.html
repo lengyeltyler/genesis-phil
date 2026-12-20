@@ -81,7 +81,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 #lesson{margin:18px 0}
 @media(max-width:720px){.devices{grid-template-columns:1fr;gap:8px;margin:16px 0}.device{padding:12px}.device svg{float:left;margin:8px 14px 10px 0}.device b,.device code{margin:0}.device span{display:block}.steps{max-width:100px}}
 
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#e5ebe2;border-radius:16px;padding:5px}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#e5ebe2;border-radius:16px;padding:5px}
 .tabs button,.tabs button[aria-pressed=true]{border:0;text-align:center;border-radius:12px;padding:11px 0}
 .tabs button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #113b3512}
 .tabs button:hover{color:#113b35;background:#f7faf4}
@@ -146,6 +146,26 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 #inspection dt{padding-top:8px}
 #inspection dd{font-size:15px}
 @media(max-width:720px){#practice .grid{grid-template-columns:1fr}}
+
+#activity .grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+#activity h3{margin:0 0 8px}
+#activity .line{flex-wrap:wrap}
+#activity select{font:inherit;color:inherit;background:white;border:1px solid #b5c9bc;border-radius:12px;padding:10px}
+#sessionSummary{margin-bottom:22px}
+#sessionSummary .actions{margin-top:12px}
+#historyList button{padding:14px 16px}
+#historyList b{display:block;margin-bottom:4px}
+#historyList .label{font-size:11px}
+#historyList span{color:#37514a}
+#timeline{padding:0;margin:16px 0;list-style:none}
+#timeline button{display:flex;align-items:center;gap:12px;margin:0 0 5px;padding:9px 12px;border:1px solid transparent;border-radius:11px;background:#f4f6f1;font-size:15px}
+#timeline button:hover{border-color:#327461}
+#timeline button[aria-pressed=true]{background:#dfeadb}
+#timeline span{color:#245646;font:600 12px ui-monospace,monospace}
+#timeline small{margin-left:auto;background:white;padding:3px 8px;font-size:10px}
+#historyEvidence code{font-size:13px}
+#historyTitle:focus{outline-offset:4px}
+@media(max-width:720px){.tabs{grid-template-columns:repeat(3,1fr)}#activity .grid{grid-template-columns:1fr}}
 </style>
 <header><div class="logo line"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#133c35"/><path d="M10 25V8H18A6 6 0 0 1 18 20H15V14" stroke="#c7f3a8" stroke-width="3" fill="none"/></svg>Phil</div><small>Read only · Local 31337</small></header>
 <main>
@@ -168,6 +188,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <button aria-pressed="true" aria-controls="home">Home</button>
 <button aria-pressed="false" aria-controls="send">Send</button>
 <button aria-pressed="false" aria-controls="requests">Requests</button>
+<button aria-pressed="false" aria-controls="activity">Activity</button>
 <button aria-pressed="false" aria-controls="access">Signers</button>
 <button aria-pressed="false" aria-controls="help">Recovery</button>
 </nav>
@@ -183,6 +204,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <div class="line"><h2>Unsigned requests</h2><span id="checked" class="label"></span></div>
 <p>Preview one outcome at a time. These drafts share a spending slot.</p>
 <div id="queue" aria-label="Open a request"></div>
+<div class="actions"><button data-view="activity">View activity</button></div>
 </article>
 <article>
 <h2>Signer access</h2>
@@ -238,6 +260,37 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <article aria-live="polite"><p>Waiting for the first draft.</p></article>
 </div>
 </section>
+<section id="activity" hidden>
+<article id="sessionSummary">
+<h2>This session</h2>
+<p id="sessionDrafts"></p>
+<p id="customState" hidden></p>
+<div class="actions"><button data-view="requests">Inspect drafts</button><button id="currentSend" data-view="send" hidden>Return to Send</button></div>
+</article>
+<div class="line"><h2>Recorded lab history</h2>
+<label>Find a step <select id="milestone">
+<option value="all">All operations</option>
+<option value="submitted">Awaiting receipt</option>
+<option value="submission_unknown">Delivery unknown</option>
+<option value="confirmed_local">Transfer confirmed</option>
+<option value="confirmed_failed_local">Transfer failed</option>
+<option value="reverted_local">Reverted</option>
+<option value="revoked">Revoked</option>
+<option value="reorged">Receipt disappeared</option>
+</select></label></div>
+<p>Separate run · December 8, 2026 · Local chain 31337. These examples never change your balances. The list shows the last recorded outcome, even when you select an earlier step.</p>
+<div class="grid">
+<nav id="historyList" aria-label="Recorded operations"></nav>
+<article>
+<h3 id="historyTitle" tabindex="-1"></h3>
+<p id="lastState"></p>
+<ol id="timeline" aria-label="Recorded steps"></ol>
+<div class="effect" id="historyMessage" role="status"></div>
+<details><summary>Evidence for this step</summary><dl id="historyEvidence"></dl></details>
+<div class="actions"><button data-view="help">Recovery guide</button></div>
+</article>
+</div>
+</section>
 <section id="access" hidden>
 <h2>Who could approve?</h2>
 <p>Two different keys must agree. All three keys were enrolled. All three disposable signers were created on this computer.</p>
@@ -271,6 +324,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 </div>
 </main>
 <footer><span>Phil research · PQ-10</span><span>Local proofs only · All test signers share one computer</span></footer>
+<script type="application/json" id="historyData"><!-- activity records --></script>
 <script src="ethers.js" integrity="sha384-lApM4ELRuFNT7NgNqnXB2zFWgSDdhVvmnOHov2DPJz/2zuNpZImXBeklFr18ilvi"></script>
 <script>
 'use strict';
@@ -285,7 +339,7 @@ function element(tag,text){
 for(const tab of document.querySelectorAll('.tabs button')){
   tab.onclick=()=>{
     const target=tab.getAttribute('aria-controls');
-    $('h1').textContent={home:'Wallet overview',send:'Send preview',requests:'Request review',access:'Signer access',help:'Recovery guide'}[target];
+    $('h1').textContent={home:'Wallet overview',send:'Send preview',requests:'Request review',activity:'Activity',access:'Signer access',help:'Recovery guide'}[target];
     for(const b of document.querySelectorAll('.tabs button')){
       b.setAttribute('aria-pressed',b===tab);
       document.getElementById(b.getAttribute('aria-controls')).hidden=b!==tab;
@@ -373,6 +427,10 @@ let reviewRun=0;
 // Local walkthrough only. A new proof, edit or access change discards all steps.
 const practice=$('#practice');
 let practiceSession=null;
+function showCustomState(message=''){
+  $('#customState').textContent=message;
+  $('#customState').hidden=$('#currentSend').hidden=!message;
+}
 function endPractice(){
   practiceSession=null;
   practice.hidden=true;
@@ -455,6 +513,7 @@ function startPractice(result){
 function clearReview(){
   endPractice();
   reviewRun++;
+  showCustomState();
   $('#sendError').textContent='';
   for(const field of [recipient,amount])field.removeAttribute('aria-invalid');
   $('#sendReview').replaceChildren(element('h2','Before you review'),
@@ -539,6 +598,7 @@ function reviewSend(){
   check.onclick=async()=>{
     if(run!==reviewRun || check.disabled)return;
     endPractice();
+    showCustomState();
     check.disabled=true;
     evidence.textContent='Checking local state proofs and contract digest…';
     try{
@@ -570,6 +630,7 @@ function reviewSend(){
       begin.id='beginPair';
       begin.onclick=()=>startPractice(result);
       evidence.append(begin);
+      showCustomState('Current Send preview · Unsigned · Proofs checked at local block '+c.blockNumber+'.');
       check.textContent='Check again';
     }catch{
       if(run===reviewRun)evidence.textContent='Proof review unavailable or refused. No verified result. If the lab has stopped, relaunch it.';
@@ -590,6 +651,7 @@ $('#clear').onclick=resetSend;
 clearReview();
 function showQueue(){
   const drafts=snapshot.drafts;
+  $('#sessionDrafts').textContent=drafts.length+' of 3 example drafts prepared · 0 transactions sent. Reviews and rehearsals do not submit transactions.';
   $('#checked').textContent=drafts.filter(d=>d.state==='reviewed').length+' / 3 checked';
   const queue=$('#queue');
   if(!drafts.length){
@@ -791,6 +853,83 @@ $('#tour').onclick=()=>{resetSend();lost=null;navigate(0)};
 $('#back').onclick=()=>navigate(page-1);
 $('#forward').onclick=()=>navigate(page+1);
 $('#skip').onclick=()=>{lost=null;navigate(3)};
+// Each step displays only evidence present at that observation. Later outcomes
+// stay visible separately so an old confirmation cannot mask a rollback.
+function initHistory(){
+  const records=JSON.parse($('#historyData').textContent).sort((a,b)=>Number(b.id)-Number(a.id));
+  const filter=$('#milestone'),list=$('#historyList'),timeline=$('#timeline');
+  const names={
+    reviewed:['Unsigned review','No signature was recorded at this step.'],
+    partially_signed:['One signature','A different enrolled key would need to sign this request too.'],
+    signed:['Two signatures','The lab collected both signatures. Delivery is still unconfirmed.'],
+    submitted:['Awaiting receipt','The lab recorded a submission. A hash alone cannot establish inclusion or current pending-pool status.'],
+    submission_unknown:['Delivery unknown','The lab had a transaction hash but lacked a reliable reply. Look up the original hash before considering a retry.'],
+    confirmed_local:['Transfer confirmed locally','The lab observed a successful transfer. Local confirmation does not establish Ethereum finality.'],
+    confirmed_failed_local:['Transfer failed','The outer transaction succeeded but the token transfer failed. The wallet consumed the spending slot and paid no relay fee.'],
+    reverted_local:['Transaction reverted','The outer transaction reverted. No wallet change took effect and the spending slot remained unchanged.'],
+    revoked:['Revoked locally','The lab observed the spending slot advance without an asset transfer. A later rollback removed that receipt.'],
+    reorged:['Receipt disappeared','A simulated local rollback removed the revocation receipt. Earlier signed requests might work again. Preserve the evidence and pause.']
+  };
+  const state=(op,step)=>op.kind==='revoke'&&step.state==='confirmed_local'?'revoked':step.state;
+  const asset=op=>op.kind==='revoke'?'Spending revocation':op.asset==='0x'+'0'.repeat(40)?'ETH transfer':'Token transfer';
+  const label=op=>names[state(op,op.steps.at(-1))][0];
+  function inspect(op,index){
+    const step=op.steps[index],key=state(op,step);
+    const [title,note]=names[key];
+    [...timeline.children].forEach((li,i)=>li.firstChild.setAttribute('aria-pressed',i===index));
+    const message=$('#historyMessage');
+    message.classList.toggle('warn',['submission_unknown','confirmed_failed_local','reverted_local','reorged'].includes(key));
+    message.replaceChildren(element('b','Step '+(index+1)+' · '+title),element('p',note));
+    const evidence=$('#historyEvidence');
+    evidence.replaceChildren();
+    const add=(name,value)=>{
+      const dd=element('dd','');
+      dd.append(element('code',value));
+      evidence.append(element('dt',name),dd);
+    };
+    add('Request digest',op.digest);
+    add('Transaction hash',step.hash??'None recorded at this step');
+    add('Recorded signer slots',step.signers.length?step.signers.join(', '):'None');
+    add('Spending slot',op.nonce);
+    if(op.kind==='revoke')add('Asset movement','None requested');
+    else{
+      add('Recipient',op.recipient);
+      add('Requested amount',format(op.amount)+(op.asset==='0x'+'0'.repeat(40)?' wei':' raw token units'));
+      add('Requested relay fee',format(op.fee)+' wei');
+      if(op.asset!=='0x'+'0'.repeat(40))add('Token contract',op.asset);
+    }
+    add('Recorded state',step.state);
+  }
+  function select(op,focus){
+    for(const b of list.children)b.setAttribute('aria-pressed',b.value===op.id);
+    $('#historyTitle').textContent='Lab #'+op.id+' · '+asset(op);
+    $('#lastState').textContent='Last recorded · '+label(op);
+    timeline.replaceChildren(...op.steps.map((step,i)=>{
+      const li=element('li',''),button=element('button','');
+      button.append(element('span',String(i+1)),names[state(op,step)][0]);
+      if(i===op.steps.length-1)button.append(element('small','Last'));
+      button.onclick=()=>inspect(op,i);
+      li.append(button);
+      return li;
+    }));
+    inspect(op,filter.value==='all'?op.steps.length-1:op.steps.findIndex(step=>state(op,step)===filter.value));
+    if(focus)$('#historyTitle').focus();
+  }
+  function show(){
+    const matches=records.filter(op=>filter.value==='all'||op.steps.some(step=>state(op,step)===filter.value));
+    list.replaceChildren(...matches.map(op=>{
+      const b=element('button','');
+      b.value=op.id;
+      b.append(element('b',asset(op)),element('span',label(op)),element('span','Lab #'+op.id+' · '+op.steps.length+' steps'));
+      b.onclick=()=>select(op,true);
+      return b;
+    }));
+    select(matches[0],false);
+  }
+  filter.onchange=show;
+  show();
+}
+initHistory();
 setupPage();
 refresh();
 </script>

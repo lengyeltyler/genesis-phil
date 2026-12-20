@@ -4,7 +4,10 @@ const path = require('node:path');
 const http = require('node:http');
 const {randomBytes} = require('node:crypto');
 const {fork,spawn} = require('node:child_process');
-const page = fs.readFileSync(path.join(__dirname,'index.html'));
+// Use the offline replay's pinned public projection. Never expose the source transcript.
+const records = JSON.stringify(require('../replay/records.cjs')).replace(/</g,'\\u003c');
+const page = fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+  .replace('<!-- activity records -->',()=>records);
 const ethersBundle = fs.readFileSync(path.join(__dirname,'../pq-01/node_modules/ethers/dist/ethers.umd.min.js'));
 const replacement = fs.readFileSync(path.join(__dirname,'Phil-Replacement.html'));
 const route = '/'+randomBytes(24).toString('hex')+'/';
