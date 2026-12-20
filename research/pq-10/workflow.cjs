@@ -139,7 +139,8 @@ async function openLab({testing=false,readOnlySetup=false}={}){
      assert.equal(checked.digest,await account.transferDigest(request));
      const {ethBalance,tokenBalance}=c.packet.claims;
      return {account:checked.account,request:checked.request,digest:checked.digest,
-      checkpoint:checked.checkpoint,ethBalance,tokenBalance,executable:false};
+      checkpoint:checked.checkpoint,fingerprints:checked.keys.map(key=>e.keccak256(key)),
+      ethBalance,tokenBalance,executable:false};
     }finally{busy=false;}
    }
    const {info,list,prepare,review:reviewFixed,close}=api;

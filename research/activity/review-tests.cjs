@@ -17,6 +17,8 @@ async function run(base){
     const r=await res.json();
     assert.equal(r.executable,false);
     assert.equal(r.account,s.account);
+    assert.deepEqual(r.fingerprints,s.slots.map(slot=>slot.fingerprint));
+    assert.equal(new Set(r.fingerprints).size,3);
     assert.equal(r.request.nonce,s.nonceAtStart);
     assert.equal(r.request.amount,body.amount);
     assert.equal(r.request.recipient,body.recipient);
@@ -34,12 +36,12 @@ async function run(base){
   for(const recipient of [s.account,s.token,'0x'+'0'.repeat(40)])await send({...input,recipient},422);
   await send({...input,amount:s.wei},422);
   await send({...input,type:'token',amount:String(BigInt(s.units)+1n)},422);
-  for(const altered of [{fee:'0'},{nonce:'2'},{type:'sign'},{amount:'01'},{amount:1},{amount:'0'},{amount:'9'.repeat(300)}])
+  for(const altered of [{signers:[0,2]},{approvals:2},{fee:'0'},{nonce:'2'},{type:'sign'},{amount:'01'},{amount:1},{amount:'0'},{amount:'9'.repeat(300)}])
     await send({...input,...altered},400);
   await send(JSON.stringify(input).replace('{','{"type":"token",'),400);
   await send(input,404,{origin:'https://example.invalid'});
   await send(input,400,{'Content-Type':'text/plain'});
   assert.deepEqual(await read(),s);
-  console.log('3 unsigned reviews, 15 refusals, unchanged public snapshot');
+  console.log('3 unsigned reviews, 17 refusals, unchanged public snapshot');
 }
 run(process.argv[2]).catch(err=>{console.error(err.message);process.exitCode=1});

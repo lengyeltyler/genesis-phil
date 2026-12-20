@@ -130,6 +130,22 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 #sendStart{padding:8px 16px;background:#c7f3a8;color:#113b35;width:auto;font-weight:650;border:none;margin:0}
 #sendStart:hover{background:#e0facf}
 @media(max-width:720px){#send .grid{grid-template-columns:1fr}.tabs button{font-size:clamp(11px,3.3vw,14px)}}
+
+#practice{margin-top:20px;scroll-margin-top:20px}
+#practice h2{margin:8px 0}
+#practice .grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+#practice .label{color:#276250}
+#practice button:disabled{opacity:.66;cursor:default}
+#practice .choice{margin-bottom:8px}
+#practice .choice span{margin-top:4px;font:13px ui-monospace,monospace}
+#practice .choice.done{background:#def0d8}
+#practice .actions button:disabled{cursor:default}
+#practice code{font-size:13px;overflow-wrap:anywhere}
+#inspection{min-width:0;background:#f4f6f1;border-radius:15px;padding:18px}
+#inspection h3{margin-top:0}
+#inspection dt{padding-top:8px}
+#inspection dd{font-size:15px}
+@media(max-width:720px){#practice .grid{grid-template-columns:1fr}}
 </style>
 <header><div class="logo line"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#133c35"/><path d="M10 25V8H18A6 6 0 0 1 18 20H15V14" stroke="#c7f3a8" stroke-width="3" fill="none"/></svg>Phil</div><small>Read only · Local 31337</small></header>
 <main>
@@ -201,6 +217,19 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <button data-view="access">Check signer access</button>
 </article>
 </div>
+<article id="practice" hidden>
+<div class="label">Local rehearsal · No signatures</div>
+<h2 tabindex="-1" id="practiceTitle">Two-of-three review</h2>
+<p>Take each role in turn. Compare the full address, amount, fee and digest before marking it reviewed. Both roles use this same screen and historical proof.</p>
+<div id="pairStatus" class="effect" role="status"></div>
+<div class="grid">
+<div>
+<div id="roleChoices"></div>
+<div class="actions"><button id="restartPair">Start over</button><button id="exitPair">Exit rehearsal</button></div>
+</div>
+<div id="inspection" tabindex="-1"></div>
+</div>
+</article>
 </section>
 <section id="requests"><div class="effect" id="requestAccess"></div><h2>Compare requests</h2>
 <p>These drafts compete for the same spending slot. Only one can take effect. None was signed or sent.</p>
@@ -274,6 +303,7 @@ for(const button of document.querySelectorAll('[data-view]')){
 }
 // Only page-local choices. A lab snapshot describes enrollment, never current access.
 function availability(){
+  endPractice();
   const checks=[...document.querySelectorAll('#slots input')];
   const remaining=roles.filter((_,i)=>checks[i].checked);
   const missing=roles.filter((_,i)=>!checks[i].checked);
@@ -340,7 +370,90 @@ function projection(type,amount,fee){
 const recipient=$('#recipient'), amount=$('#amount'), asset=$('#asset');
 const template=()=>snapshot.drafts.find(d=>d.type===asset.value && d.state==='reviewed');
 let reviewRun=0;
+// Local walkthrough only. A new proof, edit or access change discards all steps.
+const practice=$('#practice');
+let practiceSession=null;
+function endPractice(){
+  practiceSession=null;
+  practice.hidden=true;
+  $('#restartPair').onclick=null;
+  $('#exitPair').onclick=null;
+  for(const id of ['#roleChoices','#inspection','#pairStatus'])$(id).replaceChildren();
+}
+function startPractice(result){
+  const available=[...document.querySelectorAll('#slots input')].map(el=>el.checked);
+  const session={};
+  practiceSession=session;
+  const {request:r,digest,fingerprints,checkpoint}=result;
+  const seen=new Set();
+  const enough=available.filter(Boolean).length>=2;
+  const inspection=$('#inspection'),status=$('#pairStatus');
+  const token=r.asset!==ethers.ZeroAddress;
+  const draw=active=>{
+    if(practiceSession!==session)return;
+    const done=seen.size===2;
+    status.classList.toggle('warn',!enough);
+    status.textContent=!enough?'Paused. Choose at least two available roles under Signers, then restart the rehearsal.':
+      done?'Rehearsal complete · 2 of 2 roles reviewed · 0 signatures · Nothing sent':
+      seen.size+' of 2 roles reviewed · Choose '+(seen.size?'a different':'the first')+' signer below.';
+    $('#roleChoices').replaceChildren(...roles.map((role,i)=>{
+      const used=seen.has(i);
+      const button=element('button','');
+      button.className='choice'+(used?' done':'');
+      const key=fingerprints[i];
+      button.append(element('b',role+(used?' · Reviewed':available[i]?'':' · Missing')),
+        element('span',key.slice(0,10)+'…'+key.slice(-6)));
+      button.disabled=!enough||done||used||!available[i];
+      button.setAttribute('aria-pressed',active===i);
+      button.onclick=()=>draw(i);
+      return button;
+    }));
+    inspection.replaceChildren();
+    if(done){
+      inspection.append(element('h3','One request, two roles'),
+        element('p',[...seen].map(i=>roles[i]).join(' + ')),
+        element('p','Both steps used this request digest at local block '+checkpoint.blockNumber+'.'),
+        element('code',digest),element('p','No keys were used for these steps. This cannot authorize a transfer.'));
+      return;
+    }
+    if(active===null){
+      inspection.append(element('h3',enough?'Select a role':'More access needed'),
+        element('p',enough?'Each role can count only once. You can stop at any point.':'One signer cannot fill both positions.'));
+      return;
+    }
+    const fields=element('dl','');
+    const add=(label,text)=>fields.append(element('dt',label),element('dd',text));
+    add('Key fingerprint',fingerprints[active]);
+    add('From · Local chain 31337',result.account);
+    add('Recipient',ethers.getAddress(r.recipient));
+    add('Amount',token?format(r.amount)+' raw units':ether(BigInt(r.amount))+' ETH');
+    if(token)add('Token contract',r.asset);
+    add('Relay fee',format(r.fee)+' wei to '+r.feeRecipient);
+    add('Key epoch / spending slot',r.epoch+' / '+r.nonce);
+    add('Validity window · Unix seconds',r.validAfter+' – '+r.validUntil);
+    add('Gas limits · asset / fee',r.assetGas+' / '+r.feeGas);
+    add('Request digest · block '+checkpoint.blockNumber,digest);
+    const actions=element('div',''),mark=element('button','Mark '+roles[active]+' reviewed');
+    actions.className='actions';
+    mark.className='primary';
+    mark.onclick=()=>{
+      if(practiceSession!==session || !mark.isConnected || !available[active] || seen.has(active) || seen.size>=2)return;
+      seen.add(active);
+      draw(null);
+      $('#practiceTitle').focus();
+    };
+    actions.append(mark);
+    inspection.append(element('h3','Review as '+roles[active]),fields,actions);
+    inspection.focus();
+  };
+  $('#restartPair').onclick=()=>{seen.clear();draw(null);$('#practiceTitle').focus()};
+  $('#exitPair').onclick=()=>{endPractice();$('#beginPair').focus()};
+  practice.hidden=false;
+  draw(null);
+  $('#practiceTitle').focus();
+}
 function clearReview(){
+  endPractice();
   reviewRun++;
   $('#sendError').textContent='';
   for(const field of [recipient,amount])field.removeAttribute('aria-invalid');
@@ -425,6 +538,7 @@ function reviewSend(){
   const input={type:d.type,recipient:to,amount:String(value)};
   check.onclick=async()=>{
     if(run!==reviewRun || check.disabled)return;
+    endPractice();
     check.disabled=true;
     evidence.textContent='Checking local state proofs and contract digest…';
     try{
@@ -434,6 +548,9 @@ function reviewSend(){
       const result=await response.json();
       if(run!==reviewRun)return;
       const {request:r,checkpoint:c,digest}=result;
+      if(!Array.isArray(result.fingerprints) || result.fingerprints.length!==3 ||
+         new Set(result.fingerprints).size!==3 ||
+         !snapshot.slots.every((slot,i)=>slot.fingerprint===result.fingerprints[i]))throw Error();
       if(result.executable!==false || result.account!==snapshot.account ||
          result.ethBalance!==snapshot.wei || result.tokenBalance!==snapshot.units ||
          c.chainId!=='31337' || BigInt(c.blockNumber)<=BigInt(snapshot.block) ||
@@ -449,6 +566,10 @@ function reviewSend(){
       ])info.append(element('p',label),element('code',text));
       evidence.replaceChildren(element('h3','Proofs checked · Unsigned'),
         element('p','At local block '+c.blockNumber+', the contract returned the same request digest. This historical check grants no approval. The digest is not a transaction hash.'),info);
+      const begin=element('button','Rehearse two-of-three review');
+      begin.id='beginPair';
+      begin.onclick=()=>startPractice(result);
+      evidence.append(begin);
       check.textContent='Check again';
     }catch{
       if(run===reviewRun)evidence.textContent='Proof review unavailable or refused. No verified result. If the lab has stopped, relaunch it.';
