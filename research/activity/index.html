@@ -178,7 +178,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 </div>
 </section>
 <section id="send" hidden>
-<p>Practice with test addresses only. Your entries stay in this page. Nothing can be signed or sent.</p>
+<p>Practice with test addresses only. Preview here first. Check proofs sends the amount, asset and recipient only to your local lab. No signing or broadcast.</p>
 <div class="grid">
 <article>
 <h2>Transfer details</h2>
@@ -218,7 +218,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <div id="slots"></div><button id="reset">Reset example</button></article>
 <article><div id="availability" role="status" class="effect"></div>
 <div class="actions"><button data-view="help">See recovery options</button></div>
-<h3>After the lab closes</h3><p>The disposable signer stores are removed on normal shutdown. A fingerprint identifies a public key. It cannot restore access.</p>
+<h3>After setup</h3><p>The disposable signer stores are removed before custom reviews. A fingerprint identifies a public key. It cannot restore access.</p>
 <details><summary>How these keys are identified</summary><p>Each short fingerprint comes from the Keccak-256 hash of a public key read from the local contract. Signer numbers start at one here. The corresponding contract slots start at zero.</p><div id="fingerprints"></div></details></article>
 </div>
 </section>
@@ -339,7 +339,9 @@ function projection(type,amount,fee){
 }
 const recipient=$('#recipient'), amount=$('#amount'), asset=$('#asset');
 const template=()=>snapshot.drafts.find(d=>d.type===asset.value && d.state==='reviewed');
+let reviewRun=0;
 function clearReview(){
+  reviewRun++;
   $('#sendError').textContent='';
   for(const field of [recipient,amount])field.removeAttribute('aria-invalid');
   $('#sendReview').replaceChildren(element('h2','Before you review'),
@@ -411,7 +413,47 @@ function reviewSend(){
   const panel=$('#sendReview');
   panel.replaceChildren(element('h2','Check your preview'),
     element('p','Local chain 31337 · Spending slot '+d.nonce),details,
-    element('p','Assumes success. Gas is separate. No simulation, recipient ownership check or proof review was performed for these entries.'));
+    element('p','Assumes success. Gas is separate. Neither recipient ownership nor execution is checked.'));
+  const actions=element('div',''),check=element('button','Check proofs');
+  actions.className='actions';
+  check.className='primary';
+  const evidence=element('div','');
+  evidence.setAttribute('role','status');
+  actions.append(check);
+  panel.append(actions,evidence);
+  const run=reviewRun;
+  const input={type:d.type,recipient:to,amount:String(value)};
+  check.onclick=async()=>{
+    if(run!==reviewRun || check.disabled)return;
+    check.disabled=true;
+    evidence.textContent='Checking local state proofs and contract digest…';
+    try{
+      const response=await fetch('review',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(input),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)});
+      if(!response.ok)throw Error();
+      const result=await response.json();
+      if(run!==reviewRun)return;
+      const {request:r,checkpoint:c,digest}=result;
+      if(result.executable!==false || result.account!==snapshot.account ||
+         result.ethBalance!==snapshot.wei || result.tokenBalance!==snapshot.units ||
+         c.chainId!=='31337' || BigInt(c.blockNumber)<=BigInt(snapshot.block) ||
+         r.asset!==(token?snapshot.token:ethers.ZeroAddress) || r.recipient!==to.toLowerCase() ||
+         r.amount!==input.amount || r.fee!==d.fee || r.feeRecipient!==d.feeRecipient ||
+         r.nonce!==snapshot.nonceAtStart || !/^0x[0-9a-f]{64}$/.test(digest))throw Error();
+      const info=element('details','');
+      info.append(element('summary','Unsigned request details'));
+      for(const [label,text] of [
+        ['Request digest',digest],['Local checkpoint',c.blockHash],['State root',c.stateRoot],
+        ['Key epoch',r.epoch],['Gas limits · asset / fee',r.assetGas+' / '+r.feeGas],
+        ['Request window · Unix seconds',r.validAfter+' – '+r.validUntil]
+      ])info.append(element('p',label),element('code',text));
+      evidence.replaceChildren(element('h3','Proofs checked · Unsigned'),
+        element('p','At local block '+c.blockNumber+', the contract returned the same request digest. This historical check grants no approval. The digest is not a transaction hash.'),info);
+      check.textContent='Check again';
+    }catch{
+      if(run===reviewRun)evidence.textContent='Proof review unavailable or refused. No verified result. If the lab has stopped, relaunch it.';
+    }finally{if(run===reviewRun)check.disabled=false}
+  };
   panel.focus();
 }
 recipient.oninput=amount.oninput=clearReview;
@@ -510,12 +552,12 @@ async function refresh(){
     const data=await response.json();
     if(data.phase==='failed')return unavailable('The lab did not finish. Check the terminal before restarting.');
     if(data.phase==='starting')return setTimeout(refresh,800);
-    if(data.chain!==31337||!['collecting','closed'].includes(data.phase))throw Error();
-    const closed=data.phase==='closed';
+    if(data.chain!==31337||!['collecting','ready'].includes(data.phase))throw Error();
+    const ready=data.phase==='ready';
     const version=JSON.stringify(data);
     if(previous!==version){
       previous=version;snapshot=data;
-      $('#status').textContent=closed?'Local snapshot · '+new Date(data.finished).toLocaleTimeString()+' · Lab closed. Practice only.':'Three test signers created. Checking unsigned drafts…';
+      $('#status').textContent=ready?'Local snapshot · '+new Date(data.finished).toLocaleTimeString()+' · Signer stores removed. Practice only.':'Three test signers created. Checking unsigned drafts…';
       $('#balance').textContent=data.eth;
       $('#tokens').textContent=format(data.units);
       if(!$('#slots').children.length){
@@ -525,7 +567,7 @@ async function refresh(){
       }
       $('#workspace').hidden=false;
       $('#account').textContent=data.account;
-      if(closed)enableSend();
+      if(ready)enableSend();
       showQueue();
       selected??=data.drafts[0]?.id;
       const focused=document.activeElement.closest('#choices button')?.value;
@@ -539,7 +581,7 @@ async function refresh(){
       }));
       showDraft();
     }
-    if(!closed)setTimeout(refresh,650);
+    if(!ready)setTimeout(refresh,650);
   }catch{unavailable('Local connection unavailable. Start a fresh lab from the launcher.')}
 }
 // Example roles exist only in this page. No pairing, secrets or device identifiers.

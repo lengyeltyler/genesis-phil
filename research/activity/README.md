@@ -8,21 +8,21 @@ Follow the three setup screens or skip to the overview. The local worker starts 
 
 Select ETH, token or revocation to inspect one of three competing drafts. All use the same spending nonce. A nonce identifies the spending position that an operation would consume. A checked proof means the lab reviewed a draft and matched its digest to the local contract. It grants no approval. The page shows the account balance read during setup. For recorded examples of later stages see the [offline replay](../replay/README.md).
 
-The viewer starts a separate fixed-purpose process. It receives selected public snapshot fields over IPC. Only GET requests for the page, snapshot, pinned ethers browser bundle and fixed replacement replay at a random local path are supported. Keep the URL private. This assumes a trusted local machine and trusted dependencies. The viewer sees no signer store, approval command, wallet connection or RPC endpoint. PQ-18 stays disconnected.
+The viewer starts a separate fixed-purpose process. It receives selected public snapshot fields over IPC. GET serves the page, snapshot, pinned ethers browser bundle and replacement replay at a random local path. A single same-origin POST route accepts unsigned transfer review requests. Keep the URL private. This assumes a trusted local machine and trusted dependencies. The viewer sees no signer store, approval command, wallet connection or RPC endpoint. PQ-18 stays disconnected.
 
-The lab closes and removes temporary signer stores after review. A hard interruption could leave temporary files. The page labels the final snapshot and stops polling. Ctrl+C closes the listener, otherwise it stops after 15 minutes. An open page may retain the snapshot until closed. Relaunch for fresh data.
+After the three fixed reviews the lab clears the SLH test key buffers and removes the temporary signer stores. The local chain remains in memory for custom reviews. A hard interruption could leave temporary files. The page labels the final snapshot and stops polling. Ctrl+C closes the listener, otherwise it stops after 15 minutes. An open page may retain the snapshot until closed. Relaunch for fresh data.
 
 ## Explore the wallet
 
 - **Home** shows the setup balances, unsigned requests and availability in the current example. Select a draft to inspect it. Amounts on Home exclude fees. The detailed preview shows the fee separately.
-- **Send** opens a page-only calculator once the lab closes successfully. Try **Use lab address**, enter 0.25 test ETH and choose **Review preview**. Switch to raw token units or use **Max after fee** to test the limits. Edits invalidate the review. Clear or replay setup to discard entries. A custom preview never joins the proof-checked drafts.
+- **Send** opens a page-only calculator after signer cleanup. Try **Use lab address**, enter 0.25 test ETH and choose **Review preview**. Select **Check proofs** to send the asset choice, recipient and raw amount to the loopback worker. Expand **Unsigned request details** for the digest and checkpoint. Switch to raw token units or use **Max after fee** to test the limits. Edits invalidate the review. Clear or replay setup to discard entries. Custom reviews never join the three fixed drafts.
 - **Requests** compares the successful outcome of each alternative using exact integer arithmetic. The worker reads the ETH balance, raw token balance, spending nonce and three enrolled public keys at one setup block. Review happens at later local checkpoints. Amounts assume the fixed lab recipients and fee beneficiaries. Network gas is separate from the wallet relay fee. No transfer is simulated or executed by this preview.
 - **Signers** identifies three distinct contract keys by their Keccak-256 fingerprints. The activity worker opts into three configured signers. Uncheck one to see two remain, then another to see approval stop. Reset to restore all three. Changes update Home, Requests and Recovery together. Reloading discards these page-local choices. This is local page state only. Configuration describes the run and cannot establish current access, separate devices or a recoverable backup.
 - **Recovery** explains missing signers, ambiguous submissions, missing receipts and the scope of revocation. This is guidance only. No request goes back to the worker.
 
 ## Focused validation
 
-On macOS the worker produced an initial account view, then prepared and reviewed each of three requests with zero approvals. The viewer served the page and snapshot and refused the bare root, POST, wrong Host, foreign Origin, cross-site fetch, sign path and extra query. Browser inspection covered all three detail views. These checks cover the new connection only. The 828 previously recorded PQ-18 checks were not repeated.
+On macOS the worker produced an initial account view, then prepared and reviewed each of three requests with zero approvals. Before the custom review route was added, the viewer served the page and snapshot and refused the bare root, POST, wrong Host, foreign Origin, cross-site fetch, sign path and extra query. Browser inspection covered all three detail views. These checks cover the new connection only. The 828 previously recorded PQ-18 checks were not repeated.
 
 The overview run read 10 test ETH and 1,000,000 raw lab-token units. The browser showed the 1,010 wei ETH cost, the 999,000 remaining token units after a hypothetical transfer and zero asset movement for revocation. The original two-store exercise went from two available signers to one, then zero, then two after reset. The missing-receipt guidance opened. No approvals were collected.
 
@@ -44,4 +44,14 @@ The page uses the locked PQ-01 ethers 6.17.0 browser bundle with SHA-384 subreso
 
 ETH accepts up to 18 fractional digits. Tokens use whole raw units. The reviewed example for that asset supplies the relay fee and beneficiary. Max subtracts the ETH fee before allocating ETH. A token preview separately requires enough ETH for that fee. The displayed balances assume success without additional side effects. Recipient behavior, gas and transaction validity remain untested for custom entries.
 
-Only use disposable test inputs. There is no submit route, browser storage of drafts, signing request, RPC call or export for these entries. The signer scenario illustrates the threshold and cannot authorize the preview.
+Only use disposable test inputs. There is no submit route, browser storage of drafts, signing request, external RPC call or export for these entries. The signer scenario illustrates the threshold and cannot authorize the preview.
+
+## Local unsigned proof review
+
+The worker accepts one review at a time after cleanup. The viewer requires the exact loopback origin, a JSON body of at most 256 bytes and exactly the three fields in the order emitted by the page. Local processes can imitate a browser. Keep the URL private and use disposable addresses. The form has no route for setting fees, gas, a nonce or a signing command.
+
+Each check advances the in-memory chain to a fresh block. PQ-10 prepares the request with lab policy and PQ-09 verifies the account, verifier and token proofs against that lab's own checkpoint. The worker requires the contract's transfer digest to match. The browser checks the returned transfer fields, spending nonce, account and balances against the preview before showing the result. Edits discard the result, including replies still in flight. A recheck can have a new validity window and digest.
+
+This records a historical check. The same lab supplies the checkpoint and proofs. There is no independent chain trust, recipient verification, transfer simulation, approval, reservation, execution or finality. A digest identifies an unsigned request and cannot be used as a transaction receipt.
+
+For a focused integration check, wait for the terminal to report unsigned review availability. In another terminal run `node research/activity/review-tests.cjs "$URL"` from the repository root with URL set to the printed loopback URL. On macOS the run accepted three unsigned reviews, refused fifteen invalid requests and preserved the public snapshot. Browser checks covered 0.25 ETH, a fresh recheck, clearing on edit and the maximum token amount.

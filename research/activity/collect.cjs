@@ -1,5 +1,5 @@
 'use strict';
-// Fixed disposable workflow. The parent can receive snapshots but supplies no commands.
+// Fixed setup, then a single unsigned review operation after signer cleanup.
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const {createRequire} = require('node:module');
@@ -14,11 +14,12 @@ async function collect() {
   process.env.HARDHAT_NETWORK = 'hardhat';
   const hre = req('hardhat');
   assert.equal(hre.network.name, 'hardhat');
+  assert(!hre.network.config.forking?.enabled);
   const rpc = hre.network.provider;
   assert.equal(await rpc.send('eth_chainId', []), '0x7a69');
   const lab = await require('../pq-10/workflow.cjs').openLab({readOnlySetup:true});
   try {
-    assert.deepEqual(Object.keys(lab).sort(),['close','info','list','prepare','review']);
+    assert.deepEqual(Object.keys(lab).sort(),['close','info','list','prepare','review','reviewCustom']);
     const {account,chain,token,signerSlots} = lab.info();
     assert.deepEqual(signerSlots,[0,1,2]);
     const {Interface,formatEther,keccak256,ZeroAddress} = req('ethers');
@@ -67,5 +68,15 @@ async function collect() {
   } finally {
     await lab.close();
   }
+  if(!process.connected)return;
+  process.on('message',async ({id,type,recipient,amount})=>{
+    let result=null;
+    try{result=await lab.reviewCustom(type,recipient,amount)}catch{}
+    if(process.connected)process.send({id,result});
+  });
+  process.send({ready:true});
 }
-collect().catch(()=>{process.exitCode=1;}).finally(()=>process.disconnect());
+collect().catch(()=>{
+  process.exitCode=1;
+  if(process.connected)process.disconnect();
+});

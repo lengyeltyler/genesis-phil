@@ -10,13 +10,50 @@ const replacement = fs.readFileSync(path.join(__dirname,'Phil-Replacement.html')
 const route = '/'+randomBytes(24).toString('hex')+'/';
 const started = new Date().toISOString();
 let state = {started,phase:'starting'}, host, worker, closing=false;
+let pending=null, sequence=0;
+function finish(code,result){
+  if(!pending)return;
+  const {res,timer}=pending;
+  pending=null;
+  clearTimeout(timer);
+  res.writeHead(code,{'Content-Type':'application/json'}).end(JSON.stringify(result??null));
+}
+function requestReview(req,res){
+  const reject=code=>res.writeHead(code,{Connection:'close'}).end();
+  const size=Number(req.headers['content-length']);
+  if(req.headers.origin!=='http://'+host || req.headers['content-type']!=='application/json' ||
+     req.headers['transfer-encoding'] || req.headers['content-encoding'] ||
+     !Number.isInteger(size) || size<1 || size>256)return reject(400);
+  const chunks=[];
+  req.setTimeout(5000,()=>req.destroy());
+  req.on('data',chunk=>chunks.push(chunk));
+  req.on('error',()=>res.destroy());
+  req.on('end',()=>{
+    req.setTimeout(0);
+    if(closing||state.phase!=='ready'||!worker.connected)return reject(503);
+    if(pending)return reject(409);
+    const raw=Buffer.concat(chunks).toString('utf8');
+    let input;
+    try{input=JSON.parse(raw)}catch{return reject(400)}
+    const {type,recipient,amount}=input??{};
+    // Exact wire shape rejects duplicate fields and all policy, gas and nonce overrides.
+    if(raw!==JSON.stringify({type,recipient,amount}) || !['eth','token'].includes(type) ||
+       typeof recipient!=='string'||!/^0x[0-9a-fA-F]{40}$/.test(recipient) ||
+       typeof amount!=='string'||!(/^[1-9][0-9]{0,77}$/).test(amount))return reject(400);
+    const id=++sequence;
+    pending={id,res,timer:setTimeout(()=>finish(504),8000)};
+    worker.send({id,type,recipient,amount},err=>{if(err&&pending?.id===id)finish(503)});
+  });
+}
 const server = http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
   if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host) ||
-     req.headers['sec-fetch-site']==='cross-site' || req.method!=='GET' ||
+     req.headers['sec-fetch-site']==='cross-site')return res.writeHead(404).end();
+  if(req.url===route+'review' && req.method==='POST')return requestReview(req,res);
+  if(req.method!=='GET' ||
      ![route,route+'snapshot',route+'replacement',route+'ethers.js'].includes(req.url)) {
     res.writeHead(404).end();
     return;
@@ -35,7 +72,8 @@ function stop(){
   closing=true;
   server.close();
   server.closeAllConnections();
-  if(worker && worker.exitCode===null)console.log('Waiting for the disposable lab to finish cleanup.');
+  finish(503);
+  if(worker?.connected && state.phase==='ready')worker.disconnect();
 }
 process.on('SIGINT',stop);
 process.on('SIGTERM',stop);
@@ -52,16 +90,26 @@ server.listen(0,'127.0.0.1',()=>{
     detached:true,stdio:['ignore','ignore','ignore','ipc'],execArgv:[],
     env:{HOME:process.env.HOME,PATH:process.env.PATH,TMPDIR:process.env.TMPDIR}
   });
-  worker.on('message',data=>{state={...data,started,phase:'collecting'};});
-  worker.on('error',()=>{state={started,phase:'failed'};});
-  worker.on('close',code=>{
-    if(code!==0 || state.drafts?.length!==3 || !state.drafts.every(d=>d.state==='reviewed')){
-      state={started,phase:'failed'};
+  worker.on('message',data=>{
+    if(data.ready){
+      if(closing||state.drafts?.length!==3||!state.drafts.every(d=>d.state==='reviewed')){
+        worker.disconnect();
+        return;
+      }
+      state={...state,phase:'ready',finished:new Date().toISOString()};
+      console.log('Signer stores removed. Unsigned proof review available.');
+    }else if(data.id!==undefined){
+      if(data.id===pending?.id)finish(data.result?200:422,data.result);
+    }else state={...data,started,phase:'collecting'};
+  });
+  function failed(){
+    finish(503);
+    state={started,phase:'failed'};
+    if(!closing){
       console.error('Lab unavailable. Check the PQ-01 and PQ-07 dependencies and temporary storage.');
       process.exitCode=1;
-    } else {
-      state={...state,phase:'closed',finished:new Date().toISOString()};
-      console.log('Reviews complete. Lab closed. Showing the final snapshot.');
     }
-  });
+  }
+  worker.on('error',failed);
+  worker.on('close',failed);
 });

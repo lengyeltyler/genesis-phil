@@ -37,7 +37,7 @@ async function openLab({testing=false,readOnlySetup=false}={}){
   publisher=sph.keygen();const crypto=require('node:crypto');
   const update=anchor=>({anchor,signature:e.hexlify(sph.sign(e.getBytes(S.checkpointDigest(anchor)),publisher.secretKey,{context:e.toUtf8Bytes('Phil.PQ08.Checkpoint.v1')}))});
   const devices=(readOnlySetup?[0,1,2]:[0,2]).map(slot=>({slot,password:crypto.randomBytes(32).toString('hex'),paths:{state:path.join(temp,'state',slot+'.json'),witness:path.join(temp,'witness',slot+'.json')}}));
-  let clockFloor=0,closed=false,busy=false;
+  let clockFloor=0,closed=false,busy=false,removed=false;
   const clock=()=>Math.max(Math.floor(Date.now()/1000),clockFloor);
   async function fresh(){await rpc('evm_mine');const c=await capture();clockFloor=c.now;return c;}
   const base=await fresh();
@@ -110,7 +110,7 @@ async function openLab({testing=false,readOnlySetup=false}={}){
     }
     op.confirmed=true;op.outcome+=' This is not Ethereum finality.';return snapshot(op);
    }),
-   close:async()=>{assert(!busy,'action in progress');closed=true;pairs.forEach(p=>p.secretKey.fill(0));publisher.secretKey.fill(0);fs.rmSync(temp,{recursive:true,force:true});}
+   close:async()=>{assert(!busy,'action in progress');closed=true;pairs.forEach(p=>p.secretKey.fill(0));publisher.secretKey.fill(0);fs.rmSync(temp,{recursive:true,force:true});removed=true;}
   };
   if(readOnlySetup){
    // Confirm the three disposable stores open against their enrolled public keys.
@@ -119,8 +119,31 @@ async function openLab({testing=false,readOnlySetup=false}={}){
     assert.equal(saved.publicKey,keys[d.slot]);
     assert.equal(saved.intents,0);
    }
-   const {info,list,prepare,review,close}=api;
-   return Object.freeze({info,list,prepare,review,close});
+   // Available only after successful teardown of the disposable signer stores.
+   // No operation ID, signature collection, submission or caller-supplied policy.
+   async function reviewCustom(type,to,amount){
+    assert(closed && removed && !busy,'review unavailable');
+    assert(type==='eth'||type==='token');
+    assert(typeof to==='string' && /^0x[0-9a-fA-F]{40}$/.test(to));
+    const target=e.getAddress(to).toLowerCase();
+    assert(![e.ZeroAddress,enrollment.account,enrollment.token].includes(target));
+    assert(typeof amount==='string' && /^[1-9][0-9]{0,77}$/.test(amount));
+    busy=true;
+    try{
+     const c=await fresh();
+     const request=c.packet.request;
+     request.asset=type==='eth'?e.ZeroAddress:enrollment.token;
+     request.recipient=target;
+     request.amount=amount;
+     const checked=await review(c.packet,c.anchor,clock());
+     assert.equal(checked.digest,await account.transferDigest(request));
+     const {ethBalance,tokenBalance}=c.packet.claims;
+     return {account:checked.account,request:checked.request,digest:checked.digest,
+      checkpoint:checked.checkpoint,ethBalance,tokenBalance,executable:false};
+    }finally{busy=false;}
+   }
+   const {info,list,prepare,review:reviewFixed,close}=api;
+   return Object.freeze({info,list,prepare,review:reviewFixed,close,reviewCustom});
   }
   if(testing)api.testing={
    lostReply:()=>{dropReply=true;},

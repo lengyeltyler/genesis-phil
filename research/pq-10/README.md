@@ -46,6 +46,6 @@ Control-key rotation and recovery remain in earlier standalone studies, not this
 
 ## Disposable onboarding mode
 
-The [activity viewer](../activity/README.md) uses `openLab({readOnlySetup:true})`. This mode creates encrypted test stores for all three contract slots using the existing enrollment challenge, then reopens each to check the matching public key and empty intents. It returns only info, list, prepare, review and close. It rejects combination with testing mode. The default CLI continues to configure slots 0 and 2. The earlier PQ-10 transcript predates this option.
+The [activity viewer](../activity/README.md) uses `openLab({readOnlySetup:true})`. This mode creates encrypted test stores for all three contract slots using the existing enrollment challenge, then reopens each to check the matching public key and empty intents. It exposes info, list, prepare, review, close and reviewCustom. Only reviewCustom can prepare a transfer after successful signer cleanup. It checks fresh local proofs and the contract digest without creating a stored operation or exposing signing or submission. It rejects combination with testing mode. The default CLI continues to configure slots 0 and 2. The earlier PQ-10 transcript predates this option.
 
 All stores share a host and are removed on normal close. The browser exercises a loss scenario using public labels. It does not collect signatures, rotate a key or establish that a surviving pair can be used on independent devices.
