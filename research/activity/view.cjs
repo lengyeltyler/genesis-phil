@@ -6,8 +6,16 @@ const {randomBytes} = require('node:crypto');
 const {fork,spawn} = require('node:child_process');
 // Use the offline replay's pinned public projection. Never expose the source transcript.
 const records = JSON.stringify(require('../replay/records.cjs')).replace(/</g,'\\u003c');
-const transfer=process.argv.includes('--transfer');
-const page = transfer ? fs.readFileSync(path.join(__dirname,'transfer.html')) : fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+const guided=process.argv.includes('--guided');
+if(guided && (!process.stdin.isTTY || !process.stdout.isTTY || process.argv.includes('--transfer'))){
+  console.error('Guided rehearsal requires its own interactive terminal. No run started.');
+  process.exit(1);
+}
+const transfer=guided||process.argv.includes('--transfer');
+const page = transfer ? fs.readFileSync(path.join(__dirname,'transfer.html'),'utf8')
+  .replace('The launcher runs one fixed transfer automatically.',guided?
+    'Review both signatures and the final submission in Terminal. This page cannot approve a payment.':
+    'The launcher runs one fixed transfer automatically.') : fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
   .replace('<!-- activity records -->',()=>records);
 const ethersBundle = fs.readFileSync(path.join(__dirname,'../pq-01/node_modules/ethers/dist/ethers.umd.min.js'));
 const replacement = fs.readFileSync(path.join(__dirname,'Phil-Replacement.html'));
@@ -78,7 +86,8 @@ function stop(){
   server.close();
   server.closeAllConnections();
   finish(503);
-  if(transfer && worker?.connected)console.log('Browser closed. Waiting for the fixed run and signer cleanup.');
+  if(guided && worker?.connected)worker.disconnect();
+  if(transfer && worker?.connected)console.log('Viewer stopped. Waiting for the fixed run and signer cleanup.');
   if(!transfer && worker?.connected && state.phase==='ready')worker.disconnect();
 }
 process.on('SIGINT',stop);
@@ -86,29 +95,56 @@ process.on('SIGTERM',stop);
 server.listen(0,'127.0.0.1',()=>{
   host='127.0.0.1:'+server.address().port;
   const url='http://'+host+route;
-  if(transfer)console.log('Fixed automatic transfer on a new in-memory chain only. No real funds.');
+  if(guided)console.log('Guided rehearsal · Disposable local ETH only. Return here for three decisions. Never enter wallet secrets.');
+  else if(transfer)console.log('Fixed automatic transfer on a new in-memory chain only. No real funds.');
   console.log('Phil • Disposable activity view\n'+url+'\nRead-only for 15 minutes. Press Ctrl+C to close.');
   setTimeout(stop,900000).unref();
   if(process.argv.includes('--open') && process.platform==='darwin'){
     spawn('/usr/bin/open',[url],{stdio:'ignore'}).on('error',()=>console.log('Open the printed local URL.'));
   }
   // Separate process group lets terminal Ctrl+C close the viewer without interrupting cleanup.
-  worker=fork(path.join(__dirname,transfer?'transfer.cjs':'collect.cjs'),[],{
+  worker=fork(path.join(__dirname,transfer?'transfer.cjs':'collect.cjs'),guided?['--guided']:[],{
     detached:true,stdio:['ignore','ignore','ignore','ipc'],execArgv:[],
     env:{HOME:process.env.HOME,PATH:process.env.PATH,TMPDIR:process.env.TMPDIR}
   });
   if(transfer){
-    let cleaned=false;
+    let cleaned=false,stopped,waiting=false;
+    const terminal=guided?require('node:readline').createInterface({
+      input:process.stdin,output:process.stdout,historySize:0
+    }):null;
+    terminal?.on('line',line=>{
+      if(!waiting||closing||!worker.connected)return;
+      waiting=false;
+      worker.send(line.length<=128?line:'',err=>{if(err)stop()});
+    });
+    terminal?.on('SIGINT',stop);
+    terminal?.on('close',()=>{if(worker.connected)stop()});
     worker.on('message',data=>{
-      if(data.phase==='cleaned')cleaned=true;
+      if(guided && data.prompt){
+        if(closing)return;
+        waiting=true;
+        state={...state,phase:'waiting',action:data.action};
+        console.log('\n'+data.display+'\n\nTo proceed, copy the entire line below within 90 seconds.');
+        console.log('Press Enter without a command to cancel. Any mismatch stops this run.\n'+data.command);
+        terminal.setPrompt('Decision > ');
+        terminal.prompt();
+      }else if(guided && data.stopped){
+        stopped=data.stopped;
+        waiting=false;
+        state={...state,phase:'stopping'};
+      }else if(data.phase==='cleaned')cleaned=true;
       else state={...data,started};
     });
     worker.on('error',()=>{state={started,phase:'failed'}});
     worker.on('close',code=>{
-      const ok=code===0 && cleaned && state.phase==='confirmed_local';
-      state={...state,phase:ok?'complete':'failed'};
-      if(!ok)process.exitCode=1;
-      console.log(ok?'Local payment verified. Temporary signer stores removed.':'Incomplete run. No automatic retry. Check temporary storage.');
+      waiting=false;
+      terminal?.close();
+      const ok=code===0 && cleaned;
+      const phase=ok?(stopped||(state.phase==='confirmed_local'?'complete':'failed')):'failed';
+      state={...state,phase};
+      if(phase==='failed')process.exitCode=1;
+      console.log(phase==='failed'?'Incomplete run. No automatic retry. Check temporary storage.':
+        (stopped?'Run '+stopped+'. No payment submitted.':'Local payment verified.')+' Temporary signer stores removed.');
     });
     return;
   }

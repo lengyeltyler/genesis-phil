@@ -128,6 +128,10 @@ async function refresh(){
     if(!res.ok)throw Error();
     data=await res.json();
     if(data.steps?.length)render();
+    if(data.phase==='cancelled'||data.phase==='expired'){
+      $('status').textContent=(data.phase==='expired'?'Decision timed out.':'Rehearsal cancelled.')+' No payment submitted. Temporary signer stores removed.';
+      return;
+    }
     if(data.phase==='failed'){
       $('status').textContent='Run incomplete. Keep the available evidence. No automatic retry. Check the terminal.';
       return;
@@ -136,7 +140,11 @@ async function refresh(){
       $('status').textContent='Confirmed in local block '+data.block+' · Balances verified · Temporary signer stores removed.';
       return;
     }
-    if(data.steps?.length)$('status').textContent=labels[data.steps.length-1]+' · '+(data.steps.length===5?'Cleaning up…':'Run in progress…');
+    if(data.phase==='waiting'){
+      const choice={'SIGN-0':'first signature · slot 0','SIGN-2':'second signature · slot 2',SUBMIT:'final local submission'};
+      $('status').textContent='Waiting in Terminal for '+choice[data.action]+'. Approve or cancel there within 90 seconds.';
+    }else if(data.phase==='stopping')$('status').textContent='Stopping before submission. Removing test signer stores…';
+    else if(data.steps?.length)$('status').textContent=labels[data.steps.length-1]+' · '+(data.steps.length===5?'Cleaning up…':'Run in progress…');
     setTimeout(refresh,650);
   }catch{
     $('status').textContent='Connection unavailable. Any displayed steps are the last observations. The outcome is unverified.';

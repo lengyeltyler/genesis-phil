@@ -1,12 +1,14 @@
 'use strict';
-// One fixed local fixture. No messages from the browser or parent are consumed.
+// One fixed fixture. Guided mode accepts exact, one-use terminal decisions only.
+const {decide,Stopped}=require('./decision.cjs');
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const root=path.resolve(__dirname,'../pq-01');
 const req=require('node:module').createRequire(path.join(root,'package.json'));
 
 async function run(){
-  assert(process.send && process.argv.length===2);
+  const guided=process.argv[2]==='--guided';
+  assert(process.send && process.argv.length===(guided?3:2));
   process.chdir(root);
   for(const key of Object.keys(process.env))if(key.startsWith('HARDHAT_'))delete process.env[key];
   process.env.HARDHAT_CONFIG=path.join(root,'hardhat.config.cjs');
@@ -60,14 +62,27 @@ async function run(){
       emit(state);
     }
     record(op,'reviewed',[]);
-    // Automatic lab confirmation only after checking the fixed request and contract digest.
-    const approve=async(display,challenge)=>{
+    const approve=slot=>async(display,challenge)=>{
       assert.equal(challenge,digest);
       assert(display.includes(digest));
+      if(guided){
+        const fingerprint=fingerprints[signerSlots.indexOf(slot)];
+        await decide(process,'SIGN-'+slot,digest,display+'\nSigning key fingerprint: '+fingerprint);
+        emit('signing');
+      }
       return 'APPROVE '+digest;
     };
-    record(await lab.sign(id,0,approve),'partially_signed',[0]);
-    record(await lab.sign(id,2,approve),'signed',[0,2]);
+    record(await lab.sign(id,0,approve(0)),'partially_signed',[0]);
+    record(await lab.sign(id,2,approve(2)),'signed',[0,2]);
+    if(guided){
+      await decide(process,'SUBMIT',digest,[
+        'Both test signatures verified. Submit once to local chain 31337?',
+        'Wallet: '+account,'Recipient: '+recipient,'Fee recipient: '+beneficiary,
+        'Payment: 1,000 wei + 10 wei fee = 1,010 wei total. Relay gas is separate.',
+        'Signed request digest: '+digest
+      ].join('\n'));
+      emit('submitting');
+    }
     const sent=await lab.submit(id);
     assert.match(sent.hash,/^0x[0-9a-f]{64}$/);
     assert(['submitted','submission_unknown'].includes(sent.state));
@@ -86,6 +101,9 @@ async function run(){
       credited:String(after.recipient-before.recipient),feePaid:String(after.fee-before.fee),
       nonceBefore:String(before.nonce),nonceAfter:String(after.nonce)};
     record(checked,'confirmed_local',[0,2]);
+  }catch(err){
+    if(!guided || !(err instanceof Stopped))throw err;
+    if(process.connected)process.send({stopped:err.message});
   }finally{await lab.close()}
   if(process.connected)process.send({phase:'cleaned'});
 }

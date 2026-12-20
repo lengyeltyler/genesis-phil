@@ -1,5 +1,7 @@
 # Phil local activity
 
+For a test payment that waits for your decisions, use [Start-Phil-Guided.command](../../Start-Phil-Guided.command). Read [Guided transfer](#guided-transfer) first. The standard Activity viewer stays unsigned.
+
 Double-click [Start-Phil-Activity.command](../../Start-Phil-Activity.command) in the Mac checkout. Alternatively run `node research/activity/view.cjs` from the repository root and open the printed loopback URL. Use Node 22.14.0 with the existing locked PQ-01 and PQ-07 dependencies. For a clean checkout, follow the two npm ci steps in [the lab setup](../pq-18/RELAY-LEDGER.md#reproduce). The launcher installs nothing.
 
 Allow about a minute. A new [PQ-10 lab](../pq-10/README.md) creates test keys, deploys disposable contracts and funds them inside Hardhat on chain 31337. The deterministic deployment address may repeat on different runs. Never send funds there. The underlying lab signs its own test checkpoints. The standard Activity launcher exposes no operation signing or submission. For a separate automatic test payment, see [Fixed transfer](#fixed-transfer).
@@ -86,3 +88,19 @@ The browser follows the latest step until you select one to inspect. **Show late
 For the normal success path run `node research/activity/transfer-tests.cjs "$URL"` with the terminal's loopback URL after cleanup. This observes the completed run without starting another payment. On macOS two fresh runs reached local block 13, advanced the spending slot from 0 to 1 and debited 1,010 wei each. The browser run showed both key fingerprints, one consistent digest across all five steps and the same transaction hash after reload. The test checked the response fields, rejected twelve unexpected requests and verified an unchanged snapshot.
 
 The test automates both roles on one host with a trusted local checkpoint. It provides no evidence of human approval, separate device custody, public finality or recovery after a crash. PQ-18 and the ordinary Send viewer remain disconnected from execution.
+
+## Guided transfer
+
+Double-click [Start-Phil-Guided.command](../../Start-Phil-Guided.command) in the Mac checkout. Alternatively run `node research/activity/view.cjs --guided` in a terminal from the repository root and open the printed local URL. The dependencies and fixed payment are the same as in [Fixed transfer](#fixed-transfer). Use a wide terminal so the confirmation line fits. Never type a password, private key or recovery phrase.
+
+The browser displays progress only. Return to the launching Terminal for three separate decisions.
+
+1. **SIGN-0**. Check the disposable wallet, recipient, 1,000 wei amount, 10 wei relay fee, key fingerprint and full request digest. To proceed, copy the entire SIGN-0 line from Terminal, paste it at the decision prompt and press Return.
+2. **SIGN-2**. Compare the same payment and digest with the previous prompt. The signer fingerprint must be different. The checkpoint can advance. Use this prompt's own line to sign with the second test key.
+3. **SUBMIT**. Review the local chain, full digest and 1,010 wei total again. Only this last line permits local submission. After that decision, closing the window cannot recall the transaction. Check the receipt and balance changes in the browser.
+
+Press Return on an empty line to cancel before submission. A mismatch or 90 seconds without an answer also stops the run. The worker checks the exact action, full digest and fresh prompt token. The token is confined to terminal IPC and never goes to the web page. Refreshing the browser does not start a new prompt or reset its deadline. Closing the browser alone leaves the terminal running. Ctrl+C stops the viewer. On a hard interruption check for leftover temporary stores.
+
+The automated [fixed transfer](#fixed-transfer) remains a separate launcher. Both modes use a single computer, a trusted local chain and ephemeral credentials. The guided flow rehearses human decisions but cannot establish independent custody. It never signs a custom Send request. PQ-18 remains isolated.
+
+Run `node research/activity/decision-tests.cjs` for synthetic decision checks. The existing `transfer-tests.cjs` also works on a completed guided run. In terminal-driven macOS checks, the guided payment passed the five-stage and twelve-refusal checks. A separate run cancelled after both signatures, retained the signed step with no transaction hash and removed the temporary stores. A third run expired at the first 90-second prompt with zero signatures, no transaction hash and successful cleanup. Five POST attempts during that wait were refused. The automatic mode still passed its original viewer check. The browser showed the first prompt's waiting state and the cancellation outcome. These were scripted inputs, not an independent user study.
