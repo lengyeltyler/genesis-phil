@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phil · Local payment rehearsal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f1;color:#133c35;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1000px,92%);margin:0 auto;padding:24px 0 44px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:18px;border-bottom:1px solid #cedbd2}
+header strong{font-size:28px;letter-spacing:-.05em}
+small,.label{font:600 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+small{background:#e1ebdd;border-radius:24px;padding:6px 14px}
+h1,h2{letter-spacing:-.04em;line-height:1.1}
+h1{font-size:clamp(32px,5vw,48px);margin:26px 0 10px}
+h2{font-size:23px;margin:0 0 14px}
+p{color:#49625a;margin:6px 0 14px}
+section,article{border-radius:20px;padding:clamp(16px,3vw,26px);min-width:0}
+section{background:#113b35;color:white;margin:20px 0}
+section .label{color:#c7f3a8}
+section strong{display:block;font-size:clamp(24px,4vw,38px);letter-spacing:-.04em}
+section p{color:#ddede1;margin:12px 0 0;border-top:1px solid #ffffff30;padding-top:12px}
+.grid{display:grid;grid-template-columns:2fr 3fr;gap:16px}
+article{background:white;border:1px solid #d6dfd8}
+button{display:flex;gap:12px;align-items:center;width:100%;padding:14px 12px;margin:6px 0;border-radius:12px;color:inherit;background:white;text-align:left;font:600 15px system-ui;border:1px solid #cddbd4;cursor:pointer}
+button span{background:#113b35;color:white;display:grid;place-items:center;border-radius:50%;width:26px;height:26px;flex-shrink:0}
+button[aria-pressed=true]{background:#e1efda;border-color:#55896e}
+button:disabled{background:#f4f6f1;color:#677771;cursor:default}
+button:disabled span{background:#697d76}
+button:focus-visible,summary:focus-visible{outline:3px solid #ae6720}
+#follow{display:block;text-align:center;background:#113b35;color:white;margin-top:18px}
+#outcome{background:#eef5eb;border-radius:12px;padding:14px}
+#outcome p{margin-bottom:0}
+#evidence{margin-bottom:0}
+dt{color:#52685f;font-size:14px;margin-top:12px}
+dd{margin:2px 0 0;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,monospace}
+summary{cursor:pointer;font-weight:600}
+details{margin-top:18px;border-top:1px solid #d6dfd8;padding-top:16px}
+footer{font-size:14px;margin:18px 0;color:#49625a}
+[hidden]{display:none!important}
+@media(max-width:700px){.grid{grid-template-columns:1fr}small{font-size:10px}section .row{gap:16px}}
+</style>
+<main>
+<header><strong>Phil</strong><small>Read only · Local 31337</small></header>
+<h1>Payment rehearsal</h1>
+<p>The launcher runs one fixed transfer automatically. Two temporary signers share this computer. This chain is separate from your Send previews. Never send funds to these addresses.</p>
+<section>
+<div class="row">
+<div><div class="label">Test payment</div><strong>1,000 wei</strong></div>
+<div><div class="label">Relay fee</div><strong>10 wei</strong></div>
+<div><div class="label">Signatures checked</div><strong id="count">— / 2</strong></div>
+</div>
+<p role="status" id="status">Starting the disposable chain. Setup and signing can take a minute.</p>
+</section>
+<div class="grid">
+<article>
+<h2>Payment steps</h2>
+<nav aria-label="Inspect a step"></nav>
+<button id="follow" hidden>Show latest step</button>
+<details><summary>What happens here?</summary>
+<p>Phil verifies the unsigned request against local state proofs. Two SLH-DSA-SHA2-128s test keys sign the same digest. The relay simulates the call, then submits it to the in-memory chain. The lab checks the transaction, wallet event and balance changes.</p>
+<p>Real-world device independence, public network finality and recovery after a crash remain untested. A refresh only reads the existing run.</p></details>
+</article>
+<article>
+<h2 id="title">Setting up</h2>
+<div id="outcome">Waiting for the first verified request.</div>
+<dl id="evidence"></dl>
+</article>
+</div>
+<footer>Amounts are in wei. The disposable relay pays network gas separately. No public network or real funds are involved.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(name,text)=>{const node=document.createElement(name);node.textContent=text;return node};
+const labels=['Proofs checked','First signature','Second signature','Local submission','Receipt and balances'];
+const notes=[
+  'The proof reviewer and contract agreed on the request digest. No signatures yet.',
+  'The first test key signed the request. One signature cannot authorize this payment.',
+  'A different key signed the same request. Both signatures passed verification.',
+  'The local simulation passed. Submission alone cannot establish a successful transfer.',
+  'The wallet event matched the request. The recipient and fee credits match the wallet debit.'
+];
+const buttons=labels.map((label,i)=>{
+  const b=el('button','');
+  b.append(el('span',String(i+1)),label);
+  b.disabled=true;
+  b.onclick=()=>{selected=i;render()};
+  document.querySelector('nav').append(b);
+  return b;
+});
+let data,selected=null;
+$('follow').onclick=()=>{selected=null;render();buttons[data.steps.length-1].focus()};
+const wei=n=>BigInt(n).toLocaleString('en-US')+' wei';
+function render(){
+  const latest=data.steps.length-1,i=selected??latest,s=data.steps[i];
+  $('count').textContent=data.steps[latest].slots.length+' / 2';
+  buttons.forEach((button,j)=>{
+    button.disabled=j>latest;
+    button.setAttribute('aria-pressed',i===j);
+  });
+  $('follow').hidden=selected===null;
+  $('title').textContent=labels[i];
+  $('outcome').textContent=s.state==='submission_unknown'?'Submission reply uncertain. Checking the original hash without retrying.':notes[i];
+  const dl=$('evidence');
+  dl.replaceChildren();
+  const add=(key,value)=>dl.append(el('dt',key),el('dd',value));
+  if(i===4){
+    add('Confirmed local block',data.block);
+    add('Wallet balance before',wei(data.before));
+    add('Wallet balance after',wei(data.after));
+    add('Wallet debit',wei(BigInt(data.before)-BigInt(data.after)));
+    add('Recipient credit',wei(data.credited));
+    add('Relay fee credit',wei(data.feePaid));
+    add('Spending slot',data.nonceBefore+' → '+data.nonceAfter);
+  }
+  if(s.hash)add('Local transaction hash',s.hash);
+  add('Request digest',s.digest);
+  s.slots.forEach((slot,j)=>add('Verified key · slot '+slot,data.fingerprints[j]));
+  add('Wallet',data.account);
+  add('Recipient',data.recipient);
+  add('Fee recipient',data.beneficiary);
+}
+async function refresh(){
+  try{
+    const res=await fetch('snapshot',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(5000)});
+    if(!res.ok)throw Error();
+    data=await res.json();
+    if(data.steps?.length)render();
+    if(data.phase==='failed'){
+      $('status').textContent='Run incomplete. Keep the available evidence. No automatic retry. Check the terminal.';
+      return;
+    }
+    if(data.phase==='complete'){
+      $('status').textContent='Confirmed in local block '+data.block+' · Balances verified · Temporary signer stores removed.';
+      return;
+    }
+    if(data.steps?.length)$('status').textContent=labels[data.steps.length-1]+' · '+(data.steps.length===5?'Cleaning up…':'Run in progress…');
+    setTimeout(refresh,650);
+  }catch{
+    $('status').textContent='Connection unavailable. Any displayed steps are the last observations. The outcome is unverified.';
+  }
+}
+refresh();
+</script>
+</html>

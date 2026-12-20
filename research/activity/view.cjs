@@ -6,7 +6,8 @@ const {randomBytes} = require('node:crypto');
 const {fork,spawn} = require('node:child_process');
 // Use the offline replay's pinned public projection. Never expose the source transcript.
 const records = JSON.stringify(require('../replay/records.cjs')).replace(/</g,'\\u003c');
-const page = fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
+const transfer=process.argv.includes('--transfer');
+const page = transfer ? fs.readFileSync(path.join(__dirname,'transfer.html')) : fs.readFileSync(path.join(__dirname,'index.html'),'utf8')
   .replace('<!-- activity records -->',()=>records);
 const ethersBundle = fs.readFileSync(path.join(__dirname,'../pq-01/node_modules/ethers/dist/ethers.umd.min.js'));
 const replacement = fs.readFileSync(path.join(__dirname,'Phil-Replacement.html'));
@@ -55,6 +56,7 @@ const server = http.createServer((req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
   if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host) ||
      req.headers['sec-fetch-site']==='cross-site')return res.writeHead(404).end();
+  if(transfer && (req.method!=='GET'||![route,route+'snapshot'].includes(req.url)))return res.writeHead(404).end();
   if(req.url===route+'review' && req.method==='POST')return requestReview(req,res);
   if(req.method!=='GET' ||
      ![route,route+'snapshot',route+'replacement',route+'ethers.js'].includes(req.url)) {
@@ -76,23 +78,40 @@ function stop(){
   server.close();
   server.closeAllConnections();
   finish(503);
-  if(worker?.connected && state.phase==='ready')worker.disconnect();
+  if(transfer && worker?.connected)console.log('Browser closed. Waiting for the fixed run and signer cleanup.');
+  if(!transfer && worker?.connected && state.phase==='ready')worker.disconnect();
 }
 process.on('SIGINT',stop);
 process.on('SIGTERM',stop);
 server.listen(0,'127.0.0.1',()=>{
   host='127.0.0.1:'+server.address().port;
   const url='http://'+host+route;
+  if(transfer)console.log('Fixed automatic transfer on a new in-memory chain only. No real funds.');
   console.log('Phil • Disposable activity view\n'+url+'\nRead-only for 15 minutes. Press Ctrl+C to close.');
   setTimeout(stop,900000).unref();
   if(process.argv.includes('--open') && process.platform==='darwin'){
     spawn('/usr/bin/open',[url],{stdio:'ignore'}).on('error',()=>console.log('Open the printed local URL.'));
   }
   // Separate process group lets terminal Ctrl+C close the viewer without interrupting cleanup.
-  worker=fork(path.join(__dirname,'collect.cjs'),[],{
+  worker=fork(path.join(__dirname,transfer?'transfer.cjs':'collect.cjs'),[],{
     detached:true,stdio:['ignore','ignore','ignore','ipc'],execArgv:[],
     env:{HOME:process.env.HOME,PATH:process.env.PATH,TMPDIR:process.env.TMPDIR}
   });
+  if(transfer){
+    let cleaned=false;
+    worker.on('message',data=>{
+      if(data.phase==='cleaned')cleaned=true;
+      else state={...data,started};
+    });
+    worker.on('error',()=>{state={started,phase:'failed'}});
+    worker.on('close',code=>{
+      const ok=code===0 && cleaned && state.phase==='confirmed_local';
+      state={...state,phase:ok?'complete':'failed'};
+      if(!ok)process.exitCode=1;
+      console.log(ok?'Local payment verified. Temporary signer stores removed.':'Incomplete run. No automatic retry. Check temporary storage.');
+    });
+    return;
+  }
   worker.on('message',data=>{
     if(data.ready){
       if(closing||state.drafts?.length!==3||!state.drafts.every(d=>d.state==='reviewed')){
