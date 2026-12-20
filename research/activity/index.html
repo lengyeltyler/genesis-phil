@@ -80,6 +80,40 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 #setup .note{font-size:14px;margin-top:16px}
 #lesson{margin:18px 0}
 @media(max-width:720px){.devices{grid-template-columns:1fr;gap:8px;margin:16px 0}.device{padding:12px}.device svg{float:left;margin:8px 14px 10px 0}.device b,.device code{margin:0}.device span{display:block}.steps{max-width:100px}}
+
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#e5ebe2;border-radius:16px;padding:5px}
+.tabs button,.tabs button[aria-pressed=true]{border:0;text-align:center;border-radius:12px;padding:11px 0}
+.tabs button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #113b3512}
+.tabs button:hover{color:#113b35;background:#f7faf4}
+#home .grid{grid-template-columns:3fr 2fr;gap:16px}
+#home h2{font-size:22px}
+#home .hero{margin:0 0 16px}
+#home .hero strong{font-variant-numeric:tabular-nums}
+#home .label{margin-bottom:4px}
+#home .wide{padding-top:14px;border-top:1px solid #ffffff36}
+#account{margin:3px 0}
+#queue button{border:0;border-top:1px solid #d6dfd8;border-radius:0;margin:0;padding:14px 0}
+#queue button:hover{background:#f4f6f1}
+#queue b{font-size:15px}
+#queue .amount{color:#113b35;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+#queue{margin-top:14px}
+#accessList .line{font-size:15px;padding:10px 0;border-bottom:1px solid #d6dfd8}
+.missing{color:#8b4904}
+#home .actions{margin-top:16px}
+.actions button{font-size:14px;padding:11px 14px}
+#tour{margin-top:18px}
+#help a,#access a{color:#205848;font-weight:650;text-underline-offset:3px}
+#help article,#access .grid{margin-top:18px}
+#scenario{margin-bottom:16px}
+#scenario p,#requestAccess p{font-size:14px}
+@media(max-width:720px){
+  #home .grid{grid-template-columns:1fr}
+  .tabs button{font-size:13px}
+  .tabs{gap:0;padding:4px}
+  #queue .line{flex-wrap:wrap;gap:4px}
+  #queue .amount{text-align:left}
+  .actions button{padding:10px 12px}
+}
 </style>
 <header><div class="logo line"><svg width="33" height="33" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#133c35"/><path d="M10 25V8H18A6 6 0 0 1 18 20H15V14" stroke="#c7f3a8" stroke-width="3" fill="none"/></svg>Phil</div><small>Read only · Local 31337</small></header>
 <main>
@@ -97,19 +131,36 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 </article>
 </section>
 <div id="overview" hidden>
+<div id="workspace" hidden>
+<nav class="tabs" aria-label="Wallet views">
+<button aria-pressed="true" aria-controls="home">Home</button>
+<button aria-pressed="false" aria-controls="requests">Requests</button>
+<button aria-pressed="false" aria-controls="access">Signers</button>
+<button aria-pressed="false" aria-controls="help">Recovery</button>
+</nav>
+<section id="home">
 <div class="hero">
 <div><div class="label">Test ETH</div><strong id="balance">Loading…</strong></div>
 <div><div class="label">Lab token · raw units</div><strong id="tokens">—</strong></div>
 <div class="wide"><code id="account"></code>
 <p>Test account only. Never send funds to this address.</p></div>
 </div>
-<div id="workspace" hidden>
-<nav class="tabs" aria-label="Wallet views">
-<button aria-pressed="true" aria-controls="requests">Requests</button>
-<button aria-pressed="false" aria-controls="access">Signers</button>
-<button aria-pressed="false" aria-controls="help">Recovery</button>
-</nav>
-<section id="requests"><h2>Compare requests</h2>
+<div class="grid">
+<article>
+<div class="line"><h2>Unsigned requests</h2><span id="checked" class="label"></span></div>
+<p>Preview one outcome at a time. These drafts share a spending slot.</p>
+<div id="queue" aria-label="Open a request"></div>
+</article>
+<article>
+<h2>Signer access</h2>
+<p>Practice scenario · 2 of 3 required</p>
+<div id="accessList"></div>
+<div id="homeAccess" class="effect"></div>
+<div class="actions"><button class="primary" data-view="access">Change scenario</button><button data-view="help">Recovery guide</button></div>
+</article>
+</div>
+</section>
+<section id="requests"><div class="effect" id="requestAccess"></div><h2>Compare requests</h2>
 <p>These drafts compete for the same spending slot. Only one can take effect. None was signed or sent.</p>
 <div class="grid">
 <nav id="choices" aria-label="Select a draft"></nav>
@@ -119,11 +170,12 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <section id="access" hidden>
 <h2>Who could approve?</h2>
 <p>Two different keys must agree. All three keys were enrolled. All three disposable signers were created on this computer.</p>
-<p><a href="replacement" target="_blank" rel="noopener noreferrer">Watch a phone replacement</a> · Separate recorded lab</p>
+
 <div class="grid">
 <article><h3>Test a lost signer</h3><p>Uncheck a signer to see what would happen. This changes only the example.</p>
 <div id="slots"></div><button id="reset">Reset example</button></article>
 <article><div id="availability" role="status" class="effect"></div>
+<div class="actions"><button data-view="help">See recovery options</button></div>
 <h3>After the lab closes</h3><p>The disposable signer stores are removed on normal shutdown. A fingerprint identifies a public key. It cannot restore access.</p>
 <details><summary>How these keys are identified</summary><p>Each short fingerprint comes from the Keccak-256 hash of a public key read from the local contract. Signer numbers start at one here. The corresponding contract slots start at zero.</p><div id="fingerprints"></div></details></article>
 </div>
@@ -131,10 +183,14 @@ button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid
 <section id="help" hidden>
 <h2>When something goes wrong</h2>
 <p>Practice only. This screen cannot recover keys, resend a request or cancel a transfer.</p>
-<p><a href="replacement" target="_blank" rel="noopener noreferrer">Watch a phone replacement</a> · Separate recorded lab</p>
+
 <article>
-<details open><summary>A signer is missing</summary><p>Check which independent signers are still available. With fewer than two, this account cannot approve a change through its normal two-key policy. If two remain, check both before considering replacement of the missing signer. Starting another lab creates new keys and does not restore the old ones.</p></details>
-<details><summary>I never got a reply after sending</summary><p>Keep the original transaction hash and check that attempt before considering another transfer. A lost reply does not prove failure. These unsigned drafts have no transaction hash. The request digest below each preview cannot substitute for one.</p></details>
+<div id="scenario" class="effect"></div>
+<div class="actions"><button data-view="access">Change available signers</button></div>
+<details open><summary>A signer is missing</summary><p>Check which independent signers are still available. With fewer than two, this account cannot approve a change through its normal two-key policy. If two remain, check both before considering replacement of the missing signer. Starting another lab creates new keys and does not restore the old ones.</p>
+<p style="margin-top:12px"><a href="replacement" target="_blank" rel="noopener noreferrer">Watch a phone replacement in a separate lab</a></p>
+<p>The recording assumes the computer and offline signer are both available. It uses different keys and cannot change this example.</p></details>
+<details><summary>I never got a reply after sending</summary><p>Keep the original transaction hash and check that attempt before considering another transfer. A lost reply does not prove failure. These unsigned drafts have no transaction hash. The request digest in a preview cannot substitute for one.</p></details>
 <details><summary>A receipt disappeared</summary><p>Pause. A chain change can undo an earlier confirmation. An older signed request may become usable again. Preserve the original evidence and check the account’s current spending slot and transaction history before acting.</p></details>
 <details><summary>I want to cancel a request</summary><p>These drafts have no approvals. A spending revocation would invalidate all outstanding transfers for the current spending slot only once it takes effect. A transfer could win the race. Revocation does not remove a signer or cancel a pending key change.</p></details>
 </article>
@@ -156,18 +212,60 @@ function element(tag,text){
 }
 for(const tab of document.querySelectorAll('.tabs button')){
   tab.onclick=()=>{
+    const target=tab.getAttribute('aria-controls');
+    $('h1').textContent={home:'Wallet overview',requests:'Request review',access:'Signer access',help:'Recovery guide'}[target];
     for(const b of document.querySelectorAll('.tabs button')){
       b.setAttribute('aria-pressed',b===tab);
       document.getElementById(b.getAttribute('aria-controls')).hidden=b!==tab;
     }
   };
 }
+function openView(view){
+  const tab=$('.tabs button[aria-controls="'+view+'"]');
+  tab.click();
+  tab.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+for(const button of document.querySelectorAll('[data-view]')){
+  button.onclick=()=>openView(button.dataset.view);
+}
+// Only page-local choices. A lab snapshot describes enrollment, never current access.
 function availability(){
-  const count=$('#slots').querySelectorAll('input:checked').length;
-  const box=$('#availability');
-  box.classList.toggle('warn',count<2);
-  box.replaceChildren(element('b',count+' available · 2 required'),
-    element('p',count===3?'One could be lost and two would remain.':count===2?'The remaining two meet the threshold. Losing another would stop approval.':'Approval would stop. The same key cannot count twice.'));
+  const checks=[...document.querySelectorAll('#slots input')];
+  const remaining=roles.filter((_,i)=>checks[i].checked);
+  const missing=roles.filter((_,i)=>!checks[i].checked);
+  const count=remaining.length;
+  const meets=count>=2;
+  const pair=remaining.join(' + ');
+  const summary=count===3?'Any two could approve.':meets?pair+' would both be needed.':'Too few signers for approval.';
+  const advice=count===3?'Try removing one signer, then two.':meets?
+    'The missing key is still enrolled. Losing either remaining signer would stop approvals.':
+    'The normal two-key policy cannot replace a key. Check for an independently recoverable signer. A fingerprint cannot restore access.';
+  const scenario=missing.length?'Missing in this example · '+missing.join(', '):'All three available in this example';
+  const guide=count===3?'There is no missing signer in this scenario. Choose a loss to explore your options.':
+    meets?pair+' could propose a replacement together. Transfers freeze while a proposal is pending. Two signers can cancel it. The old key stays enrolled until finalization, which requires a 48-hour wait.':advice;
+  for(const [id,title,detail] of [
+    ['availability',count+' available · 2 required',summary+' '+advice],
+    ['homeAccess',summary,missing.length?'Missing · '+missing.join(', '):'One signer could be lost.'],
+    ['requestAccess','Practice scenario · '+summary,'All drafts remain unsigned. Changing available signers grants no approvals.'],
+    ['scenario',scenario,guide]
+  ]){
+    const box=$('#'+id);
+    box.classList.toggle('warn',!meets);
+    box.replaceChildren(element('b',title),element('p',detail));
+  }
+  $('#accessList').replaceChildren(...roles.map((role,i)=>{
+    const row=element('div','');
+    row.className='line';
+    const state=element('b',checks[i].checked?'Available':'Missing');
+    if(!checks[i].checked)state.className='missing';
+    row.append(element('span',role),state);
+    return row;
+  }));
+}
+function setLoss(slot){
+  document.querySelectorAll('#slots input').forEach((check,i)=>check.checked=!check.disabled && i!==slot);
+  availability();
 }
 function showSlots(){
   for(const {slot,fingerprint,configured} of snapshot.slots){
@@ -180,10 +278,7 @@ function showSlots(){
     $('#slots').append(row);
     $('#fingerprints').append(element('p','Slot '+slot),element('code',fingerprint));
   }
-  $('#reset').onclick=()=>{
-    for(const check of $('#slots').querySelectorAll('input'))check.checked=!check.disabled;
-    availability();
-  };
+  $('#reset').onclick=()=>setLoss(null);
   availability();
 }
 const format=value=>BigInt(value).toLocaleString('en-US');
@@ -191,6 +286,30 @@ function ether(wei){
   const unit=10n**18n;
   const fraction=String(wei%unit).padStart(18,'0').replace(/0+$/,'');
   return String(wei/unit)+(fraction?'.'+fraction:'');
+}
+function showQueue(){
+  const drafts=snapshot.drafts;
+  $('#checked').textContent=drafts.filter(d=>d.state==='reviewed').length+' / 3 checked';
+  const queue=$('#queue');
+  if(!drafts.length){
+    queue.textContent='Preparing first draft…';
+    return;
+  }
+  if(!queue.children.length)queue.replaceChildren();
+  // Keep the same buttons while proofs arrive, including keyboard focus.
+  drafts.forEach((d,i)=>{
+    const button=queue.children[i]||element('button','');
+    const amount=d.type==='eth'?format(d.amount)+' wei':
+      d.type==='token'?format(d.amount)+' units':'No transfer';
+    const line=element('div','');
+    line.className='line';
+    const value=element('span',amount);
+    value.className='amount';
+    line.append(element('b',names[d.type]),value);
+    button.replaceChildren(line,element('span',d.state==='reviewed'?'Proofs checked · Review →':'Awaiting proofs · Preview →'));
+    button.onclick=()=>{selected=d.id;showDraft();openView('requests')};
+    if(!button.parentNode)queue.append(button);
+  });
 }
 function showDraft(){
   const draft=snapshot.drafts.find(d=>d.id===selected);
@@ -237,7 +356,7 @@ function showDraft(){
 function unavailable(message){
   $('#setup').hidden=true;
   $('#tour').hidden=true;
-  $('#overview').hidden=false;
+  $('#overview').hidden=true;
   $('h1').textContent='Lab unavailable';
   $('#status').textContent=message;
   $('#workspace').hidden=true;
@@ -269,6 +388,7 @@ async function refresh(){
       }
       $('#workspace').hidden=false;
       $('#account').textContent=data.account;
+      showQueue();
       selected??=data.drafts[0]?.id;
       const focused=document.activeElement.closest('#choices button')?.value;
       $('#choices').replaceChildren(...data.drafts.map(d=>{
@@ -339,11 +459,12 @@ function setupPage(){
   $('#note').textContent=[
     'This rehearsal uses one computer. The device names are examples. No phone or offline device is paired. Never enter a recovery phrase.',
     'A fingerprint cannot restore a key. The lab removes its temporary stores on normal exit. Starting again creates different keys.',
-    'All three test signers share this computer. Losing it could affect all three. This exercise changes no keys and grants no approval.'
+    'Your choice carries into the wallet as a practice scenario. Reset it under Signers. All three keys share this computer.'
   ][page];
   $('.devices').replaceChildren(...roles.map((_,i)=>deviceCard(i)));
   $('#back').hidden=page===0;
-  $('#forward').textContent=['Explore setup',snapshot?'Try device loss':'Waiting for test keys…','View wallet'][page];
+  $('#skip').textContent=page===2?'Continue without loss':'Skip to overview';
+  $('#forward').textContent=['Explore setup',snapshot?'Try device loss':'Waiting for test keys…','View wallet with this loss'][page];
   $('#forward').disabled=(page===1&&!snapshot)||(page===2&&lost===null);
   $('#lesson').hidden=true;
   if(page===2)showLoss();
@@ -359,7 +480,7 @@ function navigate(next){
     $('#prompt').focus({preventScroll:true});
   }else{
     $('.tabs button').click();
-    $('#reset').click();
+    if(snapshot)setLoss(page===2?lost:null);
     $('h1').tabIndex=-1;
     $('h1').focus({preventScroll:true});
   }
@@ -368,7 +489,7 @@ function navigate(next){
 $('#tour').onclick=()=>{lost=null;navigate(0)};
 $('#back').onclick=()=>navigate(page-1);
 $('#forward').onclick=()=>navigate(page+1);
-$('#skip').onclick=()=>navigate(3);
+$('#skip').onclick=()=>{lost=null;navigate(3)};
 setupPage();
 refresh();
 </script>

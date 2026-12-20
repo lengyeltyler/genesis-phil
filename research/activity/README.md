@@ -4,7 +4,7 @@ Double-click [Start-Phil-Activity.command](../../Start-Phil-Activity.command) in
 
 Allow about a minute. A new [PQ-10 lab](../pq-10/README.md) creates test keys, deploys disposable contracts and funds them inside Hardhat on chain 31337. The deterministic deployment address may repeat on different runs. Never send funds there. The underlying lab signs its own test checkpoints. Neither the worker nor the page calls the operation signing or submission functions.
 
-Follow the three setup screens or skip to the overview. The local worker starts independently of browser clicks. Computer, phone and offline device are illustrative labels for the three slots. No device is connected. Selecting a missing role shows which two remain under the contract policy. It never tests signing, destroys a key or recovers a device. Replay setup uses the current snapshot. Relaunch to create fresh keys.
+Follow the three setup screens or skip to the overview. The local worker starts independently of browser clicks. Computer, phone and offline device are illustrative labels for the three slots. No device is connected. Selecting a missing role shows which two remain under the contract policy. Choose **View wallet with this loss** to carry the scenario through the four views. Skipping setup or continuing without loss starts with all three available. It never tests signing, destroys a key or recovers a device. Replay setup uses the current snapshot. Relaunch to create fresh keys.
 
 Select ETH, token or revocation to inspect one of three competing drafts. All use the same spending nonce. A nonce identifies the spending position that an operation would consume. A checked proof means the lab reviewed a draft and matched its digest to the local contract. It grants no approval. The page shows the account balance read during setup. For recorded examples of later stages see the [offline replay](../replay/README.md).
 
@@ -14,8 +14,9 @@ The lab closes and removes temporary signer stores after review. A hard interrup
 
 ## Explore the wallet
 
+- **Home** shows the setup balances, unsigned requests and availability in the current example. Select a draft to inspect it. Amounts on Home exclude fees. The detailed preview shows the fee separately.
 - **Requests** compares the successful outcome of each alternative using exact integer arithmetic. The worker reads the ETH balance, raw token balance, spending nonce and three enrolled public keys at one setup block. Review happens at later local checkpoints. Amounts assume the fixed lab recipients and fee beneficiaries. Network gas is separate from the wallet relay fee. No transfer is simulated or executed by this preview.
-- **Signers** identifies three distinct contract keys by their Keccak-256 fingerprints. The activity worker opts into three configured signers. Uncheck one to see two remain, then another to see approval stop. Reset to restore the example. This is local page state only. Configuration describes the run and cannot establish current access, separate devices or a recoverable backup.
+- **Signers** identifies three distinct contract keys by their Keccak-256 fingerprints. The activity worker opts into three configured signers. Uncheck one to see two remain, then another to see approval stop. Reset to restore all three. Changes update Home, Requests and Recovery together. Reloading discards these page-local choices. This is local page state only. Configuration describes the run and cannot establish current access, separate devices or a recoverable backup.
 - **Recovery** explains missing signers, ambiguous submissions, missing receipts and the scope of revocation. This is guidance only. No request goes back to the worker.
 
 ## Focused validation
@@ -28,7 +29,7 @@ The December 19 onboarding check opened all three signer stores and returned thr
 
 ## Replace one phone
 
-Open [Phil-Replacement.html](Phil-Replacement.html) directly or select **Watch a phone replacement** from Signers or Recovery. The four steps replay a separate disposable run. Even if the deployment address repeats, the keys and chain state are separate from your activity session. The recording is an illustrative report, with no independent authentication.
+Open [Phil-Replacement.html](Phil-Replacement.html) directly or follow the recording link under **Recovery → A signer is missing**. The four steps replay a separate disposable run. Even if the deployment address repeats, the keys and chain state are separate from your activity session. The recording is an illustrative report, with no independent authentication.
 
 To reproduce from the repository root, run `node research/activity/phone-lab.cjs` with the same dependencies. The driver uses a fresh in-process Hardhat chain, the existing TransferRevokeStudy contract and the PQ-09 encoders. It prints public observations only and leaves the embedded recording alone. Expect new key fingerprints, times and transaction hashes.
 
