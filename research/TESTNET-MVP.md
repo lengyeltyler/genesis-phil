@@ -6,6 +6,8 @@ December 16, 2026. This is the delivery plan for a test-only wallet. The first d
 
 Use the [offline replay](replay/README.md) to review the transaction experience without spending funds. The [local activity view](activity/README.md) now reads fresh PQ-10 snapshots for three unsigned requests. The [setup rehearsal](activity/README.md) checks three disposable stores, explains the two-key rule and models loss of any one signer. It previews successful balance changes and explains competing approvals. The example roles share one host. Next, check whether a new user can distinguish lost access from a lost reply and a missing receipt without technical assistance. Keep signing, approvals and recovery authority outside the viewer.
 
+The [phone replacement rehearsal](activity/README.md#replace-one-phone) now follows a funded local account through a change of one key. It checks retirement and balance continuity with a simulated delay. Next, check whether users understand when the missing key stops working and why losing two signers is different. Physical custody and public testnet use remain open.
+
 Before adding a new implementation or test suite, identify the decision it will change. Reuse existing Phil workflows, maintained libraries and versioned upstream Ethereum fixtures where their assumptions fit. Check the integration points Phil owns, especially two distinct approvals, interrupted delivery and restored access. Repeat prior work when behavior, dependencies or trust assumptions change, or when independent evidence is missing. Preserve the release gates below.
 
 ## What the repository demonstrates

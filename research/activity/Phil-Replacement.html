@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Phil · Replacing a phone</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#123d36;font:16px/1.5 system-ui,sans-serif}
+main{width:min(940px,92%);margin:auto;padding:24px 0 50px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{font-size:26px;letter-spacing:-1px}
+small,summary{font-weight:600}header small{background:#e1ebdc;padding:6px 12px;border-radius:20px}
+h1{font-size:clamp(30px,5vw,50px);line-height:1.08;letter-spacing:-.045em;margin:28px 0 10px}
+p{margin:8px 0 18px}section,aside{padding:clamp(18px,3vw,30px);border-radius:22px}
+section{background:white;display:flex;flex-direction:column}aside{background:#113b35;color:white}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:14px;margin:24px 0}
+h2{font-size:26px;line-height:1.18;letter-spacing:-.03em;margin:18px 0 6px}
+aside small{color:#c7f3a8}code,pre{overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px}
+aside>code{display:block;margin:6px 0 18px;color:#dbece4}
+.row{border-top:1px solid #ffffff35;padding:11px 0;font-size:14px;flex-wrap:wrap}
+#phone{color:#c7f3a8}
+#note{padding:14px 16px;background:#ecf5e7;border-radius:12px;font-size:15px;white-space:pre-line;margin-bottom:24px}
+nav{margin-top:auto}button{border:0;border-radius:24px;background:#113b35;color:white;padding:12px 18px;font:600 15px system-ui;cursor:pointer}
+button:first-child{background:#edf0eb;color:#153d36}button:disabled{opacity:.45;cursor:default}
+progress{width:100%;height:8px;accent-color:#277461;margin-top:6px}
+summary{cursor:pointer}details{border-top:1px solid #cdd9cf;padding:16px 0}
+@media(max-width:740px){.grid{grid-template-columns:1fr}header small{font-size:12px}}
+</style>
+<main>
+<header><strong>Phil</strong><small>Recorded lab · Read only</small></header>
+<h1>Replacing a lost phone</h1>
+<p>Follow one test wallet through a key change. This separate recording uses three signer roles on one computer. Nothing you click can change a wallet.</p>
+<noscript>Enable JavaScript to step through the recording.</noscript>
+<div class="grid" id="replay" style="display:none">
+<section>
+<div aria-live="polite">
+<small id="step"></small>
+<progress id="bar" max="4" aria-label="Replay progress"></progress>
+<h2 id="title"></h2><p id="story"></p>
+<div id="note"></div>
+</div>
+<nav><button id="back">Back</button><button id="next">Next</button></nav>
+</section>
+<aside>
+<small id="block"></small>
+<code id="account"></code>
+<div class="row">Test balances <strong id="balance"></strong></div>
+<div class="row">Transfers <strong id="freeze"></strong></div>
+<div class="row">Computer <code id="computer"></code></div>
+<div class="row"><span id="role"></span><code id="phone"></code></div>
+<div class="row">Offline signer <code id="offline"></code></div>
+<small>Short fingerprints identify enrolled keys.</small>
+</aside>
+</div>
+<details><summary>Inspect the recorded evidence</summary>
+<p>Local chain 31337. Never send funds to this address. The lab retained the original phone key for the rejection check. The two final simulations tested the same control request without sending it. Token amounts are raw units.</p>
+<pre id="raw"></pre></details>
+</main>
+<script type="application/json" id="record">{
+  "schema": "Phil.LocalPhoneReplacement.v1",
+  "chain": 31337,
+  "before": {
+    "block": 5,
+    "time": 1797738720,
+    "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "wei": "10000000000000000000",
+    "tokens": "1000000",
+    "epoch": 0,
+    "frozen": false,
+    "oldRetired": false,
+    "fingerprints": [
+      "0x87dc1c50fa3549f6369fb7bc8ac9a3cdf19fd8a5a7e39b1bff429e981ec1be05",
+      "0x5e75ff4c6e189d5f9e812dbd77cb30859e81925ba65b25407cbf002ab37f365a",
+      "0x4715abe9687176d3c909145c19d6f3f35308a132605e106f44ef9168ca5e70a9"
+    ]
+  },
+  "pending": {
+    "block": 6,
+    "time": 1797738726,
+    "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "wei": "10000000000000000000",
+    "tokens": "1000000",
+    "epoch": 0,
+    "frozen": true,
+    "oldRetired": false,
+    "fingerprints": [
+      "0x87dc1c50fa3549f6369fb7bc8ac9a3cdf19fd8a5a7e39b1bff429e981ec1be05",
+      "0x5e75ff4c6e189d5f9e812dbd77cb30859e81925ba65b25407cbf002ab37f365a",
+      "0x4715abe9687176d3c909145c19d6f3f35308a132605e106f44ef9168ca5e70a9"
+    ]
+  },
+  "ready": 1797911526,
+  "after": {
+    "block": 7,
+    "time": 1797911526,
+    "address": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "wei": "10000000000000000000",
+    "tokens": "1000000",
+    "epoch": 1,
+    "frozen": false,
+    "oldRetired": true,
+    "fingerprints": [
+      "0x87dc1c50fa3549f6369fb7bc8ac9a3cdf19fd8a5a7e39b1bff429e981ec1be05",
+      "0x6b0a5394b480add860ea3bfa6bfa6894a0979a60c084a84709d80c6f14741adb",
+      "0x4715abe9687176d3c909145c19d6f3f35308a132605e106f44ef9168ca5e70a9"
+    ]
+  },
+  "proposal": "0xb236855836a4a5b9cbbce4a484d2437c92c55308cad1b6d50a1bbc1647af7df7",
+  "finalization": "0x3d97309f702503bc5ebe2a1f83623677956791a1e9b05ec42af4df8e945c412f",
+  "earlyFinalization": "delay",
+  "oldPair": "signature refused",
+  "newPair": "accepted in simulation"
+}</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const report=JSON.parse(el('record').textContent);
+const {before,pending,after,ready,oldPair,newPair}=report;
+const hours=(ready-pending.time)/3600;
+const steps=[
+ [before,'The phone is missing','The wallet still recognizes all three keys. Losing the phone does nothing on the chain by itself.','Two keys are required. The computer and offline signer can propose a replacement together.','See proposal'],
+ [pending,'Two signers propose a new key','The computer and offline signer signed the proposal. All three proposed keys proved possession. The missing phone had no part in this step.','Transfers froze. The original phone key remained enrolled during the '+hours+'-hour delay.','Check delay'],
+ [pending,'An early finish failed','The contract refused an immediate attempt to finish the change. The lab then advanced its clock by '+hours+' hours.','The wallet stayed frozen until finalization. The delay alone could not replace the key.','See result'],
+ [after,'Same wallet, new phone','The contract retired the old phone key and lifted the freeze. The wallet address, both balances and the other two keys stayed the same.','Computer + old phone\n'+oldPair+'\n\nComputer + new phone\n'+newPair,'Replay']
+];
+const put=(id,value)=>{el(id).textContent=value};
+let index=0;
+function show(i){
+  index=i;
+  const [s,title,story,note,next]=steps[i];
+  put('step','Step '+(i+1)+' of '+steps.length);
+  el('bar').value=i+1;
+  for(const [name,value] of Object.entries({title,story,note,next}))put(name,value);
+  el('back').disabled=i===0;
+  put('block','Block '+s.block+' · Key epoch '+s.epoch);
+  put('account',s.address);
+  put('balance',Number(BigInt(s.wei)/10n**18n)+' ETH · '+Number(s.tokens).toLocaleString('en-US')+' units');
+  put('freeze',s.frozen?'Frozen':'Unfrozen');
+  put('role',s.oldRetired?'New phone':'Original phone');
+  s.fingerprints.forEach((key,j)=>put(['computer','phone','offline'][j],key.slice(0,8)+'…'+key.slice(-6)));
+}
+el('back').onclick=()=>show(Math.max(0,index-1));
+el('next').onclick=()=>show((index+1)%steps.length);
+put('raw',JSON.stringify(report,null,2));
+show(0);
+el('replay').style.display='';
+</script>
+</html>

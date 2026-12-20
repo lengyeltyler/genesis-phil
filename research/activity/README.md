@@ -8,7 +8,7 @@ Follow the three setup screens or skip to the overview. The local worker starts 
 
 Select ETH, token or revocation to inspect one of three competing drafts. All use the same spending nonce. A nonce identifies the spending position that an operation would consume. A checked proof means the lab reviewed a draft and matched its digest to the local contract. It grants no approval. The page shows the account balance read during setup. For recorded examples of later stages see the [offline replay](../replay/README.md).
 
-The viewer starts a separate fixed-purpose process. It receives selected public snapshot fields over IPC. Only GET requests for the page and snapshot at a random local path are supported. Keep the URL private. This assumes a trusted local machine and trusted dependencies. The viewer sees no signer store, approval command, wallet connection or RPC endpoint. PQ-18 stays disconnected.
+The viewer starts a separate fixed-purpose process. It receives selected public snapshot fields over IPC. Only GET requests for the page, snapshot and fixed replacement replay at a random local path are supported. Keep the URL private. This assumes a trusted local machine and trusted dependencies. The viewer sees no signer store, approval command, wallet connection or RPC endpoint. PQ-18 stays disconnected.
 
 The lab closes and removes temporary signer stores after review. A hard interruption could leave temporary files. The page labels the final snapshot and stops polling. Ctrl+C closes the listener, otherwise it stops after 15 minutes. An open page may retain the snapshot until closed. Relaunch for fresh data.
 
@@ -25,3 +25,13 @@ On macOS the worker produced an initial account view, then prepared and reviewed
 The overview run read 10 test ETH and 1,000,000 raw lab-token units. The browser showed the 1,010 wei ETH cost, the 999,000 remaining token units after a hypothetical transfer and zero asset movement for revocation. The original two-store exercise went from two available signers to one, then zero, then two after reset. The missing-receipt guidance opened. No approvals were collected.
 
 The December 19 onboarding check opened all three signer stores and returned three reviewed unsigned drafts. The default workflow separately retained slots 0 and 2 and reviewed an ETH draft. Mixed setup and testing mode was refused. Browser checks covered all three hypothetical missing devices, the drop to one remaining signer after two losses, replay and skip. The surviving pairs were displayed, not asked to sign.
+
+## Replace one phone
+
+Open [Phil-Replacement.html](Phil-Replacement.html) directly or select **Watch a phone replacement** from Signers or Recovery. The four steps replay a separate disposable run. Even if the deployment address repeats, the keys and chain state are separate from your activity session. The recording is an illustrative report, with no independent authentication.
+
+To reproduce from the repository root, run `node research/activity/phone-lab.cjs` with the same dependencies. The driver uses a fresh in-process Hardhat chain, the existing TransferRevokeStudy contract and the PQ-09 encoders. It prints public observations only and leaves the embedded recording alone. Expect new key fingerprints, times and transaction hashes.
+
+The computer and offline roles sign the proposal. The lab supplies proofs of possession for the proposed set and checks the original set remains enrolled while frozen. An early simulated finalization fails. After a simulated 48 hours the lab finalizes, checks the old key's retirement and compares the account and balances across three blocks. Two read-only calls use the same nonce invalidation request and computer signature, changing only the phone signature. The original key is retained for that negative control. No funds are spent by the wallet.
+
+All roles share one host. The rehearsal assumes two working survivors. It does not establish access after physical device loss, recovery from fewer than two keys, interruption safety, public network behavior or an ability to move funds. The viewer cannot run the driver.

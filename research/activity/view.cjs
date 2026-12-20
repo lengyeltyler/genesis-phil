@@ -5,6 +5,7 @@ const http = require('node:http');
 const {randomBytes} = require('node:crypto');
 const {fork,spawn} = require('node:child_process');
 const page = fs.readFileSync(path.join(__dirname,'index.html'));
+const replacement = fs.readFileSync(path.join(__dirname,'Phil-Replacement.html'));
 const route = '/'+randomBytes(24).toString('hex')+'/';
 const started = new Date().toISOString();
 let state = {started,phase:'starting'}, host, worker, closing=false;
@@ -15,13 +16,14 @@ const server = http.createServer((req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
   if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host) ||
      req.headers['sec-fetch-site']==='cross-site' || req.method!=='GET' ||
-     ![route,route+'snapshot'].includes(req.url)) {
+     ![route,route+'snapshot',route+'replacement'].includes(req.url)) {
     res.writeHead(404).end();
     return;
   }
-  const html = req.url===route;
+  const html = req.url!==route+'snapshot';
   res.setHeader('Content-Type',html?'text/html; charset=utf-8':'application/json');
-  res.end(html?page:JSON.stringify(state));
+  if(!html) return res.end(JSON.stringify(state));
+  res.end(req.url===route?page:replacement);
 });
 function stop(){
   if(closing)return;
