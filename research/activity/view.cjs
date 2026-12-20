@@ -5,6 +5,7 @@ const http = require('node:http');
 const {randomBytes} = require('node:crypto');
 const {fork,spawn} = require('node:child_process');
 const page = fs.readFileSync(path.join(__dirname,'index.html'));
+const ethersBundle = fs.readFileSync(path.join(__dirname,'../pq-01/node_modules/ethers/dist/ethers.umd.min.js'));
 const replacement = fs.readFileSync(path.join(__dirname,'Phil-Replacement.html'));
 const route = '/'+randomBytes(24).toString('hex')+'/';
 const started = new Date().toISOString();
@@ -13,12 +14,16 @@ const server = http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; connect-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
   if(req.headers.host!==host || (req.headers.origin && req.headers.origin!=='http://'+host) ||
      req.headers['sec-fetch-site']==='cross-site' || req.method!=='GET' ||
-     ![route,route+'snapshot',route+'replacement'].includes(req.url)) {
+     ![route,route+'snapshot',route+'replacement',route+'ethers.js'].includes(req.url)) {
     res.writeHead(404).end();
     return;
+  }
+  if(req.url===route+'ethers.js'){
+    res.setHeader('Content-Type','text/javascript; charset=utf-8');
+    return res.end(ethersBundle);
   }
   const html = req.url!==route+'snapshot';
   res.setHeader('Content-Type',html?'text/html; charset=utf-8':'application/json');
